@@ -69,9 +69,10 @@
       app: 'ホーム',
       sb: sbForLogin,
       note: '売上管理・代行請求・給料明細も、同じメールとパスワードで入れます。',
-      onLogin: function (user) { afterLogin((user && user.email) || ''); }
+      onLogin: function (user) { 再設定の窓 = false; afterLogin((user && user.email) || ''); }
     });
     ov = LOGIN.el;
+    if (出す字) { LOGIN.error(出す字); 出す字 = ''; }   /* ★遅れて 作った 時も 訳の 字を 落とさない★（PWRESET） */
     return LOGIN;
   }
 
@@ -84,14 +85,80 @@
   function lockBody(on) {
     try { document.body.classList[on ? 'add' : 'remove']('exally-locked'); } catch (e) { /* 画面が無い時は何もしない */ }
   }
+  /* ★body が まだ無い 時の 鍵の 予約★（2026-12-07 PWRESET・叩き直しの 止め）
+     <head> で 読む 画面（book.html・mochikomi.html）では show() の 時に body が 無く、鍵（lockBody）が 黙って 空振りする。
+     前は mount の 待ち（DOMContentLoaded）が 必ず 付いたので 後で 掛かったが、再設定の 印が 有る 時は mount を 遅らせる
+     ＝★mount に 頼らず★ ここで DOMContentLoaded に 鍵を 予約する（間に hide() が 来たら 掛けない）。 */
+  var 鍵の予約 = false, 予約の受け手 = false;
   function show() {
     /* ★まだ作れていない時は 覚えておく★＝出し忘れると 中身が 丸見えになる */
     if (!LOGIN) 出す待ち = true;
     if (LOGIN) LOGIN.show();
     var a = $('app'); if (a) a.hidden = true;
     lockBody(true);
+    if (!document.body) {
+      鍵の予約 = true;
+      if (!予約の受け手) {
+        予約の受け手 = true;
+        document.addEventListener('DOMContentLoaded', function () {
+          if (!鍵の予約) return;
+          鍵の予約 = false;
+          var b = $('app'); if (b) b.hidden = true;
+          lockBody(true);
+        });
+      }
+    }
   }
-  function hide() { if (LOGIN) LOGIN.hide(); var a = $('app'); if (a) a.hidden = false; lockBody(false); }
+  function hide() { 鍵の予約 = false; if (LOGIN) LOGIN.hide(); var a = $('app'); if (a) a.hidden = false; lockBody(false); }
+
+  /* ★パスワードの 再設定の リンクで 行き止まりに しない★（2026-12-07 PWRESET・テスト版で 本物の リンクを 開いて 測った）
+     A. 普通の リンク＝supabase-js が URL から 先に セッションを 作る → 起動の getSession が「入っている」→ 中へ 入り、
+        再設定の 窓が 隠れたまま（新しい パスワードを 決められない）。
+     B. 期限切れ・使用済み・印だけ 残った（履歴・# が 落ちた）＝セッションが 無いのに 部品が 印だけで 再設定の 窓を 描く
+        → 決めても 通らず 戻る 釦も 無い（読み直しても 同じ）。
+     ⇒ ★URL は createClient の 前に 名前で 写す★（auth-js は 作る 中で # を 消す）。印が 有れば 読み込みで mount せず、
+       getSession の 答えで 決める＝入っていれば 再設定の 窓／入っていなければ 印を 消して ログインの 窓＋訳の 字。
+       ★他の タブを 奪わない★＝PASSWORD_RECOVERY の 合図では 窓を 開けない（auth-js が 全タブへ 流す）。
+     共通部品 js/exally-login.js は 変えない（全アプリの 唯一の 正）。 */
+  var 再設定の印 = false, 預かる字 = '', 出す字 = '', 再設定の窓 = false;
+  var 使えない字 = 'このリンクは使えません（期限切れか使用済み）';
+  var 再設定の使えない字 = 使えない字 + '。もう一度［パスワードを忘れた］から送ってください';
+  function URLの引数() {
+    var 名 = {};
+    [String(location.search || '').replace(/^\?/, ''), String(location.hash || '').replace(/^#/, '')].forEach(function (q) {
+      q.split('&').forEach(function (kv) {
+        if (!kv) return;
+        var i = kv.indexOf('='), k = i < 0 ? kv : kv.slice(0, i);
+        try { k = decodeURIComponent(k); } catch (e) { /* そのまま */ }
+        名[k] = i < 0 ? '' : kv.slice(i + 1);
+      });
+    });
+    return 名;
+  }
+  var 消す名 = { pwreset: 1, error: 1, error_code: 1, error_description: 1 };
+  function 印を消す(印を付ける) {
+    try {
+      var q = String(location.search || '').replace(/^\?/, '').split('&').filter(function (kv) {
+        return kv && !消す名.hasOwnProperty(kv.split('=')[0]);
+      });
+      if (印を付ける) q.push('pwreset=1');
+      history.replaceState(null, '', location.pathname + (q.length ? '?' + q.join('&') : ''));   /* # は 外す */
+    } catch (e) { /* 消せなくても 先へ 進める */ }
+  }
+  function 字を出す(t) {
+    if (!t) return;
+    出す字 = t;
+    if (LOGIN) { LOGIN.error(t); 出す字 = ''; }
+  }
+  (function 入口を写す() {
+    var a = URLの引数(), 有る = function (k) { return Object.prototype.hasOwnProperty.call(a, k); };
+    再設定の印 = a.pwreset === '1' || a.type === 'recovery';
+    if (有る('error') || 有る('error_code') || 有る('error_description')) {
+      預かる字 = 再設定の印 ? 再設定の使えない字 : 使えない字;
+      再設定の印 = false;
+      印を消す(false);
+    }
+  })();
   function msg(t, err) { if (err && LOGIN) LOGIN.error(t || ''); }
   function jpErr(s) {
     if (global.ExallyLogin) return global.ExallyLogin.friendly({ message: s });
@@ -108,6 +175,7 @@
     return Promise.resolve({ error: { message: '接続設定が読み込めませんでした' } });
   };
   if (!hasSupa) {
+    if (再設定の印) 印を消す(false);   /* 接続の 無い 偽の 倉庫では 決められない＝再設定の 窓を 描かせない */
     mountLogin({ auth: { signInWithPassword: NG, signUp: NG } });
     show();
     msg('この端末では接続設定が読み込めませんでした', true);
@@ -120,7 +188,9 @@
      ★出すのは この入れ物だけ★＝鍵や メールを 画面に置かない。 */
   global.Auth = global.Auth || {};
   global.Auth.sb = sb;
-  mountLogin(sb);
+  global.Auth.読み直す = global.Auth.読み直す || function () { location.reload(); };   /* 試験で 差し替える */
+  if (再設定の印) show();   /* ★印が 有れば まだ 作らない★＝getSession の 答えで 窓を 決める（鍵は 先に） */
+  else mountLogin(sb);
   var APP = 'suite';
   var curEmail = '';
 
@@ -164,11 +234,34 @@
     }).catch(function (e) { msg(jpErr(e && e.message), true); });
   }
 
+  /* ★再設定の 印が 有る 時の 起こし方★ 入っていれば 再設定の 窓（中へは 入れない）／入っていなければ ログインの 窓＋訳の 字 */
+  function 再設定で起こす(s) {
+    if (s) {
+      if (!/(^|[?&])pwreset=1(&|$)/.test(String(location.search || ''))) 印を消す(true);   /* # の type=recovery は auth-js が 消す＝部品が 見る 印を 戻す */
+      再設定の窓 = true;
+      mountLogin(sb);
+      show();
+    } else {
+      印を消す(false);
+      mountLogin(sb);
+      show();
+      字を出す(再設定の使えない字);
+    }
+  }
   // 起動時: セッションがあればそのまま、無ければログイン画面
   sb.auth.getSession().then(function (r) {
     var s = r && r.data && r.data.session;
-    if (s) afterLogin((s.user && s.user.email) || ''); else show();
-  }).catch(function () { show(); });
-  sb.auth.onAuthStateChange(function (_e, s) { if (!s) show(); });
+    if (再設定の印) { 再設定で起こす(s); return; }
+    if (s) afterLogin((s.user && s.user.email) || ''); else { show(); 字を出す(預かる字); }
+  }).catch(function () {
+    if (再設定の印) { 再設定で起こす(null); return; }
+    show(); 字を出す(預かる字);
+  });
+  sb.auth.onAuthStateChange(function (_e, s) {
+    if (s) return;
+    /* ★再設定の 窓の 間に 切れた（別の タブで ログアウト）＝印を 消して 読み直す★（決められない 窓に 置き去りに しない） */
+    if (再設定の窓) { 再設定の窓 = false; 印を消す(false); global.Auth.読み直す(); return; }
+    show();
+  });
 
 })(window);

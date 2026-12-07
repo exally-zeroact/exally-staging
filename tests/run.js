@@ -371,6 +371,8 @@ const FILES = [
   ['xlsm-vba.test.mjs', '--self-test'],
   'login-gate.test.mjs',                  // ★表の画面にもログイン／忘れた人の逃げ道（無いと二度と入れない）
   ['login-gate.test.mjs', '--self-test'],
+  'pwreset-ikidomari.test.mjs',            // ★再設定の リンクで 行き止まりに しない（入ってしまう・戻れない）
+  ['pwreset-ikidomari.test.mjs', '--self-test'],
   'ai-reason.test.mjs',                   // ★AIに繋がらない時の理由と次の一手／★空のセルでAIを呼ばない(お金)★
   ['ai-reason.test.mjs', '--self-test'],
   'no-dark-green.test.mjs',               // ★使わないと決めた濃い緑(コードは直ったのにCLAUDE.mdの色の表が教え続けていた)
