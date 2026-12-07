@@ -52,6 +52,10 @@
     ".login-btn-main{background:#2f8f5b;color:#ffffff;}",
     ".login-btn-sub{background:#eef7f1;color:#2f8f5b;border-color:#d4eae0;}",
     ".login-btn:disabled{opacity:.55;}",
+    /* ★細い 画面（280px 幅）で パスワードの 欄の 字が 見切れる★（2026-12-08 測った：欄の 中 172px に「パスワード（6文字以上）」185px）
+       ＝340px 以下だけ 外の 余白を 詰めて 欄の 中を 200px に する（字は 小さく しない・320px 以上は 今のまま） */
+    "@media (max-width:340px){.login-ov{padding-left:10px;padding-right:10px;}",
+    ".login-card{padding-left:14px;padding-right:14px;}}",
   ].join("");
 
   function injectCss() {
