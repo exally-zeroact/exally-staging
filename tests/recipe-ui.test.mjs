@@ -516,7 +516,7 @@ if (SELF) {
     ['lib/recipe.js', '★行の番号に 置き換えない★',
       (s) => s.replace('String(t.式).replace(/\\{行\\}/g, String(r + 1))', 'String(t.式)')],
     ['lib/recipe.js', '★頼みが違っても 当てる★',
-      (s) => s.replace('if (同形 && 頼みの形(R.頼み) === t) {', 'if (同形) {')],
+      (s) => s.replace('if (同形 && 同頼) {', 'if (同形) {')],
     /* ★切り出す（1人分×何月分）★ */
     ['book.html', '★新しいシートを 作らない（切り出しが 一生 出ない）★',
       (s2) => s2.replace('  for(var m=0;m<待.出すシート.length;m++){', '  for(var m=0;m<0;m++){')],

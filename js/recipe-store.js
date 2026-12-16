@@ -44,8 +44,8 @@
   }
 
   function 物にする(レシピ) {
+    /* ★12-17★ itsu は 送らない＝倉庫の now()（端末の時計を 信じない）。名前は lib/recipe.js の レシピを作る が 落とした形 */
     return {
-      itsu: new Date().toISOString(),
       na: String(レシピ.名 || ''),
       tanomi: String(レシピ.頼み || ''),
       shimon: String(レシピ.指紋 || ''),
