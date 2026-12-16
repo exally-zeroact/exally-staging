@@ -330,6 +330,16 @@ await AT('★呼び口が 200 の中身を そのまま返す（実際に押す�
 
 /* ── ④ チャットも 実際に押す（解説の窓だけでなく）── */
 const チャットの字 = () => (doc.getElementById('ai-response-area') || {}).textContent || '';
+/* ★12-17 RECIPE（定め v5.1 T1）★ book の中で AI へ通すのは 覚えた手順の 状態が ok／表なし の時だけ。
+   この試験の場は ログインが無い（Auth.sb 無し）＝'ログインなし'＝止める側。
+   本番の今（12-16 測った＝recipe 表が無い 404 PGRST205＝表なし）と 同じ場に そろえてから チャットを押す。 */
+await AT('★チャットの前に 覚えた手順を 本番と同じ「表なし」で 読み直す★', async () => {
+  const 店 = win.RecipeStore;
+  ok(店 && 店.状態 && 店.状態.表なし, 'RecipeStore.状態.表なし が無い');
+  店.覚えた物 = () => Promise.resolve({ レシピたち: [], 状態: 店.状態.表なし });
+  await win.覚えた手順を読む();
+  eq(win.eval('_手順の状態'), 店.状態.表なし, '★表なしに なっていない★');
+});
 await AT('★PCのチャットで 繋がらない時 理由と 次の一手が出る（実際に押す）★', async () => {
   doc.getElementById('ai-response-area').innerHTML = '';
   doc.getElementById('ai-input').value = 'これ何？';
