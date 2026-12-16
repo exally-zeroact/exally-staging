@@ -13,8 +13,9 @@
  *    node scripts/apply-supabase-sql.mjs <file...>             … テスト倉庫へ 当てる
  *    node scripts/apply-supabase-sql.mjs --honban <file...>    … ★本番の倉庫へ 当てる★
  *
- *  鍵: %TEMP%/nomiya-db-url-prod.json（本番） / %TEMP%/nomiya-db-url.json（テスト）
- *      ★中身は 1文字も 画面に 出さない★
+ *  鍵: ★~/.supabase-token★（{"token":"sbp_…"}・本番とテスト 同じ鍵＝アカウントの鍵）を 先に 読む。
+ *      無い時だけ 古い %TEMP%/nomiya-db-url-prod.json（本番） / nomiya-db-url.json（テスト）。
+ *      ★%TEMP% は 消える★（12-17 消えていて 当てられなかった）。★中身は 1文字も 画面に 出さない★
  */
 import fs from 'node:fs';
 import os from 'node:os';
@@ -84,8 +85,11 @@ if (下見) {
 }
 
 /* ── 鍵 ───────────────────────────────────────────── */
-const 鍵の場所 = path.join(os.tmpdir(), 実際は === '本番' ? 'nomiya-db-url-prod.json' : 'nomiya-db-url.json');
-if (!fs.existsSync(鍵の場所)) 止める('鍵が 無い（' + path.basename(鍵の場所) + '）＝司さんに 作り直しを 頼む');
+const 鍵の候補 = [path.join(os.homedir(), '.supabase-token'),
+  path.join(os.tmpdir(), 実際は === '本番' ? 'nomiya-db-url-prod.json' : 'nomiya-db-url.json')];
+const 鍵の場所 = 鍵の候補.find((p) => fs.existsSync(p));
+if (!鍵の場所) 止める('鍵が 無い（~/.supabase-token も %TEMP% も）＝司さんに 作り直しを 頼む');
+console.log('  鍵 … ' + (鍵の場所 === 鍵の候補[0] ? '~/.supabase-token' : '%TEMP%（古い置き場）'));
 let TOKEN;
 try { TOKEN = JSON.parse(fs.readFileSync(鍵の場所, 'utf8')).token; } catch (e) { 止める('鍵を 読めない'); }
 if (!TOKEN || TOKEN.indexOf('sbp_') !== 0) 止める('鍵の形が おかしい');
@@ -136,5 +140,28 @@ for (const t of 棚達) {
   if (!決まり.length) 止める('★決まりが 1本も 無い★: ' + t);
   const 誰でも = 権限.filter((g) => g.grantee === 'anon' || g.grantee === 'PUBLIC');
   if (誰でも.length) 止める('★anon/PUBLIC に 権限が 残っている★: ' + 誰でも.map((g) => g.grantee + '=' + g.p).join(' '));
+  /* ★12-17 RECIPE 表 taiketsu S2★ 権限の表を 見るだけでは ★ログインした人が 本当に 読めるか★は 分からない。
+     ⇒ has_*_privilege で 部屋と棚を 見て、★本当に authenticated に 成って 読む★（begin〜rollback＝何も 残さない）。 */
+  const 決まりの種 = new Set(決まり.map((x) => x.polcmd));
+  const 要る = ['SELECT'].concat(決まりの種.has('a') || 決まりの種.has('*') ? ['INSERT'] : [],
+    決まりの種.has('d') || 決まりの種.has('*') ? ['DELETE'] : []);
+  const 人 = "'authenticated'", 棚の字 = "'" + t + "'";
+  const 見 = await q('select has_schema_privilege(' + 人 + ", '" + 部屋 + "', 'USAGE') u, "
+    + 要る.map((k) => 'has_table_privilege(' + 人 + ', ' + 棚の字 + ", '" + k + "') " + k.toLowerCase()).join(', ')
+    + ', has_table_privilege(' + "'anon', " + 棚の字 + ", 'SELECT') anon_select");
+  const み = 見[0] || {};
+  console.log('    authenticated … 部屋 USAGE=' + み.u + ' ／ ' + 要る.map((k) => k + '=' + み[k.toLowerCase()]).join(' ') + ' ／ anon SELECT=' + み.anon_select);
+  if (み.u !== true) 止める('★authenticated が 部屋 ' + 部屋 + ' を 使えない★');
+  for (const k of 要る) if (み[k.toLowerCase()] !== true) 止める('★authenticated に ' + k + ' が 無い★: ' + t);
+  if (み.anon_select !== false) 止める('★anon が 読める★: ' + t);
+  const 偽の人 = '00000000-0000-4000-8000-' + String(Date.now() % 1e12).padStart(12, '0');
+  let 読めた;
+  try {
+    読めた = await q('begin; set local role authenticated; select set_config(\'request.jwt.claims\', \'{"sub":"' + 偽の人
+      + '","role":"authenticated"}\', true) x; select current_user u, count(*)::int c from ' + t + '; rollback;');
+  } catch (e) { 止める('★authenticated に 成って 読めない★: ' + t + ' … ' + e.message); }
+  const よ = (Array.isArray(読めた) && 読めた[0]) || {};
+  console.log('    authenticated に 成って 読む … ' + よ.u + ' ／ 見えた行 ' + よ.c + '行（★知らない人には 0行★）');
+  if (よ.u !== 'authenticated' || よ.c !== 0) 止める('★authenticated に 成って 読んだ 答えが おかしい★: ' + JSON.stringify(よ));
 }
 console.log('\nAPPLY RESULT: OK');
