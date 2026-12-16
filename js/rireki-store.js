@@ -71,24 +71,43 @@
     }).catch(function () { 仮置き.push(物); 倉庫が使えるか = false; return false; });
   }
 
-  /** ★読む★（倉庫→仮置きの順に混ぜる。★倉庫が読めない事は 隠さない★） */
+  /** ★読む★（倉庫→仮置きの順に混ぜる。★倉庫が読めない事は 隠さない★）
+   *  ★1回に 1頁（200件）だけ★（12-16 RIREKI200）
+   *    前は 全ファイル合わせて 新しい200件を取ってから 画面で 今のファイルに絞っていた
+   *    ＝他のファイルの操作が多いと 今のファイルの履歴が ★黙って 消えていた★。
+   *    ⇒ ①ファイルは ★倉庫の側で 絞る★（file_name=eq.）
+   *      ②1頁 201件を頼み、201件 来たら「もっと」＝★まだ古い物が有る事を 画面に言う★
+   *      ③続きは から（offset）で 読む＝★1回の頼みは いつも 201件★
+   *        （サーバの上限 1000件より 小さい＝★サーバに 黙って 切られない★）
+   *  @param {{ファイル:string, から:number}} opt
+   *  @returns {Promise<{行たち:Array, 倉庫:boolean, もっと:boolean, 倉庫の件数:number}>}
+   */
+  var 一頁 = 200;
   function 読む(opt) {
     opt = opt || {};
-    var 上限 = opt.上限 || 200;
+    var から = Math.max(0, Math.floor(Number(opt.から) || 0));
+    var ファイル = opt.ファイル ? String(opt.ファイル) : '';
     var つ = つなぎ();
-    var 仮 = 仮置き.map(直す);
-    if (!つ) { 倉庫が使えるか = false; return Promise.resolve({ 行たち: 仮, 倉庫: false }); }
+    /* ★仮置きは 1頁目にだけ 混ぜる★（続きの頁で 二重に出さない） */
+    var 仮 = から === 0 ? 仮置き.map(直す) : [];
+    var 駄目 = function () { 倉庫が使えるか = false; return { 行たち: 仮, 倉庫: false, もっと: false, 倉庫の件数: 0 }; };
+    if (!つ) return Promise.resolve(駄目());
     return 合言葉(つ).then(function (tk) {
-      if (!tk) { 倉庫が使えるか = false; return { 行たち: 仮, 倉庫: false }; }
-      var u = つ.url + '/rest/v1/' + 表 + '?select=*&order=itsu.desc&limit=' + 上限;
+      if (!tk) return 駄目();
+      var u = つ.url + '/rest/v1/' + 表 + '?select=*'
+        + (ファイル ? '&file_name=eq.' + encodeURIComponent(ファイル) : '')
+        + '&order=itsu.desc&limit=' + (一頁 + 1) + '&offset=' + から;
       return fetch(u, { headers: 頭(つ, tk) }).then(function (res) {
-        if (!res.ok) { 倉庫が使えるか = false; return { 行たち: 仮, 倉庫: false }; }
+        if (!res.ok) return 駄目();
         return res.json().then(function (a) {
+          if (!Array.isArray(a)) return 駄目();
           倉庫が使えるか = true;
-          return { 行たち: (a || []).map(直す).concat(仮), 倉庫: true };
+          var もっと = a.length > 一頁;
+          var 出す = a.slice(0, 一頁);
+          return { 行たち: 出す.map(直す).concat(仮), 倉庫: true, もっと: もっと, 倉庫の件数: 出す.length };
         });
       });
-    }).catch(function () { 倉庫が使えるか = false; return { 行たち: 仮, 倉庫: false }; });
+    }).catch(駄目);
   }
 
   function 直す(r) {

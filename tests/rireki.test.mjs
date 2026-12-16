@@ -229,6 +229,98 @@ T('★履歴は 見る場所（ここから 何かを始めさせない）★', 
   }
 });
 
+/* ══ ★⑦倉庫から 頁で読む（12-16 RIREKI200・黙って 切らない）★ ══
+   前は 全ファイル合わせて 新しい200件だけ取り、画面で 今のファイルに絞っていた
+   ＝他のファイルの操作が多いと 今のファイルの履歴が 黙って 消えた。 */
+{
+  const 店 = require_(OVERRIDE['js/rireki-store.js'] || path.join(ROOT, 'js/rireki-store.js'));
+  /* 偽の倉庫：★1回に 1000件までしか 返さない★（Supabase の既定の上限と同じ） */
+  const 偽 = (全部, 落とす) => {
+    const 呼び = [];
+    globalThis.SUPA = { url: 'https://x.example', key: 'k' };
+    globalThis.Auth = { sb: { auth: { getSession: () => Promise.resolve({ data: { session: { access_token: 't' } } }) } } };
+    globalThis.fetch = (u) => {
+      呼び.push(u);
+      if (落とす && 落とす(呼び.length)) return Promise.resolve({ ok: false, json: () => Promise.resolve({}) });
+      const q = new URL(u).searchParams;
+      const f = q.get('file_name');
+      let rows = 全部.filter((r) => !f || ('eq.' + r.file_name) === f);
+      const off = Number(q.get('offset') || 0), lim = Math.min(Number(q.get('limit') || 1e9), 1000);
+      return Promise.resolve({ ok: true, json: () => Promise.resolve(rows.slice(off, off + lim)) });
+    };
+    return 呼び;
+  };
+  const 行 = (n, file) => Array.from({ length: n }, (_, i) => ({ itsu: new Date(2026, 0, 1, 0, 0, 10000 - i).toISOString(), shurui: '診断', midashi: 'm' + i, file_name: file || 'a.xlsx' }));
+  const AT = async (n, fn) => { try { await fn(); pass++; console.log('  ok   ' + n); } catch (e) { fail++; console.log('  NG   ' + n + '\n       ' + (e && e.message)); } };
+
+  await AT('★ファイルは 倉庫の側で 絞る（特別な字も 崩れない）★', async () => {
+    店.__空にする();
+    const 名 = '代行 表&#+%.xlsx';
+    const 呼び = 偽(行(3, 名).concat(行(500, 'ほか.xlsx')));
+    const r = await 店.読む({ ファイル: 名, から: 0 });
+    ok(呼び[0].indexOf('&file_name=eq.' + encodeURIComponent(名)) > 0, '★ファイルで 絞っていない★：' + 呼び[0]);
+    eq(r.行たち.length, 3, '★他のファイルの分に 押し出された★');
+    eq(r.もっと, false);
+  });
+  await AT('★ファイルが 分からない時は 絞らない★', async () => {
+    店.__空にする();
+    const 呼び = 偽(行(5));
+    await 店.読む({ ファイル: '', から: 0 });
+    ok(呼び[0].indexOf('file_name') < 0, '★空の名前で 絞った★');
+  });
+  await AT('★1回の頼みは 201件（201件 来たら「もっと」）★', async () => {
+    店.__空にする();
+    const 呼び = 偽(行(201));
+    const r = await 店.読む({ ファイル: 'a.xlsx', から: 0 });
+    ok(呼び[0].indexOf('&limit=201&offset=0') > 0, '★頼む数が 違う★：' + 呼び[0]);
+    eq(r.行たち.length, 200); eq(r.倉庫の件数, 200); eq(r.もっと, true, '★まだ有るのに 言わない★');
+    偽(行(200));
+    const r2 = await 店.読む({ ファイル: 'a.xlsx', から: 0 });
+    eq(r2.もっと, false, '★もう無いのに「もっと」と言う★');
+  });
+  await AT('★サーバが 1000件で切っても 最後まで 読める（1500件＝8頁）★', async () => {
+    店.__空にする();
+    const 呼び = 偽(行(1500));
+    let から = 0, 全部 = [], もっと = true;
+    while (もっと && 呼び.length < 50) {
+      const r = await 店.読む({ ファイル: 'a.xlsx', から });
+      全部 = 全部.concat(r.行たち); から += r.倉庫の件数; もっと = r.もっと;
+    }
+    eq(全部.length, 1500, '★途中で 黙って 切れた★');
+    eq(new Set(全部.map((x) => x.見出し)).size, 1500, '★重なった★');
+    eq(呼び.length, 8);
+  });
+  await AT('★続きが 読めない時は 倉庫:false（仮置きを 二重に 出さない）★', async () => {
+    店.__空にする();
+    偽(行(300), (n) => n >= 2);
+    const r1 = await 店.読む({ ファイル: 'a.xlsx', から: 0 });
+    eq(r1.倉庫, true);
+    const r2 = await 店.読む({ ファイル: 'a.xlsx', から: 200 });
+    eq(r2.倉庫, false, '★読めないのに 読めた事にした★');
+    eq(r2.行たち.length, 0); eq(r2.もっと, false);
+  });
+  await AT('★仮置きは 1頁目にだけ（続きの頁で 二重に 出さない）★', async () => {
+    店.__空にする();
+    店.__仮置き().push({ itsu: new Date(2026, 5, 1).toISOString(), shurui: '診断', midashi: '仮の1件', file_name: 'a.xlsx' });
+    偽(行(300));
+    const r1 = await 店.読む({ ファイル: 'a.xlsx', から: 0 });
+    const r2 = await 店.読む({ ファイル: 'a.xlsx', から: 200 });
+    eq(r1.行たち.filter((x) => x.見出し === '仮の1件').length, 1, '★仮置きを 出していない★');
+    eq(r2.行たち.filter((x) => x.見出し === '仮の1件').length, 0, '★続きの頁で 仮置きを 二重に 出した★');
+    eq(r2.倉庫の件数, 100);
+  });
+}
+T('★画面：まだ古い物が有れば 言って［もっと前を読む］・読めなくても 出ている分は 消さない★', () => {
+  const book = 注記を外す(読む('book.html'), { html: true });
+  ok(book.indexOf("RirekiStore.読む({ ファイル: _rirekiFile, から: 0 })") > 0, '★1頁目を ファイルで 頼んでいない★');
+  ok(book.indexOf("RirekiStore.読む({ ファイル: _rirekiFile, から: _rirekiKosu })") > 0, '★続きを 読んでいない★');
+  ok(book.indexOf("古い履歴が まだ 有ります") > 0, '★まだ有る事を 言わない★');
+  ok(book.indexOf("古い履歴を 読めませんでした") > 0, '★読めなかった事を 言わない★');
+  eq(book.split("_rirekiKaketa = true; 履歴を描く(_rirekiIma || [], opt)").length - 1, 2, '★読めない時に 出ている分を 消す★');
+  ok(book.indexOf("上限: Infinity") > 0, '★読んだ分を 画面で また 切る★');
+  ok(book.indexOf("if(_rirekiYomichu || typeof RirekiStore === 'undefined') return;") > 0, '★2度押しで 二重に 足す★');
+});
+
 console.log('');
 console.log('  ' + pass + ' 緑 / ' + fail + ' 赤');
 
@@ -267,6 +359,13 @@ if (SELF) {
     ['lib/rireki.js', '★「1円もかかりません」と書く★', (s) => s.replace("else 出.push('AIは使っていません');", "else 出.push('1円もかかりません');")],
     ['book.html', '★組み立てる所を 2つにする（同じに見えなくなる）★',
       (s) => s.replace('function 履歴を描く(', 'function 履歴を描く2(){}\nfunction 履歴を描く(')],
+    /* ★12-16 RIREKI200★ */
+    ['js/rireki-store.js', '★ファイルを 倉庫で 絞らない★', (s) => s.replace("(ファイル ? '&file_name=eq.' + encodeURIComponent(ファイル) : '')", "''")],
+    ['js/rireki-store.js', '★1回で 多く頼む（サーバに 黙って 切られる）★', (s) => s.replace("'&order=itsu.desc&limit=' + (一頁 + 1)", "'&order=itsu.desc&limit=' + 5000")],
+    ['js/rireki-store.js', '★「もっと」を 言わない★', (s) => s.replace('var もっと = a.length > 一頁;', 'var もっと = false;')],
+    ['js/rireki-store.js', '★続きの頁にも 仮置きを 混ぜる★', (s) => s.replace('var 仮 = から === 0 ? 仮置き.map(直す) : [];', 'var 仮 = 仮置き.map(直す);')],
+    ['book.html', '★続きが 読めない時に 出ている分を 消す★', (s) => s.replace("_rirekiKaketa = true; 履歴を描く(_rirekiIma || [], opt); return;", "_rirekiKaketa = true; 履歴を描く([], opt); return;")],
+    ['book.html', '★画面で 200件に 切る★', (s) => s.replace('ファイル: _rirekiFile, 上限: Infinity', 'ファイル: _rirekiFile, 上限: 200')],
     ['book.html', '★客のブックに 履歴のタブを足す★', (s) => s.replace('function 履歴を描く(', "var 履歴シート = '履歴シート';\nfunction 履歴を描く(")],
   ];
   let red = 0;
