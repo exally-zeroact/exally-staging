@@ -243,6 +243,8 @@ const FILES = [
   ['kiridashi-jitsubutsu.test.mjs', '--self-test'],
   'recipe-ui.test.mjs',                   // ★8-③ 覚えた手順を 画面で押す（AIを呼ぶ前に 機械が当てる・上限を置かない）
   ['recipe-ui.test.mjs', '--self-test'],
+  'recipe-store.test.mjs',                // ★12-16 覚えた手順を 全部 読む・読めない事を 状態で 返す（黙って AIを使わない）
+  ['recipe-store.test.mjs', '--self-test'],
   'teian.test.mjs',                       // ★8 提案＝うちから「こう直せますよ」（0円・向こうから出る）
   ['teian.test.mjs', '--self-test'],
   'chizu-horu.test.mjs',                  // ★7 地図＋掘る（地図は数千文字・掘りっぱなしにしない・金額はAIに書かせない）

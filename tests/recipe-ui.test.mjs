@@ -53,6 +53,7 @@ let JSDOM;
 try { ({ JSDOM } = await import('jsdom')); }
 catch { console.log('★jsdomが入っていません。この検証は飛ばせません（SKIPを緑と呼ばない）'); process.exit(1); }
 
+const 店の状態 = Object.freeze({ ok: 'ok', 切れた: '切れた', ログインなし: 'ログインなし', 表なし: '表なし', ログイン切れ: 'ログイン切れ', 読めない: '読めない' });
 /** ★本物の画面の字を そのまま動かす★（周りだけ こちらで用意する） */
 function 台(opt) {
   opt = opt || {};
@@ -67,7 +68,9 @@ function 台(opt) {
     activeSheet: 0,
     Recipe: Recipe,
     DiffPreview: DiffPreview,
-    RecipeStore: { 覚える: () => Promise.resolve(true), 覚えた物: () => Promise.resolve({ レシピたち: [], 倉庫: true }) },
+    RecipeStore: opt.店 === null ? undefined : (opt.店 || { 状態: 店の状態, 覚える: () => Promise.resolve(true), 覚えた物: () => Promise.resolve({ レシピたち: [], 状態: 'ok', 倉庫: true }) }),
+    Auth: opt.Auth,
+    console: { warn: () => {}, log: console.log },
     setCell: (r, c, v) => 記録.書いた.push({ r, c, v }),
     render: () => {},
     switchSheet: (i) => { 記録.移った = i; },
@@ -86,8 +89,14 @@ function 台(opt) {
   const f = new w.Function(...名, 字にする所() + ';' + レシピの所()
     + ';return {先に手順で当てる:先に手順で当てる,手順を書く:手順を書く,手順をやめる:手順をやめる,'
     + '覚えた:function(a){_覚えた手順=a;},いまの表の要約:いまの表の要約,'
-    + '使えるシート名:使えるシート名,きれいな値:_きれいな値};');
-  return { api: f(...名.map((k) => 台本[k])), 記録, w };
+    + '使えるシート名:使えるシート名,きれいな値:_きれいな値,'
+    + '状態:function(x){ if(x!==undefined) _手順の状態=x; return _手順の状態; },手順:function(){ return _覚えた手順; },'
+    + '読む:覚えた手順を読む,期限:function(ms){ _手順の期限ミリ=ms; },この頁:function(x){ _この頁で覚えた.push(x); },'
+    + '送る:function(){ _送り番号++; },釦の箱:_釦の箱を出す};');
+  const api = f(...名.map((k) => 台本[k]));
+  /* ★既定は「読めた」★（当てる試験は 読めた後の 話）。読めない時の 試験は opt.状態 で 変える */
+  api.状態(opt.状態 === undefined ? 店の状態.ok : opt.状態);
+  return { api, 記録, w };
 }
 
 const 表 = (行数) => {
@@ -276,13 +285,13 @@ T('★聞く口は 1つだけ＝スマホも 同じ1本を通る★', () => {
   const b = 注記を外す(book, { html: true });
   ok(/function _sendToAIMobile\(text\)\{\s*return AIに聞く\(text, _AIの出し口\('popup'\)\);/.test(b),
     '★スマホが 別の道を 通っている（地図・掘る・回数・履歴・レシピが 抜ける）★');
-  ok(b.indexOf('async function AIに聞く(text, 口)') > 0, '★中身が 1本に なっていない★');
+  ok(b.indexOf('async function AIに聞く(text, 口, 選び)') > 0, '★中身が 1本に なっていない★');
   eq((b.match(/await _aiFetch\(\{ message: 送る/g) || []).length, 1, '★AIを呼ぶ所が 2つ在る★');
 });
 T('★AIを呼ぶ前に 機械が当てる（呼んでから ではない）★', () => {
   const b = 注記を外す(book, { html: true });
-  const i = b.indexOf('async function AIに聞く(text, 口)');
-  const 当 = b.indexOf('先に手順で当てる(text, 口)', i);
+  const i = b.indexOf('async function AIに聞く(text, 口, 選び)');
+  const 当 = b.indexOf('先に手順で当てる(text, 口, 選び)', i);
   const 呼 = b.indexOf('await _aiFetch(', i);
   ok(当 > 0 && 呼 > 0 && 当 < 呼, '★AIを呼んでから 当てている（お金がかかってから 当てても 遅い）★');
 });
@@ -309,6 +318,160 @@ T('★中の言葉（指紋・レシピ・JSON）を 客に見せない★', () 
   }
 });
 
+/* ══ ★12-16 RECIPE★ 読めない時に 黙って AIを使わない ══════════════ */
+const TA = async (n, fn) => { try { await fn(); pass++; console.log('  ok   ' + n); } catch (e) { fail++; console.log('  NG   ' + n + '\n       ' + (e && e.message)); } };
+const 釦口 = (記録) => ({
+  足す: (ty, x) => 記録.言った.push({ どこ: 'panel', 字: String(x) }),
+  釦たち: (字, 釦) => { 記録.釦 = { 字, 名: 釦.map((b) => b.名), 釦 }; },
+});
+const 待つ = (ms) => new Promise((r) => setTimeout(r, ms));
+for (const [st, 止める, 字, 名] of [
+  ['読めない', true, 'AIを使う前に 止めました', 'もう一度 読む|このまま AIに聞く'],
+  ['未読', true, 'AIを使う前に 止めました', 'もう一度 読む|このまま AIに聞く'],
+  ['読み中', true, 'AIを使う前に 止めました', 'もう一度 読む|このまま AIに聞く'],
+  ['知らない状態', true, 'AIを使う前に 止めました', 'もう一度 読む|このまま AIに聞く'],
+  ['ログイン切れ', true, 'ログインが 切れています', 'もう一度 読む|このまま AIに聞く'],
+  ['ログインなし', true, 'ログインが 切れています', 'もう一度 読む|このまま AIに聞く'],
+  ['切れた', true, '全部は 読めませんでした', 'このまま AIに聞く'],
+  ['ok', false, '', ''],
+  ['表なし', false, '', ''],
+]) {
+  T('★当たらない＋状態「' + st + '」＝' + (止める ? '止めて 釦' : 'AIへ 通す') + '★', () => {
+    const t = 表(5);
+    const { api, 記録 } = 台({ sheets: t, 状態: st });
+    api.覚えた([レシピ('税込を足して', t)]);
+    const 口 = 釦口(記録);
+    eq(api.先に手順で当てる('平均を出して', 口), 止める, '★止める／通す が 違う★');
+    if (止める) {
+      ok(記録.釦 && 記録.釦.字.indexOf(字) >= 0, '★言葉が 違う★：' + (記録.釦 && 記録.釦.字));
+      eq(記録.釦.名.join('|'), 名, '★釦が 違う★');
+      ok(!記録.言った.some((x) => x.字.indexOf('AIに聞きます') >= 0), '★止めたのに「AIに聞きます」と 言った★');
+    } else ok(!記録.釦, '★読めたのに 止めた★');
+  });
+}
+T('★表の形が 読めない（要約なし）早い出口も 門を通る★', () => {
+  const { api, 記録 } = 台({ sheets: [], 状態: '読めない' });
+  eq(api.先に手順で当てる('平均を出して', 釦口(記録)), true, '★早い出口から 黙って AIへ 流れた★');
+  const b = 台({ sheets: [], 状態: '表なし' });
+  eq(b.api.先に手順で当てる('平均を出して', 釦口(b.記録)), false);
+});
+T('★当たれば 状態に 関わらず 当てる（0円）★', () => {
+  const t = 表(5);
+  const { api, 記録 } = 台({ sheets: t, 状態: '読めない' });
+  api.覚えた([レシピ('税込を足して', t)]);
+  eq(api.先に手順で当てる('税込を足して', 釦口(記録)), true);
+  ok(!記録.釦, '★当たったのに 釦を 出した★');
+});
+T('★［このまま AIに聞く］（手順を飛ばす）は 止めない★', () => {
+  const t = 表(5);
+  const { api, 記録 } = 台({ sheets: t, 状態: '読めない' });
+  api.覚えた([レシピ('税込を足して', t)]);
+  eq(api.先に手順で当てる('平均を出して', 釦口(記録), { 手順を飛ばす: true }), false);
+});
+T('★店が 読み込めていない（RecipeStore 無し）＝通さない★', () => {
+  const t = 表(5);
+  const { api, 記録 } = 台({ sheets: t, 店: null, 状態: 'ok' });
+  eq(api.先に手順で当てる('平均を出して', 釦口(記録)), true, '★店が無いのに AIへ 通した★');
+});
+await TA('★店が 返らない＝期限で 読めない・遅れた答えは 捨てる★', async () => {
+  let 返す;
+  const 店 = { 状態: 店の状態, 覚える: () => Promise.resolve(true), 覚えた物: () => new Promise((r) => { 返す = r; }) };
+  const { api } = 台({ sheets: 表(5), 店, 状態: '未読' });
+  api.期限(30);
+  const p = api.読む();
+  eq(api.状態(), '読み中');
+  await p;
+  eq(api.状態(), '読めない', '★期限で 切れていない（客が 待ち続ける）★');
+  返す({ 状態: 'ok', レシピたち: [{ 指紋: 'a', 頼み: 'b' }] });
+  await 待つ(10);
+  eq(api.状態(), '読めない', '★遅れた答えで 上書きした★');
+  eq(api.手順().length, 0);
+});
+await TA('★古い読みの 答えは 新しい読みを 上書きしない★', async () => {
+  const 返す = [];
+  const 店 = { 状態: 店の状態, 覚える: () => Promise.resolve(true), 覚えた物: () => new Promise((r) => 返す.push(r)) };
+  const { api } = 台({ sheets: 表(5), 店, 状態: '未読' });
+  const p1 = api.読む(); const p2 = api.読む();
+  await 待つ(5);
+  返す[1]({ 状態: 'ok', レシピたち: [] }); await p2;
+  返す[0]({ 状態: '読めない', レシピたち: [] }); await p1;
+  eq(api.状態(), 'ok', '★古い答えで 上書きした★');
+});
+await TA('★店が 投げても 読めない（必ず 解ける）★', async () => {
+  const 店 = { 状態: 店の状態, 覚える: () => Promise.resolve(true), 覚えた物: () => { throw new Error('x'); } };
+  const { api } = 台({ sheets: 表(5), 店, 状態: '未読' });
+  await api.読む();
+  eq(api.状態(), '読めない');
+});
+await TA('★店が 無い時の 読みも 読めない★', async () => {
+  const { api } = 台({ sheets: 表(5), 店: null, 状態: '未読' });
+  await api.読む();
+  eq(api.状態(), '読めない');
+});
+await TA('★読み直しで この画面で 覚えた物を 消さない★', async () => {
+  const 店 = { 状態: 店の状態, 覚える: () => Promise.resolve(true), 覚えた物: () => Promise.resolve({ 状態: 'ok', レシピたち: [{ 指紋: 'x', 頼み: 'y' }] }) };
+  const { api } = 台({ sheets: 表(5), 店 });
+  api.この頁({ 指紋: 'p', 頼み: 'q' }); api.この頁({ 指紋: 'x', 頼み: 'y' });
+  await api.読む();
+  eq(api.手順().length, 2, '★消した か 二重に した★');
+});
+await TA('★ログインし直したら 読み直す（★知らせの中では 読まない★）★', async () => {
+  let 知らせ = null, 読んだ = 0;
+  const Auth = { sb: { auth: { onAuthStateChange: (cb) => { 知らせ = cb; } } } };
+  const 店 = { 状態: 店の状態, 覚える: () => Promise.resolve(true), 覚えた物: () => { 読んだ++; return Promise.resolve({ 状態: 'ok', レシピたち: [] }); } };
+  const { api } = 台({ sheets: 表(5), 店, Auth, 状態: 'ログイン切れ' });
+  ok(typeof 知らせ === 'function', '★見張りを 付けていない★');
+  知らせ('SIGNED_IN');
+  eq(読んだ, 0, '★知らせの 中で 読んだ（supabase の 錠で 固まる）★');
+  eq(api.状態(), 'ログイン切れ', '★知らせの 中で 読みを 始めた（supabase の 錠で 固まる）★');
+  await 待つ(20);
+  eq(読んだ, 1, '★ログインし直しても 読み直さない★');
+  eq(api.状態(), 'ok');
+  知らせ('SIGNED_IN'); await 待つ(20);
+  eq(読んだ, 1, '★読めているのに また 読んだ★');
+});
+T('★釦は 1回きり・前の頼みの 釦は 効かない★', () => {
+  const { api, w } = 台({ sheets: 表(5) });
+  const 言った = []; let 押した = 0;
+  api.釦の箱('ai-response-area', (x) => 言った.push(x), '字', [{ 名: 'A', する: () => 押した++ }, { 名: 'B', する: () => 押した++ }]);
+  const bs = w.document.querySelectorAll('#ai-response-area button');
+  eq(bs.length, 2);
+  bs[0].click(); bs[1].click();
+  eq(押した, 1, '★2回 動いた（二重に AI）★');
+  eq(w.document.querySelectorAll('#ai-response-area button').length, 0, '★箱が 残った★');
+  api.釦の箱('ai-response-area', (x) => 言った.push(x), '字', [{ 名: 'A', する: () => 押した++ }]);
+  api.送る();
+  w.document.querySelector('#ai-response-area button').click();
+  eq(押した, 1, '★前の 頼みの 釦で AIを 使った★');
+  ok(言った.some((x) => x.indexOf('前の 頼みの ボタンです') >= 0), '★言っていない★');
+});
+T('★釦の高さは 字に合わせる（14px→36）★', () => {
+  const b = 注記を外す(book, { html: true });
+  ok(b.indexOf("font-size:14px;height:36px;") > 0, '★釦の高さが 字と 合っていない★');
+});
+T('★状態の字は RecipeStore.状態 から（画面に 直に 書かない）★', () => {
+  const 所 = 注記を外す(レシピの所(), { html: true });
+  const 直 = (所.match(/'(ok|表なし|切れた|ログイン切れ|ログインなし)'/g) || []);
+  eq(直.length, 0, '★状態の字を 直に 書いている★：' + 直.join(','));
+  ok(/_手順の状態 === S\.ok \|\| _手順の状態 === S\.表なし/.test(所), '★通す門が 一覧の形でない★');
+});
+T('★AIに聞く：門が先・待ちは 落ち着くまで・finally で 必ず 戻す★', () => {
+  const b = 注記を外す(book, { html: true });
+  const i = b.indexOf('async function AIに聞く(text, 口, 選び)');
+  const 門 = b.indexOf('if(_AI走り中){', i), 番 = b.indexOf('_送り番号++;', i), 客 = b.indexOf("口.足す('user', text);", i);
+  ok(i > 0 && 門 > i && 番 > 門 && 客 > 番, '★門が 先に 無い（二重送りで 二重に 払う）★');
+  ok(b.indexOf('口.字を戻す(text);', i) > 0 && b.indexOf('口.字を戻す(text);', i) < 番, '★断った時に 打った字を 戻していない★');
+  ok(/do \{ 見た = _手順の読み; await 見た; \} while\(_手順の読み !== 見た\);/.test(b.slice(i, i + 2000)), '★読みが 落ち着くまで 待っていない★');
+  const 尻 = b.indexOf('function sendToAI(){', i);
+  ok(/\} finally \{\s*_AI走り中 = false;\s*口\.考え中\(false\);\s*口\.止める\(false\);/.test(b.slice(i, 尻)), '★finally で 戻していない（固まる）★');
+  for (const 所 of ["_AIの出し口(どこ){"]) {
+    const j = b.indexOf(所);
+    const k = b.indexOf('async function AIに聞く', j);
+    eq((b.slice(j, k).match(/釦たち: function/g) || []).length, 2, '★釦たちが 両方の口に 無い★');
+    eq((b.slice(j, k).match(/字を戻す: function/g) || []).length, 2, '★字を戻すが 両方の口に 無い★');
+  }
+});
+
 console.log('');
 console.log('  ' + pass + ' 緑 / ' + fail + ' 赤');
 
@@ -318,7 +481,7 @@ if (SELF) {
   console.log('');
   console.log('[self-test] わざと壊して 赤くなるかを数える（★repo は読むだけ★）');
   const BREAKS = [
-    ['book.html', '★AIを呼んでから 当てる★', (s) => s.replace('  if(先に手順で当てる(text, 口)) return;\n', '')],
+    ['book.html', '★AIを呼んでから 当てる★', (s) => s.replace('  if(先に手順で当てる(text, 口, 選び)) return;\n', '')],
     ['book.html', '★見せずに 直す★', (s) => s.replace("  document.getElementById('rcOverlay').style.display = 'flex';", '  手順を書く();')],
     ['book.html', '★やめても 書く★', (s) => s.replace('  if(!待) return;', '')],
     ['book.html', '★上限を置く（先頭100行だけ）★',
@@ -328,13 +491,24 @@ if (SELF) {
       (s) => s.replace("{ やった: '覚えた手順を 当てた（AIは呼んでいない）', 何か所: 番地.length + 出した行 }, null, 0);",
                        "{ やった: '覚えた手順を 当てた', 何か所: 番地.length + 出した行 }, null, 1);")],
     ['book.html', '★黙って外す（理由を言わない）★',
-      (s) => s.replace("    if(_覚えた手順.length) 言う('ai', '覚えた手順は 使いませんでした（' + 答.なぜ + '）。AIに聞きます。');", '')],
+      (s) => s.replace("    return 外れ(_覚えた手順.length ? ('覚えた手順は 使いませんでした（' + 答.なぜ + '）。AIに聞きます。') : '');", "    return 外れ('');")],
     ['book.html', '★スマホを 別の道に 戻す★',
       (s) => s.replace("function _sendToAIMobile(text){\n  return AIに聞く(text, _AIの出し口('popup'));\n}",
                        "async function _sendToAIMobile(text){\n  var r = await _aiFetch({ message: text, history: [] });\n  _addPopupMsg('ai', r.言葉);\n}")],
     ['book.html', '★スマホで押した言葉を パネルへ出す★',
       (s) => s.replace("  var 言う = (口 && 口.足す) ? 口.足す : function(t, x){ addAIChatMsg(t, x); };",
                        "  var 言う = function(t, x){ addAIChatMsg(t, x); };")],
+    /* ★12-16 RECIPE★ */
+    ['book.html', '★期限の 競争を 外す（客が 待ち続ける）★', (s2) => s2.replace('var 読み = Promise.race([店, 期限]).then(', 'var 読み = 店.then(')],
+    ['book.html', '★門が 全部 通す★', (s2) => s2.replace('return !!S && (_手順の状態 === S.ok || _手順の状態 === S.表なし);', 'return true;')],
+    ['book.html', '★古い答えで 上書きする★', (s2) => s2.replace('    if(番 !== _手順の読み番号) return _覚えた手順;\n', '')],
+    ['book.html', '★知らせの 中で 読む★', (s2) => s2.replace('      setTimeout(覚えた手順を読む, 0);', '      覚えた手順を読む();')],
+    ['book.html', '★状態の字を 直に 書く★', (s2) => s2.replace('(_手順の状態 === S.ok || _手順の状態 === S.表なし)', "(_手順の状態 === 'ok' || _手順の状態 === '表なし')")],
+    ['book.html', '★二重送りの 門を 外す★', (s2) => s2.replace('  if(_AI走り中){', '  if(false){')],
+    ['book.html', '★前の 頼みの 釦を 効かせる★', (s2) => s2.replace("      if(番 !== _送り番号){", '      if(false){')],
+    ['book.html', '★早い出口は 門を 通らない★', (s2) => s2.replace("  if(!要約) return 外れ('');", '  if(!要約) return false;')],
+    ['book.html', '★読み直しで この画面の 物を 消す★', (s2) => s2.replace('_手順を混ぜる(Array.isArray(r.レシピたち) ? r.レシピたち : [], _この頁で覚えた)', '(Array.isArray(r.レシピたち) ? r.レシピたち : [])')],
+    ['book.html', '★finally を 外す★', (s2) => s2.replace('  } finally {\n    /* ★どの道で 抜けても 固まらない★（考え中・送る釦・門を 必ず 戻す） */\n    _AI走り中 = false;', '  } finally {\n    /* x */\n    void 0;')],
     ['book.html', '★押す前に 数を書く★', (s) => s.replace('この やり方を 覚える（AIを使います）', 'この やり方を 覚える（AIを 1回 使います）')],
     ['book.html', '★開いた時に 覚えた物を 読まない★', (s) => s.replace('      覚えた手順を読む();\n', '')],
     ['book.html', '★客の字に ★ を書く★',
