@@ -357,6 +357,8 @@ const FILES = [
   ['hoshi-nashi.test.mjs', '--self-test'],//   ＝★は私たちの便りの印。客には壊れた字に見える
   'hairanai.test.mjs',                    // ★書き出すファイルに入らない物を「言う」（09-06 実測）
   ['hairanai.test.mjs', '--self-test'],   //   ＝うちで足したシートは消える。黙って消さない
+  'ayamari-teisuu-hozon.test.mjs',        // ★誤りの 定数（#N/A を 値で 持つ）を 誤りとして 保存（12-17 b1-hozon・前は 並べ替えで 同じ 値が 2行）
+  ['ayamari-teisuu-hozon.test.mjs', '--self-test'],
   'hon-no-nakami.test.mjs',               // ★持ち込んだ本に 何が 組まれているかを 数えて 言う（09-21・司さんの ア②）
   ['hon-no-nakami.test.mjs', '--self-test'], //   ＝★「マクロが 無い」と「読めなかった」を 混ぜない★
   'mochikomi-lib-order.test.mjs',         // ★持ち込み画面と book.html で 読む順が ずれていないか（09-21）

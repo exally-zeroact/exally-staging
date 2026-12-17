@@ -1043,6 +1043,9 @@
      司さんの実物には BrtFmlaString が 2,866個＝必ず当たる。 */
   function normForCompare(v) {
     if (v === undefined || v === null) return '';
+    /* ★誤りの 定数は 大文字で 比べる★（'#n/a' と '#N/A' は Excel でも 同じ #N/A・2026-12-17 b1-hozon） */
+    var 誤り = root.AyamariTeisuu && root.AyamariTeisuu.字(v);
+    if (誤り) return 誤り;
     if (typeof v === 'number') return String(v);
     var s = String(v).trim().replace(/[,\s¥￥]/g, '');
     if (s !== '' && !isNaN(Number(s))) return String(Number(s));   // "1,000" と 1000 は同じ
@@ -1059,7 +1062,14 @@
       /* ★うちの計算が答えを出せなかったセルは、元のまま置いておく★
          #ERROR や #NAME? を書き込むと、★開ける物を自分で壊す★。
          （実物には うちのエンジンが読めない式がある。読めない物は触らないのが正しい） */
-      if (typeof now === 'string' && now.charAt(0) === '#') return;
+      /* ★★ただし 誤りの 定数の マス（#N/A を 値で 持つ・式でない）は 書く★★（2026-12-17 b1-hozon）
+           飛ばすと 並べ替えで 動いた #N/A の 先に ★元の 行の 値が 黙って 残り 同じ 金額が 2行★ に なる。
+           ★一覧は lib/ayamari-teisuu.js の 1か所★（無ければ 前の 通り 飛ばす） */
+      if (typeof now === 'string' && now.charAt(0) === '#') {
+        var AT = root.AyamariTeisuu;
+        if (!(AT && AT.マスか(sh.data[k]))) return;
+        now = AT.字(now);
+      }
       out[k] = now;
     });
     return out;
@@ -1120,8 +1130,10 @@
     Object.keys(ch).forEach(function (k) {
       var p = k.split(','), val = ch[k];
       var num = typeof val === 'number' ? val : (val !== '' && !isNaN(Number(val)) ? Number(val) : null);
+      /* ★誤りの 定数は Excel の 誤りとして 書く★（t:'e'・字で 書くと 開き直した 時に 合計へ 入らない） */
+      var 誤り = root.AyamariTeisuu && root.AyamariTeisuu.字(val);
       cells[X.utils.encode_cell({ r: parseInt(p[0], 10), c: parseInt(p[1], 10) })] =
-        num !== null ? { v: num, t: 'n' } : { v: String(val), t: 's' };
+        誤り ? { v: 誤り, t: 'e' } : (num !== null ? { v: num, t: 'n' } : { v: String(val), t: 's' });
     });
     return cells;
   }
