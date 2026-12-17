@@ -83,7 +83,7 @@ function 台(opt) {
     履歴に残す: (種類, 見出し, 中身, f, credit) => 記録.履歴.push({ 種類, 見出し, credit }),
     addAIChatMsg: (t, x) => 記録.言った.push({ どこ: 'panel', 字: String(x) }),
     _addPopupMsg: (t, x) => 記録.言った.push({ どこ: 'popup', 字: String(x) }),
-    _aiFetch: () => Promise.resolve({ ok: false, 言葉: 'この検査では AIを 呼びません' }),
+    _aiFetch: opt.aiFetch || (() => Promise.resolve({ ok: false, 言葉: 'この検査では AIを 呼びません' })),
   };
   const 名 = Object.keys(台本);
   const f = new w.Function(...名, 字にする所() + ';' + レシピの所()
@@ -92,7 +92,7 @@ function 台(opt) {
     + '使えるシート名:使えるシート名,きれいな値:_きれいな値,'
     + '状態:function(x){ if(x!==undefined) _手順の状態=x; return _手順の状態; },手順:function(){ return _覚えた手順; },'
     + '読む:覚えた手順を読む,期限:function(ms){ _手順の期限ミリ=ms; },この頁:function(x){ _この頁で覚えた.push(x); },'
-    + '送る:function(){ _送り番号++; },釦の箱:_釦の箱を出す};');
+    + '送る:function(){ _送り番号++; },釦の箱:_釦の箱を出す,やり方を覚える:やり方を覚える};');
   const api = f(...名.map((k) => 台本[k]));
   /* ★既定は「読めた」★（当てる試験は 読めた後の 話）。読めない時の 試験は opt.状態 で 変える */
   api.状態(opt.状態 === undefined ? 店の状態.ok : opt.状態);
@@ -165,6 +165,37 @@ T('★同じ形でも 違う頼みなら 当てない（理由を言ってから
   eq(api.先に手順で当てる('平均を出して'), false);
   ok(記録.言った.some((x) => x.字.indexOf('前と違う頼みです') > 0), '★なぜ使わなかったかを 言っていない★');
   ok(記録.言った.some((x) => x.字.indexOf('AIに聞きます') > 0), '★このあと どうなるかを 言っていない★');
+});
+/* ══ ★12-17 MULTISORT v5★ 止めた手順は 当てない・覚えない ══ */
+const 並べ二つ = [{ 種類: '並べ替え', 列: 'A', 向き: '昇順' }, { 種類: '並べ替え', 列: 'B', 向き: '降順' }];
+T('★v5 止めた レシピは 1セルも 当てずに 訳を言って AIへ★', () => {
+  const t = 表(5);
+  const { api, 記録, w } = 台({ sheets: t });
+  api.覚えた([Recipe.レシピを作る('並べて', '並べて', Recipe.要約を作る(t[0]), 並べ二つ)]);
+  eq(api.先に手順で当てる('並べて'), false, '★止めた手順で 当てた★');
+  eq(記録.書いた.length, 0, '★書いている★');
+  ok(w.document.getElementById('rcOverlay').style.display !== 'flex', '★止めたのに 見せる窓を 開いた★');
+  ok(記録.言った.some((x) => x.字.indexOf('の所で') > 0 && x.字.indexOf('並べ替え') > 0), '★どこで 止めたかを 言っていない★');
+  ok(記録.言った.some((x) => x.字.indexOf('AIに聞きます') > 0), '★このあと どうなるかを 言っていない★');
+  ok(!記録.言った.some((x) => x.字.indexOf('変わる所が ありませんでした') > 0), '★止めた訳でなく「変わる所が無い」と 言った★');
+});
+const TV = async (n, fn) => { try { await fn(); pass++; console.log('  ok   ' + n); } catch (e) { fail++; console.log('  NG   ' + n + '\n       ' + (e && e.message)); } };
+await TV('★v5 当てられない手順は 覚えない（AIで 覚える）★', async () => {
+  const t = 表(5);
+  let 入れた = 0;
+  const 店 = { 状態: 店の状態, 覚える: () => { 入れた++; return Promise.resolve(true); }, 覚えた物: () => Promise.resolve({ レシピたち: [], 状態: 'ok', 倉庫: true }) };
+  const { api, 記録 } = 台({ sheets: t, 店, aiFetch: () => Promise.resolve({ ok: true, 言葉: JSON.stringify({ 手順: 並べ二つ }) }) });
+  await api.やり方を覚える('並べて', 'ai-response-area');
+  eq(api.手順().length, 0, '★止まる手順を 覚えた★');
+  eq(入れた, 0, '★止まる手順を 倉庫に 入れた★');
+  ok(記録.言った.some((x) => x.字.indexOf('覚えられませんでした') >= 0 && x.字.indexOf('の所で') > 0), '★覚えなかった訳を 言っていない★');
+});
+T('★v5 マクロの手順も 覚える前に 当ててみる（止まれば 覚えない）★', () => {
+  const b = 注記を外す(book, { html: true });
+  const i = b.indexOf('async function マクロの手順を覚える(');
+  const 体 = b.slice(i, b.indexOf('\nfunction ', i + 10));
+  const 試 = 体.indexOf('if(試し && 試し.止めた)'), 入 = 体.indexOf('_覚えた手順.push(');
+  ok(試 > 0 && 入 > 0 && 試 < 入, '★止まる マクロの手順を 覚えてから 止める（先に 覚えている）★');
 });
 T('★列の名前が変わったら 当てない（違う表に 当てない）★', () => {
   const t = 表(5);
@@ -481,6 +512,10 @@ if (SELF) {
   console.log('');
   console.log('[self-test] わざと壊して 赤くなるかを数える（★repo は読むだけ★）');
   const BREAKS = [
+    /* ★12-17 MULTISORT v5★ */
+    ['book.html', '★v5 止めた手順を そのまま 当てに行く★', (s) => s.replace("  if(出 && 出.止めた) return 外れ(", "  if(false) return 外れ(")],
+    ['book.html', '★v5 止まる手順を AIで 覚える★', (s) => s.replace("  if(試し && 試し.止めた){ 言う(", "  if(false){ 言う(")],
+    ['book.html', '★v5 止まる マクロの手順を 覚える★', (s) => s.replace("  if(試し && 試し.止めた){ showToast(", "  if(false){ showToast(")],
     ['book.html', '★AIを呼んでから 当てる★', (s) => s.replace('  if(先に手順で当てる(text, 口, 選び)) return;\n', '')],
     ['book.html', '★見せずに 直す★', (s) => s.replace("  document.getElementById('rcOverlay').style.display = 'flex';", '  手順を書く();')],
     ['book.html', '★やめても 書く★', (s) => s.replace('  if(!待) return;', '')],
