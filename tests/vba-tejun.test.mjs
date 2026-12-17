@@ -263,7 +263,12 @@ T_('★写す＝実際に セルが 写る（丸ごとは 式も 運ぶ・値だ
   eq(当.変える['1,3'].f, '=D1', '★式を 値に 潰している か ずらしていない★');
   const 出2 = 読む(['Sub b()', '  Range("D1:E2").Value = Range("A1:B2").Value', 'End Sub']);
   const 当2 = R.手順を当てる(sh, R.手順を読む(JSON.stringify({ 手順: 出2.手順 })).手順, { 見出しの行: 0 });
-  eq(当2.変える['1,3'].f, undefined, '★値だけの はずが 式を 運んでいる★');
+  /* ★12-17 ATAI★ 答え（d）の 無い 式は 値が 分からない＝写さずに 止める（黙って 空を 写さない） */
+  ok(当2.止めた, '★答えの 無い 式を 値だけ 写して 止めない★');
+  const sh2 = { name: '売上', data: Object.assign({}, sh.data, { '1,0': { v: '', f: '=A1', d: 'あ' } }) };
+  const 当3 = R.手順を当てる(sh2, R.手順を読む(JSON.stringify({ 手順: 出2.手順 })).手順, { 見出しの行: 0 });
+  eq(当3.変える['1,3'].f, undefined, '★値だけの はずが 式を 運んでいる★');
+  eq(当3.変える['1,3'].v, 'あ', '★値だけ 写すで 式の 答えを 写していない★');
 });
 T_('★手順は 上から 順に 起きる（並べ替えた後の 物を 写す）★', () => {
   /* ★実機で 押して 見つけた（2026-08-28）★＝写す時に 元の表だけを 見ていたので、
@@ -329,8 +334,8 @@ if (SELF) {
     ['vba-tejun.js', '★行を消すのを 列を消すと 間違える★',
       (s) => s.replace("    if (/Rows\\(|EntireRow/i.test(行)) return { だめ: '行を消す作業は まだ 手順に 出来ません' };", '')],
     ['recipe.js', '★写す時に 1つ前の手順の 結果を 見ない（元の表を 写す）★',
-      (s) => s.replace('var から = Object.prototype.hasOwnProperty.call(変える, 元番地) ? 変える[元番地] : data[元番地];',
-        'var から = data[元番地];')],
+      (s) => s.replace('から: Object.prototype.hasOwnProperty.call(変える, 元番地) ? 変える[元番地] : data[元番地] });',
+        'から: data[元番地] });')],
     ['vba-tejun.js', '★写す 元と 先を 逆にする★',
       (s) => s.replace("if (v) return { 手順: { 種類: '写す', 元: v[2].toUpperCase(), 先: String(v[1]).toUpperCase().split(':')[0], 値だけ: true } };",
         "if (v) return { 手順: { 種類: '写す', 元: v[1].toUpperCase().split(':')[0], 先: v[2].toUpperCase(), 値だけ: true } };")],
