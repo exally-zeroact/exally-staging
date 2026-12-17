@@ -102,6 +102,11 @@ function _toRC(addr) {
   for(var i=0;i<m[1].length;i++) col=col*26+(m[1].toUpperCase().charCodeAt(i)-64);
   return {r:parseInt(m[2])-1, c:col-1};
 }
+/* ★HF の 誤りの 値（DetailedCellError＝{value:'#N/A',type:'NA'}）なら その 字・違えば null★（2026-12-18 b1-keisan） */
+function _jsErrOf(v){ return (v && typeof v==='object' && typeof v.value==='string' && v.value.charAt(0)==='#' && v.type) ? v.value : null; }
+/* ★範囲の 数を 集める★＝★範囲に 誤りが 在れば その 誤りの 字（文字列）を 返す★（2026-12-18 b1-keisan）
+   ★前★ 誤りを 飛ばした ⇒ A1 #N/A・A2 #DIV/0!・A3 5 で =PERCENTILE(A1:A3,0.5) が 5（Excel は #N/A・COM で 測った）
+   呼ぶ側（PERCENTILE・QUARTILE・FREQUENCY）は 字が 返れば そのまま 答える。守り: tests/ayamari-teisuu-keisan.test.mjs */
 function _getRangeVals(sheet, rangeStr) {
   var m = rangeStr.match(/^([A-Z]+\d+):([A-Z]+\d+)$/i);
   if(!m||!_hf) return [];
@@ -110,6 +115,7 @@ function _getRangeVals(sheet, rangeStr) {
     for(var c=s.c;c<=e.c;c++){
       var v=_hf.getCellValue({sheet:_hfSid(sheet),row:r,col:c});
       if(typeof v==='number') vals.push(v);
+      else if(_jsErrOf(v)) return _jsErrOf(v);
     }
   return vals;
 }
@@ -585,7 +591,8 @@ function _jsDatestring(serial){var base=new Date(1899,11,30);var d=new Date(base
 
 // --- 情報 ---
 function _jsValue(x){var n=parseFloat(String(x).replace(/,/g,''));return isNaN(n)?null:n;}
-function _jsN(v){if(typeof v==='number')return v;if(v===true)return 1;return 0;}
+/* ★N(誤り) は その 誤り★（2026-12-18 b1-keisan・Excel =N(A1) #N/A＝COM・前は 0） */
+function _jsN(v){if(_jsErrOf(v))return _jsErrOf(v);if(typeof v==='number')return v;if(v===true)return 1;return 0;}
 function _jsType(v){if(typeof v==='number')return 1;if(typeof v==='string')return 2;if(typeof v==='boolean')return 4;if(v&&v.type)return 16;if(Array.isArray(v))return 64;return 1;}
 function _jsCell(infoType,val){if(infoType==='type'){if(val===''||val===null||val===undefined)return'b';if(typeof val==='number')return'n';return'l';}if(infoType==='contents')return val;return'';}
 
@@ -850,6 +857,12 @@ function _jsDbAtehamaru(v,c){
   }
   return String(v)===String(c);
 }
+/* ★D系で 選んだ 値に 誤りが 在る 時★（2026-12-18 b1-keisan・Excel COM で 測った＝docs は tests/ayamari-teisuu-keisan.test.mjs の 頭）
+   DCOUNT は 数だけ 数える（誤りは 数えない）・DCOUNTA は 誤りも 数える＝ここでは 止めない
+   DGET は 1件の 時だけ その 誤り（2件以上は 下の #NUM! が 先＝Excel も #NUM!）
+   それ以外（DSUM・DAVERAGE・DMAX・DMIN・DPRODUCT・DSTDEV(P)・DVAR(P)）は 最初の 誤り
+   ★前★ 誤りを 飛ばして DSUM 5（Excel #N/A）・DGET 1件 '[object Object]' */
+function _jsDbErr(func,results){if(func==='CNT'||func==='CNTA')return null;if(func==='GET')return results.length===1?_jsErrOf(results[0]):null;for(var i=0;i<results.length;i++){var e=_jsErrOf(results[i]);if(e)return e;}return null;}
 function _jsDbFunc(func,sheet,dbRange,field,criteriaRange){if(!_hf)return'#VALUE!';var m=dbRange.match(/^([A-Z]+\d+):([A-Z]+\d+)$/i);if(!m)return'#VALUE!';var s=_toRC(m[1]),e=_toRC(m[2]);var headers=[];for(var c=s.c;c<=e.c;c++)headers.push(_hf.getCellValue({sheet:_hfSid(sheet),row:s.r,col:c}));var fieldIdx=typeof field==='number'?field-1:headers.indexOf(field);/* ★field が 台帳の 列数より 大きい／0／負★ … 実 Excel は ★#VALUE!★ ★前は 門が `<0` だけで、5 を 渡すと ★台帳の 外の 列★を 読んで ★0★ を 返して いた ★実測★ `=DSUM(A1:B5,5,F1:F2)` … 前 ★0★ ／実 Excel ★#VALUE!★（tests/dkei6-honban.test.mjs の 26行） */if(fieldIdx<0||fieldIdx>=headers.length)return'#VALUE!';var cm=criteriaRange.match(/^([A-Z]+\d+):([A-Z]+\d+)$/i);if(!cm)return'#VALUE!';var cs=_toRC(cm[1]),ce=_toRC(cm[2]);/* ★条件は ★1列とは 限りません★★（2026-09-15・実 Excel の 実測） ★横に 並んだ 列は ★かつ★★ … `F1=1 G1=2 / F2=2 G2=4` ⇒ A=2 ★かつ★ B=4 ⇒ ★2★ `F2=2 G2=99` … 片方 外れ ⇒ ★0★（★前は 1列目しか 見ず 2 を 返して いた★） ★見出しが 台帳に 無い 列は 縛らない★（`G1=99` … ⇒ ★2★） */var 条列=[];for(var cc=cs.c;cc<=ce.c;cc++){var h=_hf.getCellValue({sheet:_hfSid(sheet),row:cs.r,col:cc});条列.push({先:headers.indexOf(h),列:cc});}/* ★★D系の 条件の 決め（2026-09-15・実 Excel 26行で 測って 直した）★★
      紙 `docs/measured/kansuu46/golden-dkei6-kane3-2026-09-15.tsv`（16.0 build 20326）
      見張り `tests/dkei6-honban.test.mjs`（★27 passed / 0 failed★）
@@ -859,7 +872,7 @@ function _jsDbFunc(func,sheet,dbRange,field,criteriaRange){if(!_hf)return'#VALUE
    ④★空の マスも 縛らない★
    ⑤★条件の 行が 無ければ 全部 採る★
    ★台（`lib/shiki-kansuu.js` の `D系の値たち`）と ★同じ 向き★に 揃えて あります★
-     ＝★作る道が 2本 在る時は 両方 直せ★ */var results=[];for(var r=s.r+1;r<=e.r;r++){/* ★縦に 並んだ 行は ★または★★（2026-09-15・実 Excel の 実測） `F1=1 / F2=2 / F3=3` … A=2 ★または★ A=3 ⇒ ★5★ ★前は `cs.r+1`（2行目）しか 見ず ★2★ を 返して いた★ ★条件の 行が 無ければ 全部 採る★（＝見出しだけ の 四角） */var 合うか=(ce.r<=cs.r);for(var cr=cs.r+1;cr<=ce.r&&!合うか;cr++){var 全部=true;for(var k=0;k<条列.length&&全部;k++){if(条列[k].先<0)continue;var 条値=_hf.getCellValue({sheet:_hfSid(sheet),row:cr,col:条列[k].列});if(条値===null||条値===undefined||条値==='')continue;if(!_jsDbAtehamaru(_hf.getCellValue({sheet:_hfSid(sheet),row:r,col:s.c+条列[k].先}),条値))全部=false;}if(全部)合うか=true;}if(合うか){results.push(_hf.getCellValue({sheet:_hfSid(sheet),row:r,col:s.c+fieldIdx}));}}var nums=results.filter(function(v){return typeof v==='number';});if(func==='SUM')return nums.reduce(function(a,b){return a+b;},0);if(func==='AVG')return nums.length?nums.reduce(function(a,b){return a+b;})/nums.length:'#DIV/0!';if(func==='CNT')return nums.length;if(func==='CNTA')return results.filter(function(v){return v!==null&&v!==undefined;}).length;if(func==='MAX')return nums.length?Math.max.apply(null,nums):'#NUM!';if(func==='MIN')return nums.length?Math.min.apply(null,nums):'#NUM!';/* ★DPRODUCT は 0件の 時 ★0★★（実 Excel・実測） ★前は `reduce` の 元が 1 なので ★1★ を 返して いた★ ＝`=DPRODUCT(A1:B5,1,F1:F2)` 0件 … 前 ★1★ ／実 Excel ★0★ ★掛け算の 元は 1 なのに 0 を 返す★＝★当て推量では 出ない 形★（PRODUCT も 同じ） */if(func==='PROD')return nums.length?nums.reduce(function(a,b){return a*b;},1):0;/* ★DGET は 0件と 2件以上で ★誤りが 違います★（実 Excel・実測） 0件 … ★#VALUE!★ ／ 2件以上 … ★#NUM!★ ★前は どちらも #NUM!★（`=DGET(A1:B5,1,F1:F2)` 0件 … 前 #NUM! ／実 Excel #VALUE!） */if(func==='GET')return results.length===1?results[0]:(results.length===0?'#VALUE!':'#NUM!');if(func==='STD'){var n=nums.length;if(n<2)return'#DIV/0!';var mean=nums.reduce(function(a,b){return a+b;})/n;return Math.sqrt(nums.reduce(function(a,v){return a+Math.pow(v-mean,2);},0)/(n-1));}if(func==='STDP'){var n=nums.length;if(!n)return'#DIV/0!';var mean=nums.reduce(function(a,b){return a+b;})/n;return Math.sqrt(nums.reduce(function(a,v){return a+Math.pow(v-mean,2);},0)/n);}if(func==='VAR'){var n=nums.length;if(n<2)return'#DIV/0!';var mean=nums.reduce(function(a,b){return a+b;})/n;return nums.reduce(function(a,v){return a+Math.pow(v-mean,2);},0)/(n-1);}if(func==='VARP'){var n=nums.length;if(!n)return'#DIV/0!';var mean=nums.reduce(function(a,b){return a+b;})/n;return nums.reduce(function(a,v){return a+Math.pow(v-mean,2);},0)/n;}return'#VALUE!';}
+     ＝★作る道が 2本 在る時は 両方 直せ★ */var results=[];for(var r=s.r+1;r<=e.r;r++){/* ★縦に 並んだ 行は ★または★★（2026-09-15・実 Excel の 実測） `F1=1 / F2=2 / F3=3` … A=2 ★または★ A=3 ⇒ ★5★ ★前は `cs.r+1`（2行目）しか 見ず ★2★ を 返して いた★ ★条件の 行が 無ければ 全部 採る★（＝見出しだけ の 四角） */var 合うか=(ce.r<=cs.r);for(var cr=cs.r+1;cr<=ce.r&&!合うか;cr++){var 全部=true;for(var k=0;k<条列.length&&全部;k++){if(条列[k].先<0)continue;var 条値=_hf.getCellValue({sheet:_hfSid(sheet),row:cr,col:条列[k].列});if(条値===null||条値===undefined||条値==='')continue;if(!_jsDbAtehamaru(_hf.getCellValue({sheet:_hfSid(sheet),row:r,col:s.c+条列[k].先}),条値))全部=false;}if(全部)合うか=true;}if(合うか){results.push(_hf.getCellValue({sheet:_hfSid(sheet),row:r,col:s.c+fieldIdx}));}}var 誤=_jsDbErr(func,results);if(誤)return 誤;var nums=results.filter(function(v){return typeof v==='number';});if(func==='SUM')return nums.reduce(function(a,b){return a+b;},0);if(func==='AVG')return nums.length?nums.reduce(function(a,b){return a+b;})/nums.length:'#DIV/0!';if(func==='CNT')return nums.length;if(func==='CNTA')return results.filter(function(v){return v!==null&&v!==undefined;}).length;if(func==='MAX')return nums.length?Math.max.apply(null,nums):'#NUM!';if(func==='MIN')return nums.length?Math.min.apply(null,nums):'#NUM!';/* ★DPRODUCT は 0件の 時 ★0★★（実 Excel・実測） ★前は `reduce` の 元が 1 なので ★1★ を 返して いた★ ＝`=DPRODUCT(A1:B5,1,F1:F2)` 0件 … 前 ★1★ ／実 Excel ★0★ ★掛け算の 元は 1 なのに 0 を 返す★＝★当て推量では 出ない 形★（PRODUCT も 同じ） */if(func==='PROD')return nums.length?nums.reduce(function(a,b){return a*b;},1):0;/* ★DGET は 0件と 2件以上で ★誤りが 違います★（実 Excel・実測） 0件 … ★#VALUE!★ ／ 2件以上 … ★#NUM!★ ★前は どちらも #NUM!★（`=DGET(A1:B5,1,F1:F2)` 0件 … 前 #NUM! ／実 Excel #VALUE!） */if(func==='GET')return results.length===1?results[0]:(results.length===0?'#VALUE!':'#NUM!');if(func==='STD'){var n=nums.length;if(n<2)return'#DIV/0!';var mean=nums.reduce(function(a,b){return a+b;})/n;return Math.sqrt(nums.reduce(function(a,v){return a+Math.pow(v-mean,2);},0)/(n-1));}if(func==='STDP'){var n=nums.length;if(!n)return'#DIV/0!';var mean=nums.reduce(function(a,b){return a+b;})/n;return Math.sqrt(nums.reduce(function(a,v){return a+Math.pow(v-mean,2);},0)/n);}if(func==='VAR'){var n=nums.length;if(n<2)return'#DIV/0!';var mean=nums.reduce(function(a,b){return a+b;})/n;return nums.reduce(function(a,v){return a+Math.pow(v-mean,2);},0)/(n-1);}if(func==='VARP'){var n=nums.length;if(!n)return'#DIV/0!';var mean=nums.reduce(function(a,b){return a+b;})/n;return nums.reduce(function(a,v){return a+Math.pow(v-mean,2);},0)/n;}return'#VALUE!';}
 
 // --- Web ---
 // ENCODEURL。★JSの encodeURIComponent は ! ' ( ) * ~ を素通しするが、Excelはこれらも変換する。
@@ -1556,11 +1569,11 @@ function _jsComputeFormula(sheet, v) {
 
   // PERCENTILE / PERCENTILE.INC / PERCENTILE.EXC
   var mPerc=fOrig.match(/^PERCENTILE(?:\.INC|\.EXC)?\s*\(([A-Z]+\d+:[A-Z]+\d+)\s*,\s*([0-9.]+)\s*\)$/i);
-  if(mPerc){var vals=_getRangeVals(sheet,mPerc[1]);if(vals.length)return String(_jsPercentile(vals,parseFloat(mPerc[2])));}
+  if(mPerc){var vals=_getRangeVals(sheet,mPerc[1]);if(typeof vals==='string')return vals;if(vals.length)return String(_jsPercentile(vals,parseFloat(mPerc[2])));}
 
   // QUARTILE / QUARTILE.INC / QUARTILE.EXC
   var mQuart=fOrig.match(/^QUARTILE(?:\.INC|\.EXC)?\s*\(([A-Z]+\d+:[A-Z]+\d+)\s*,\s*([0-4])\s*\)$/i);
-  if(mQuart){var vals=_getRangeVals(sheet,mQuart[1]);if(vals.length)return String(_jsQuartile(vals,parseInt(mQuart[2])));}
+  if(mQuart){var vals=_getRangeVals(sheet,mQuart[1]);if(typeof vals==='string')return vals;if(vals.length)return String(_jsQuartile(vals,parseInt(mQuart[2])));}
 
   /* ★死にコードを 12か所 消した（2026-09-08）★＝入口の 関所を 通らない 段だった。訳と 名簿＝docs/measured/shini-code-2026-09-08.md */
 
@@ -1657,7 +1670,7 @@ function _jsComputeFormula(sheet, v) {
 
   // FREQUENCY - 最初の値だけ返す（スピル）
   var mFreq=fOrig.match(/^FREQUENCY\s*\(([A-Z]+\d+:[A-Z]+\d+)\s*,\s*([A-Z]+\d+:[A-Z]+\d+)\)$/i);
-  if(mFreq){var data=_getRangeVals(sheet,mFreq[1]),bins=_getRangeVals(sheet,mFreq[2]);var r=_jsFrequency(data,bins);return String(r[0]);}
+  if(mFreq){var data=_getRangeVals(sheet,mFreq[1]),bins=_getRangeVals(sheet,mFreq[2]);if(typeof data==='string')return data;if(typeof bins==='string')return bins;var r=_jsFrequency(data,bins);return String(r[0]);}
 
 
   // IRR / XIRR (既存)

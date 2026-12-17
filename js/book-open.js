@@ -486,6 +486,9 @@
           if (a.charAt(0) === '!') return;
           var rc = root.XLSX.utils.decode_cell(a);
           var v = ws[a].v;
+          /* ★値で 持つ 誤り（式で ない t:'e'）は 画面と 同じ 誤りの 字で 控える★（2026-12-18 b1-keisan）
+             ＝sheetToGrid が v を '#N/A' に したので、控えが 42 の ままだと 触っていない #N/A を「変わった」と 書いた */
+          if (ws[a].t === 'e' && !(ws[a].f !== undefined && ws[a].f !== null && ws[a].f !== '') && !ws[a].F) v = 誤りの字(ws[a]);
           base[nm + '|' + rc.r + ',' + rc.c] = (v === undefined || v === null) ? '' : v;
         });
       });
@@ -791,6 +794,18 @@
       } else {
         cell.v = c.v !== undefined && c.v !== null ? c.v : '';
         cell.d = c.w !== undefined ? c.w : cell.v;               // w = Excelが表示していた文字
+        /* ══ ★★値で 持つ 誤り（#N/A を 値で 貼った マス）は 誤りの 字で 持つ★★ ══（2026-12-18 b1-keisan）
+             ★前★ {t:'e',v:42,w:'#N/A'} を {v:42,d:'#N/A'} で 持ち、計算は ★数の 42★ を 見た
+               ⇒ =A1+1 43・SUM 54・ISNA FALSE（Excel は #N/A・#N/A・TRUE）＝黙って 違う
+             ★一覧の 中★（lib/ayamari-teisuu.js の 7つ）＝v も d も 大文字の 誤りの 字＝台・HF が 誤りとして 計算する
+             ★一覧の 外★（#GETTING_DATA・w が #CALC! 等）＝字の マス（d字）＝画面は 今と 同じ・計算は 字（数に しない）
+             守り: tests/ayamari-teisuu-keisan.test.mjs */
+        if (c.t === 'e') {
+          var 誤り字 = 誤りの字(c);
+          var 誤りの定数 = root.AyamariTeisuu ? root.AyamariTeisuu.字(誤り字) : null;
+          if (誤りの定数 !== null) { cell.v = cell.d = 誤りの定数; }
+          else { cell.v = cell.d = 誤り字; cell.d字 = true; }
+        }
       }
       /* ══ ★★字の マスは 「答えは 字」の 印を 付ける★★ ══（2026-10-04 夕）
            ★実Excel★ ... 字の マス（'1e-7 ／ ="1e-7"）は ★書式に 関わらず 字の まま「1e-7」★（経営者 真値 組 J 10/10）
