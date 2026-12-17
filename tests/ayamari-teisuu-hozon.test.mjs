@@ -96,6 +96,28 @@ async function 試す(壊し) {
     eq(ws.A1.v, 5, 'A1'); eq(ws.A2.t, 'e', 'A2 型'); eq(ws.A2.v, 42, 'A2 番号'); eq(ws.A3.v, 7, 'A3');
   });
 
+  await T('★本前 止め★ 開いた 一覧外の 誤り（#GETTING_DATA）と 5 が 入れ替わって 保存 ⇒ A1 5・A2 #GETTING_DATA（前は A2 に 5 が 残り 5 が 2行）', async () => {
+    const ws0 = { '!ref': 'A1:A3', A1: { t: 'e', v: 43, w: '#GETTING_DATA' }, A2: { t: 'n', v: 5 }, A3: { t: 'n', v: 7 } };
+    const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws0, 'S');
+    BookOpen.reset();
+    const r = await BookOpen.openFile(fakeFile('x.xlsx', new Uint8Array(XLSX.write(wb, { type: 'array', bookType: 'xlsx' }))));
+    const d = r.sheets[0].data;
+    const o0 = d['0,0'], o1 = d['1,0'];
+    d['0,0'] = o1; d['1,0'] = o0;   /* 並べ替え＝マスを 丸ごと 入れ替える（book.html と 同じ） */
+    const res = await BookOpen.saveOpened(r.sheets);
+    const ws = 読み戻す(res.bytes || res);
+    eq(ws.A1.v, 5, 'A1'); eq(ws.A2.t, 'e', 'A2 型'); eq(ws.A2.w, '#GETTING_DATA', 'A2 字'); eq(ws.A3.v, 7, 'A3');
+  });
+
+  await T('一覧外：開いた 時の 誤りで ない 字（打った #GETTING_DATA・別の # に 変わった）は 今まで 通り 書かない', async () => {
+    BookOpen.reset();
+    const r = await BookOpen.openFile(fakeFile('x.xlsx', 本を作る()));
+    const d = r.sheets[0].data;
+    d['1,0'] = { v: '#GETTING_DATA', d: '#GETTING_DATA', d字: true };
+    d['2,0'] = { v: '#SPILL!', d: '#SPILL!', d字: true, _元の誤り: '#GETTING_DATA' };
+    eq(Object.keys(BookOpen.changedCells(r.sheets[0])).length, 0, JSON.stringify(BookOpen.changedCells(r.sheets[0])));
+  });
+
   await T('changedCells：式の 答えの #N/A・d字 の #N/A・一覧外 #SPILL! は 今まで 通り 書かない', async () => {
     BookOpen.reset();
     const r = await BookOpen.openFile(fakeFile('x.xlsx', 本を作る()));
@@ -113,9 +135,9 @@ async function 試す(壊し) {
     new Function('module', 'require', 'self', 読む('lib/hairanai.js', 壊し.hairanai))(m, () => AT, {});
     const H = m.exports;
     const 今 = [{ name: 'S', data: {} }];
-    const 変わった = () => ({ '1,0': '#N/A', '2,0': 5, '3,0': '#SPILL!' });
+    const 変わった = () => ({ '1,0': '#N/A', '2,0': 5, '3,0': '#GETTING_DATA' });
     const r = H.入らない物を数える(['S'], 今, {}, 'xlsb', 変わった);
-    eq(r.件, 1, 'xlsb の 数');
+    eq(r.件, 2, 'xlsb の 誤りの マス 2（一覧外 #GETTING_DATA も）');
     if (H.言葉(r).indexOf('#N/A') < 0) throw new Error('言葉に 出ない: ' + H.言葉(r));
     eq(H.入らない物を数える(['S'], 今, {}, 'xlsx', 変わった).件, 0, 'xlsx は 書ける');
   });
@@ -124,7 +146,11 @@ async function 試す(壊し) {
 }
 
 const 決め = [
-  ['決め1 changedCells が 誤りの 定数を 通す', { bookOpen: ["if (!(AT && AT.マスか(sh.data[k]))) return;", 'return;'] }],
+  ['決め1 changedCells が 誤りの 定数を 通す', { bookOpen: ["if (AT && AT.マスか(sh.data[k])) now = AT.字(now);", 'if (false) {}'] }],
+  ['本前止め 開く 時に 一覧外の 誤りを 覚える', { bookOpen: ['cell._元の誤り = 誤り字;', ''] }],
+  ['本前止め changedCells が 一覧外の 元の 誤りを 通す', { bookOpen: ["else if (!(sh.data[k] && sh.data[k]._元の誤り === now)) return;", 'else return;'] }],
+  ['本前止め collectValues が 一覧外を t:e で 書く', { bookOpen: ['(sh.data[k] && sh.data[k]._元の誤り === val ? val : null)', 'null'] }],
+  ['本前止め .xlsb で 一覧外も 数える', { hairanai: ["|| (typeof ch[k] === 'string' && ch[k].charAt(0) === '#')", ''] }],
   ['決め2 collectValues が t:e で 書く', { bookOpen: ["誤り ? { v: 誤り, t: 'e' } : ", ''] }],
   ['決め2 XlsxEdit が t="e" を 書く', { xlsxEdit: ["} else if (spec.t === 'e') {", "} else if (false) {"] }],
   ['決め3 gridToBook が t:e で 書く', { grid: ["} else if (AyamariTeisuu && AyamariTeisuu.マスか(cell)) {", "} else if (false) {"] }],

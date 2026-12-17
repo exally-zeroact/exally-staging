@@ -804,7 +804,14 @@
           var 誤り字 = 誤りの字(c);
           var 誤りの定数 = root.AyamariTeisuu ? root.AyamariTeisuu.字(誤り字) : null;
           if (誤りの定数 !== null) { cell.v = cell.d = 誤りの定数; }
-          else { cell.v = cell.d = 誤り字; cell.d字 = true; }
+          else {
+            cell.v = cell.d = 誤り字; cell.d字 = true;
+            /* ★一覧の 外の 誤りは 元の 誤りを 覚える★（2026-12-18 本番前 taiketsu の 止め）
+               ★前★ 並べ替えで 動くと changedCells が '#' で 飛ばし、動いた 先に ★元の 行の 値が 黙って 残った★（同じ 金額が 2行）
+               ⇒ 保存は ★元の 誤りの まま★ 書く（.xlsx）／書けない .xlsb は lib/hairanai.js が 数えて 言う
+               守り: tests/ayamari-teisuu-hozon.test.mjs */
+            cell._元の誤り = 誤り字;
+          }
         }
       }
       /* ══ ★★字の マスは 「答えは 字」の 印を 付ける★★ ══（2026-10-04 夕）
@@ -1082,8 +1089,8 @@
            ★一覧は lib/ayamari-teisuu.js の 1か所★（無ければ 前の 通り 飛ばす） */
       if (typeof now === 'string' && now.charAt(0) === '#') {
         var AT = root.AyamariTeisuu;
-        if (!(AT && AT.マスか(sh.data[k]))) return;
-        now = AT.字(now);
+        if (AT && AT.マスか(sh.data[k])) now = AT.字(now);
+        else if (!(sh.data[k] && sh.data[k]._元の誤り === now)) return;   /* ★一覧の 外は 開いた 時の 誤りの まま 動いた 物だけ 書く★ */
       }
       out[k] = now;
     });
@@ -1146,7 +1153,8 @@
       var p = k.split(','), val = ch[k];
       var num = typeof val === 'number' ? val : (val !== '' && !isNaN(Number(val)) ? Number(val) : null);
       /* ★誤りの 定数は Excel の 誤りとして 書く★（t:'e'・字で 書くと 開き直した 時に 合計へ 入らない） */
-      var 誤り = root.AyamariTeisuu && root.AyamariTeisuu.字(val);
+      var 誤り = (root.AyamariTeisuu && root.AyamariTeisuu.字(val)) ||
+        (sh.data[k] && sh.data[k]._元の誤り === val ? val : null);   /* ★一覧の 外（#GETTING_DATA 等）も 元の 誤りの 字で t="e"★ */
       cells[X.utils.encode_cell({ r: parseInt(p[0], 10), c: parseInt(p[1], 10) })] =
         誤り ? { v: 誤り, t: 'e' } : (num !== null ? { v: num, t: 'n' } : { v: String(val), t: 's' });
     });
