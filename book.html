@@ -1489,37 +1489,37 @@ background:#FFE066 !important;
 }
 </style>
 
-<script src="hyperformula.full.min.js?v=edf9d3c8"></script>
+<script src="hyperformula.full.min.js?v=7350a485"></script>
 <!-- ★BAHTTEXT（タイ語の 金額）★ 2026-09-04＝答えは 実Excel に 116通り 打たせて 合わせた -->
-<script src="lib/bahttext.js?v=edf9d3c8"></script>
-<script src="lib/formula-extra.js?v=edf9d3c8"></script>
-<script src="lib/formula-extra-plug.js?v=edf9d3c8"></script>
+<script src="lib/bahttext.js?v=7350a485"></script>
+<script src="lib/formula-extra.js?v=7350a485"></script>
+<script src="lib/formula-extra-plug.js?v=7350a485"></script>
 <!-- ★書き出す ファイルに「入らない 物」を 数えて 言う（2026-09-06 実測）★
      ＝うちで 足した シート等は 元の zip に 入らない。★黙って 消さない★ -->
-<script src="lib/hairanai.js?v=edf9d3c8"></script>
+<script src="lib/hairanai.js?v=7350a485"></script>
 <!-- ★実Excel に 在って まだ 動かなかった 関数（2026-09-06）★
      一覧の 出どころ＝docs/measured/exally-missing-2026-09-06.txt（測って 出た 物） -->
-<script src="lib/formula-nokori.js?v=edf9d3c8"></script>
-<script src="lib/formula-nokori-plug.js?v=edf9d3c8"></script>
-<script src="lib/formula-kane.js?v=edf9d3c8"></script>
-<script src="lib/formula-kane-plug.js?v=edf9d3c8"></script>
-<script src="lib/tanni-hyou.js?v=edf9d3c8"></script>
-<script src="lib/formula-yosoku.js?v=edf9d3c8"></script>
-<script src="lib/formula-yosoku-plug.js?v=edf9d3c8"></script>
-<script src="lib/formula-soto.js?v=edf9d3c8"></script>
-<script src="lib/formula-soto-plug.js?v=edf9d3c8"></script>
-<script src="lib/formula-filterxml.js?v=edf9d3c8"></script>
-<script src="lib/formula-filterxml-plug.js?v=edf9d3c8"></script>
-<script src="lib/formula-cell.js?v=edf9d3c8"></script>
-<script src="lib/formula-cell-plug.js?v=edf9d3c8"></script>
-<script src="lib/formula-complex.js?v=edf9d3c8"></script>
-<script src="lib/formula-complex-plug.js?v=edf9d3c8"></script>
+<script src="lib/formula-nokori.js?v=7350a485"></script>
+<script src="lib/formula-nokori-plug.js?v=7350a485"></script>
+<script src="lib/formula-kane.js?v=7350a485"></script>
+<script src="lib/formula-kane-plug.js?v=7350a485"></script>
+<script src="lib/tanni-hyou.js?v=7350a485"></script>
+<script src="lib/formula-yosoku.js?v=7350a485"></script>
+<script src="lib/formula-yosoku-plug.js?v=7350a485"></script>
+<script src="lib/formula-soto.js?v=7350a485"></script>
+<script src="lib/formula-soto-plug.js?v=7350a485"></script>
+<script src="lib/formula-filterxml.js?v=7350a485"></script>
+<script src="lib/formula-filterxml-plug.js?v=7350a485"></script>
+<script src="lib/formula-cell.js?v=7350a485"></script>
+<script src="lib/formula-cell-plug.js?v=7350a485"></script>
+<script src="lib/formula-complex.js?v=7350a485"></script>
+<script src="lib/formula-complex-plug.js?v=7350a485"></script>
 
 <!-- ★書式の 字を 読んで 数を 字に する 台★（2026-09-15）
      ★TEXT() も 画面も ここを 呼びます★＝★2か所で 解かない★
      ★実物 16,536マスで 今の 字と 1マスも 違わない★事を 測って から 入れました
      ★15桁の 丸めは この 台の 中★＝★呼ぶ側が 忘れられません★ -->
-<script src="lib/shoshiki.js?v=edf9d3c8"></script>
+<script src="lib/shoshiki.js?v=7350a485"></script>
 
 <!-- ══ ★★自前の 台（借り物外し）★★ ══（2026-09-18・★㋐＝読み込むだけ★）
      ★★今は ★窓に 居るだけ★です★★＝★計算は まだ 借り物（HyperFormula）が して います★
@@ -1531,7 +1531,7 @@ background:#FFE066 !important;
        各 `lib/shiki-*.js` の `root.XXX` を 全部 出して 引きました
          shiki-keisan / shiki-kiru / shiki-katachi / shiki-sansho ... 依存 無し
          shiki-afure / shiki-basho ......... ShikiKeisan
-         shiki-kansuu ...................... ShikiKeisan / ShikiBasho / Shoshiki / ShikiKiru（件4f・無ければ 前の 判）
+         shiki-kansuu ...................... ShikiKeisan / ShikiBasho / Shoshiki
          shiki-tsunagi ..................... ShikiKeisan / ShikiAfure / Formula* / BahtText / Bessel
          shiki-hyou ........................ 上の 全部
        ⇒★`shiki-kiru` と `shiki-sansho` を 落とすと ★板が 立ちません★★（実測）
@@ -1544,109 +1544,111 @@ background:#FFE066 !important;
        ⇒★どれも node の `require` では 通ります★＝★ブラウザでしか 出ません★
 
      ★`lib/bessel.js` は ★ここで 初めて 入ります★★（皮が `root.Bessel` を 読む） -->
-<script src="lib/bessel.js?v=edf9d3c8"></script>
-<script src="lib/shiki-keisan.js?v=edf9d3c8"></script>
-<script src="lib/shiki-kiru.js?v=edf9d3c8"></script>
-<script src="lib/shiki-katachi.js?v=edf9d3c8"></script>
-<script src="lib/shiki-sansho.js?v=edf9d3c8"></script>
-<script src="lib/shiki-afure.js?v=edf9d3c8"></script>
-<script src="lib/shiki-basho.js?v=edf9d3c8"></script>
-<script src="lib/shiki-kansuu.js?v=edf9d3c8"></script>
-<script src="lib/shiki-tsunagi.js?v=edf9d3c8"></script>
-<script src="lib/shiki-hyou.js?v=edf9d3c8"></script>
-<script src="lib/shiki-ita-awase.js?v=edf9d3c8"></script>
+<script src="lib/bessel.js?v=7350a485"></script>
+<script src="lib/shiki-keisan.js?v=7350a485"></script>
+<script src="lib/shiki-kiru.js?v=7350a485"></script>
+<script src="lib/shiki-katachi.js?v=7350a485"></script>
+<script src="lib/shiki-sansho.js?v=7350a485"></script>
+<script src="lib/shiki-afure.js?v=7350a485"></script>
+<script src="lib/shiki-basho.js?v=7350a485"></script>
+<script src="lib/shiki-kansuu.js?v=7350a485"></script>
+<script src="lib/shiki-tsunagi.js?v=7350a485"></script>
+<script src="lib/shiki-hyou.js?v=7350a485"></script>
+<script src="lib/table-refs.js?v=7350a485"></script>
+<script src="lib/table-open.js?v=7350a485"></script>
+<script src="lib/shiki-ita-awase.js?v=7350a485"></script>
 
-<script src="exally-formula.js?v=edf9d3c8"></script>
+<script src="exally-formula.js?v=7350a485"></script>
 <!-- グリッド→xlsx の変換と「落ちる物」の警告(純関数・軽い)。SheetJS本体(930KB)と lib/xlsx-io.js は
      初回の「Excelに書き出す」で初めて読み込む＝グリッドの表示を重くしない -->
-<script src="js/file-out.js?v=edf9d3c8"></script>
+<script src="js/file-out.js?v=7350a485"></script>
 <!-- ★打ち込んだ文字の解釈（1,234 を数にする）。★計算側も書き出し側も この1本を呼ぶ★
      grid-xlsx.js より先に読む（grid-xlsx.js が読み込み時に掴む） -->
-<script src="lib/typed-value.js?v=edf9d3c8"></script>
-<script src="lib/grid-xlsx.js?v=edf9d3c8"></script>
+<script src="lib/typed-value.js?v=7350a485"></script>
+<script src="lib/grid-xlsx.js?v=7350a485"></script>
   <!-- ★式の中の参照を「カーソルの位置で」直せるようにする★
        2026-08-06 司さんが実機で踏んだ: 「=B1+30」の B1 を直そうと A1 を触ると
        「=B1+30A1」になり ★B1 を直す手段が無かった★。テスト線では直っていたが
        ★本番には運ばれていなかった★（2026-08-18 差を数えて見つけた）。 -->
-  <script src="lib/grid-refedit.js?v=edf9d3c8"></script>
-<script src="lib/autosum.js?v=edf9d3c8"></script>
-<script src="lib/grid-sort.js?v=edf9d3c8"></script>
-<script src="lib/grid-filter.js?v=edf9d3c8"></script>
-<script src="lib/grid-find.js?v=edf9d3c8"></script>
-<script src="lib/grid-print.js?v=edf9d3c8"></script>
-<script src="lib/ai-reason.js?v=edf9d3c8"></script>
-<script src="lib/menu-place.js?v=edf9d3c8"></script>
-<script src="lib/grid-stats.js?v=edf9d3c8"></script>
-<script src="lib/grid-valid.js?v=edf9d3c8"></script>
-<script src="lib/cond-format.js?v=edf9d3c8"></script>
-<script src="lib/ref-graph.js?v=edf9d3c8"></script>
-<script src="lib/shindan.js?v=edf9d3c8"></script>
+  <script src="lib/grid-refedit.js?v=7350a485"></script>
+<script src="lib/autosum.js?v=7350a485"></script>
+<script src="lib/grid-sort.js?v=7350a485"></script>
+<script src="lib/grid-filter.js?v=7350a485"></script>
+<script src="lib/grid-find.js?v=7350a485"></script>
+<script src="lib/grid-print.js?v=7350a485"></script>
+<script src="lib/ai-reason.js?v=7350a485"></script>
+<script src="lib/menu-place.js?v=7350a485"></script>
+<script src="lib/grid-stats.js?v=7350a485"></script>
+<script src="lib/grid-valid.js?v=7350a485"></script>
+<script src="lib/cond-format.js?v=7350a485"></script>
+<script src="lib/ref-graph.js?v=7350a485"></script>
+<script src="lib/shindan.js?v=7350a485"></script>
 <!-- ★マクロ（VBA）を 読む・見立てる★＝E2診断の中に入れる（読むだけ・動かさない・AIは0回） -->
-<script src="lib/vba.js?v=edf9d3c8"></script>
-<script src="lib/vba-mikata.js?v=edf9d3c8"></script>
-<script src="lib/vba-tejun.js?v=edf9d3c8"></script>
-<script src="lib/rireki.js?v=edf9d3c8"></script>
-<script src="lib/ai-genkai.js?v=edf9d3c8"></script>
-<script src="lib/chizu.js?v=edf9d3c8"></script>
-<script src="lib/horu.js?v=edf9d3c8"></script>
-<script src="lib/excel-version.js?v=edf9d3c8"></script>
-<script src="lib/teian.js?v=edf9d3c8"></script>
-<script src="lib/kikan.js?v=edf9d3c8"></script>
-<script src="lib/sha256.js?v=edf9d3c8"></script>
-<script src="lib/recipe.js?v=edf9d3c8"></script>
-<script src="lib/kirikae.js?v=edf9d3c8"></script>
-<script src="js/recipe-store.js?v=edf9d3c8"></script>
-<script src="js/rireki-store.js?v=edf9d3c8"></script>
-<script src="lib/excel-version.js?v=edf9d3c8"></script>
+<script src="lib/vba.js?v=7350a485"></script>
+<script src="lib/vba-mikata.js?v=7350a485"></script>
+<script src="lib/vba-tejun.js?v=7350a485"></script>
+<script src="lib/rireki.js?v=7350a485"></script>
+<script src="lib/ai-genkai.js?v=7350a485"></script>
+<script src="lib/chizu.js?v=7350a485"></script>
+<script src="lib/horu.js?v=7350a485"></script>
+<script src="lib/excel-version.js?v=7350a485"></script>
+<script src="lib/teian.js?v=7350a485"></script>
+<script src="lib/kikan.js?v=7350a485"></script>
+<script src="lib/sha256.js?v=7350a485"></script>
+<script src="lib/recipe.js?v=7350a485"></script>
+<script src="lib/kirikae.js?v=7350a485"></script>
+<script src="js/recipe-store.js?v=7350a485"></script>
+<script src="js/rireki-store.js?v=7350a485"></script>
+<script src="lib/excel-version.js?v=7350a485"></script>
 <!-- ★★本に 何が 組まれて いるかを 数える 台★★（2026-09-22・司さんの ア）
      「★どんな 関数や マクロが 組まれてるかは 簡潔に 文に して ドロップダウンで 詳しく★」
      ★★作り直して いません★★＝`mochikomi.html` が 先に 使って いる 台を そのまま 呼びます
        （経営者1 が 書いた 物・2026-09-22 に 本人へ 訊いて ★「呼ぶだけに して ください」★）
      ★材料は もう 上で 読んで います★＝`vba.js` / `vba-mikata.js` / `excel-version.js` -->
-<script src="lib/hon-no-nakami.js?v=edf9d3c8"></script>
+<script src="lib/hon-no-nakami.js?v=7350a485"></script>
 <!-- ★リボン（Excelと同じ配置・見せ方は うちの物）★ 2026-08-29 -->
-<link rel="stylesheet" href="lib/ribbon.css?v=edf9d3c8">
-<script src="lib/named-ranges.js?v=edf9d3c8"></script>
-<script src="lib/cell-styles.js?v=edf9d3c8"></script>
-<script src="lib/chart.js?v=edf9d3c8"></script>
-<script src="lib/sparkline.js?v=edf9d3c8"></script>
-<script src="lib/table.js?v=edf9d3c8"></script>
-<script src="lib/flash-fill.js?v=edf9d3c8"></script>
-<script src="lib/pivot.js?v=edf9d3c8"></script>
-<script src="lib/csv-in.js?v=edf9d3c8"></script>
-<script src="lib/objects.js?v=edf9d3c8"></script>
-<script src="lib/ink.js?v=edf9d3c8"></script>
-<script src="lib/view-mode.js?v=edf9d3c8"></script>
-<script src="lib/sheet-view.js?v=edf9d3c8"></script>
-<script src="lib/theme.js?v=edf9d3c8"></script>
-<script src="lib/diagram.js?v=edf9d3c8"></script>
-<script src="lib/adv-filter.js?v=edf9d3c8"></script>
-<script src="lib/connections.js?v=edf9d3c8"></script>
-<script src="lib/review.js?v=edf9d3c8"></script>
-<script src="lib/xml-map.js?v=edf9d3c8"></script>
-<script src="lib/ink-shape.js?v=edf9d3c8"></script>
-<script src="lib/jp-map.js?v=edf9d3c8"></script>
-<script src="lib/timeline.js?v=edf9d3c8"></script>
-<script src="lib/model3d.js?v=edf9d3c8"></script>
-<script src="lib/data-model.js?v=edf9d3c8"></script>
-<script src="lib/symbols.js?v=edf9d3c8"></script>
-<script src="lib/view-extras.js?v=edf9d3c8"></script>
-<script src="lib/ribbon-spec.js?v=edf9d3c8"></script>
-<script src="lib/ribbon-label.js?v=edf9d3c8"></script>
-<script src="lib/ribbon-scope.js?v=edf9d3c8"></script>
-<script src="lib/ribbon-actions.js?v=edf9d3c8"></script>
-<script src="lib/ribbon-keys.js?v=edf9d3c8"></script>
-<script src="lib/ribbon-keytips.js?v=edf9d3c8"></script>
-<script src="lib/ribbon-launcher.js?v=edf9d3c8"></script>
-<script src="lib/ctx-menu.js?v=edf9d3c8"></script>
-<script src="lib/header-footer.js?v=edf9d3c8"></script>
-<script src="lib/ribbon.js?v=edf9d3c8"></script>
+<link rel="stylesheet" href="lib/ribbon.css?v=7350a485">
+<script src="lib/named-ranges.js?v=7350a485"></script>
+<script src="lib/cell-styles.js?v=7350a485"></script>
+<script src="lib/chart.js?v=7350a485"></script>
+<script src="lib/sparkline.js?v=7350a485"></script>
+<script src="lib/table.js?v=7350a485"></script>
+<script src="lib/flash-fill.js?v=7350a485"></script>
+<script src="lib/pivot.js?v=7350a485"></script>
+<script src="lib/csv-in.js?v=7350a485"></script>
+<script src="lib/objects.js?v=7350a485"></script>
+<script src="lib/ink.js?v=7350a485"></script>
+<script src="lib/view-mode.js?v=7350a485"></script>
+<script src="lib/sheet-view.js?v=7350a485"></script>
+<script src="lib/theme.js?v=7350a485"></script>
+<script src="lib/diagram.js?v=7350a485"></script>
+<script src="lib/adv-filter.js?v=7350a485"></script>
+<script src="lib/connections.js?v=7350a485"></script>
+<script src="lib/review.js?v=7350a485"></script>
+<script src="lib/xml-map.js?v=7350a485"></script>
+<script src="lib/ink-shape.js?v=7350a485"></script>
+<script src="lib/jp-map.js?v=7350a485"></script>
+<script src="lib/timeline.js?v=7350a485"></script>
+<script src="lib/model3d.js?v=7350a485"></script>
+<script src="lib/data-model.js?v=7350a485"></script>
+<script src="lib/symbols.js?v=7350a485"></script>
+<script src="lib/view-extras.js?v=7350a485"></script>
+<script src="lib/ribbon-spec.js?v=7350a485"></script>
+<script src="lib/ribbon-label.js?v=7350a485"></script>
+<script src="lib/ribbon-scope.js?v=7350a485"></script>
+<script src="lib/ribbon-actions.js?v=7350a485"></script>
+<script src="lib/ribbon-keys.js?v=7350a485"></script>
+<script src="lib/ribbon-keytips.js?v=7350a485"></script>
+<script src="lib/ribbon-launcher.js?v=7350a485"></script>
+<script src="lib/ctx-menu.js?v=7350a485"></script>
+<script src="lib/header-footer.js?v=7350a485"></script>
+<script src="lib/ribbon.js?v=7350a485"></script>
 <!-- ★ログイン（hub.html と同じ4本・新しく作った物は0）★ 2026-08-23
      ここを掛けるまで ★誰の回数か 数えられない＝上限が掛けられない★（指示役 2026-08-23） -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.4"></script>
-<script src="js/supa-config.js?v=edf9d3c8"></script>
-<script src="js/exally-login.js?v=edf9d3c8"></script>
-<script src="js/auth.js?v=edf9d3c8"></script>
+<script src="js/supa-config.js?v=7350a485"></script>
+<script src="js/exally-login.js?v=7350a485"></script>
+<script src="js/auth.js?v=7350a485"></script>
 
 <script>
 /* ===== canvas-formula-engine.js (inlined) ===== */
@@ -2058,6 +2060,7 @@ function autoSum(){
  *  ・★式は 移った先の行に読み替える★＝相対参照だけの式は各行で正しいまま。
  *    $付きは動かない＝Excel と同じく ★指す先が変わる★ので その時だけ 一言 知らせる。 */
 function sortRange(dir){
+  _人の操作の前('sortRange');   /* ★値を 読む 前に 1回だけ 控え★（押し0a） */
   hideCtxMenu();
   var s = sheets[activeSheet], data = s.data;
   var 一つだけ = (selR1===selR2 && selC1===selC2);
@@ -2583,6 +2586,7 @@ function replaceOne(){
   findNextCell();
 }
 function replaceAll(){
+  _人の操作の前('replaceAll');   /* ★値を 読む 前に 1回だけ 控え★（押し0a） */
   var what = document.getElementById('findWhat').value;
   var to = document.getElementById('findTo').value;
   if(!what){ _findMsg('探す言葉を入れてね'); return; }
@@ -2591,20 +2595,40 @@ function replaceAll(){
   var 直す = [];
   for(var r=0;r<rc.rows;r++) for(var c=0;c<rc.cols;c++){
     var cell = data[r+','+c];
-    var 次の字 = GridFind.replacedText(cell, what, to, opts);
-    if(次の字!==null) 直す.push({ r:r, c:c, s:次の字, f:GridFind.isFormula(cell) });
+    if(GridFind.replacedText(cell, what, to, opts)!==null) 直す.push({ r:r, c:c });
   }
   if(!直す.length){ _findMsg('見つかりません'); return; }
-  _pushRowColUndo();                       /* ★取り消し1回で丸ごと戻る★ */
-  var 式の数 = 0;
-  for(var i=0;i<直す.length;i++){ if(直す[i].f) 式の数++; setCell(直す[i].r, 直す[i].c, 直す[i].s, true); }
+  /* ★置き換えの字は 書く時に 今のマスから 引き直す（β2e 決め4）★＝見出しの 改名で 式の字が 替わった後に 置換する（Excel＝実測 S1-S3・T4）。
+     ★引き直した 式が 表の参照を 壊すなら そのマスは 書かない（v3 止めA）★＝Excel も 書かない（T1 T3 T5 T7）。
+     Excel は そこで 置換ごと 止まる（T8）が、うちは そのマスだけ 飛ばして 続け、数を 出す（どこまで 替わったか 分かる）。
+     確かめは 包み（表の字を開く）でなく TableOpen.開く を 直に（包みは 投げると f を 返して 通す） */
+  var 書いた = 0, 式の数 = 0, 壊す = 0, 積んだ = false, _まとめ = [];
+  for(var i=0;i<直す.length;i++){
+    var rr = 直す[i].r, cc = 直す[i].c, 今 = data[rr+','+cc];
+    var 次の字 = GridFind.replacedText(今, what, to, opts);
+    if(次の字===null) continue;
+    if(typeof 次の字==='string' && 次の字.charAt(0)==='=' && TableOpen.旗は()){
+      var 場所 = { sheet: activeSheet, r: rr, c: cc };
+      var 今の字 = (今 && typeof 今.f==='string') ? 今.f : '';
+      if(TableOpen.開く(次の字, 場所)==='=#REF!' && !(今の字.charAt(0)==='=' && TableOpen.開く(今の字, 場所)==='=#REF!')){ 壊す++; continue; }
+    }
+    if(!積んだ){ _pushRowColUndo(); 積んだ = true; }   /* ★取り消し1回で丸ごと戻る★（書く数が 0 なら 積まない） */
+    if(GridFind.isFormula(今)) 式の数++;
+    setCell(rr, cc, 次の字, true); 書いた++;
+    _見出しを一括で改名(_まとめ, rr, cc);
+  }
+  _一括の改名を控えに載せる(_まとめ);
+  var 壊す字 = 壊す ? '／' + 壊す + 'か所は 式が壊れるので 置き換えていません' : '';
+  if(!書いた){ _findMsg('式が壊れるので 置き換えていません（' + 壊す + 'か所）'); showToast('式が壊れるので 置き換えていません（' + 壊す + 'か所）'); return; }
   updateBar(); render();
   /* ★式を何本 書き換えたかを 必ず出す★（Excelと同じ動きだが 黙って値を変えない） */
-  _findMsg(直す.length + 'か所 置き換えました'
+  _findMsg(書いた + 'か所 置き換えました'
     + (式の数 ? '／うち 式が ' + 式の数 + '本＝答えが変わります' : '')
+    + 壊す字
     + '（違ったら Ctrl+Z で戻せます）');
-  showToast(直す.length + 'か所 置き換えました'
-    + (式の数 ? '（<b>式が ' + 式の数 + '本 含まれます＝答えが変わります</b>）' : ''));
+  showToast(書いた + 'か所 置き換えました'
+    + (式の数 ? '（<b>式が ' + 式の数 + '本 含まれます＝答えが変わります</b>）' : '')
+    + 壊す字);
 }
 
 /* ══ ウィンドウ枠の固定 ══════════════════════════════════════════════
@@ -2624,7 +2648,7 @@ function freezePanes(){
     showToast('A1 では固定できません（固定したい行の1つ下・列の1つ右を選んでね）');
     return;
   }
-  _pushRowColUndo();                       /* ★取り消し1回で戻る★ */
+  _pushRowColUndo(true);                   /* ★取り消し1回で戻る★（見た目だけ＝見た目の鍵を控える・押し0a） */
   sh.freezeRow = selR1;                    /* 選んだセルの ★上の行★ を固定 */
   sh.freezeCol = selC1;                    /* 選んだセルの ★左の列★ を固定 */
   scrollTop = 0; scrollLeft = 0;           /* 固定した所が隠れないように 先頭へ戻す */
@@ -2637,7 +2661,7 @@ function unfreezePanes(){
   hideCtxMenu();
   var sh = sheets[activeSheet];
   if(!sh.freezeRow && !sh.freezeCol){ showToast('固定はしていません'); return; }
-  _pushRowColUndo();
+  _pushRowColUndo(true);
   sh.freezeRow = 0; sh.freezeCol = 0;
   var ctl = document.getElementById('ctx-unfreeze'); if(ctl) ctl.style.display = 'none';
   render();
@@ -2662,6 +2686,216 @@ function toggleAbsRef(){
   el.dispatchEvent(new Event('input',{bubbles:true}));
 }
 
+/* ★表の字（Tbl[列]）を エンジンへ 入れる 前に 開く 入口①★（表① 1b-α・設計 exally-hyou-dougu/sekkei-1b-6.md）
+   ★式が 台・JS層・HF へ 入る 口は 全部 ここを 通る★（tests/table-open-gate.test.mjs が 口を 数える）。α＝旗が 切れて いる＝恒等＝客の 答えは 変わらない。 */
+function 表の字を開く(f, sheetIdx, r, c){
+  try { return (typeof TableOpen !== 'undefined') ? TableOpen.開く(f, {sheet: sheetIdx, r: r, c: c}) : f; }
+  catch(e){ return f; }
+}
+/* ★β1：表の字を開く入口の設定＝画面の表（sheets[i].tables）を TableRefs の形に直して渡す★ */
+function _表の字の表たち(){
+  var 出 = [];
+  for (var i = 0; i < sheets.length; i++) {
+    var ts = sheets[i] && sheets[i].tables;
+    if (!ts) continue;
+    for (var j = 0; j < ts.length; j++) {
+      var t = ts[j];
+      出.push({ name: t.名 || t.name, rw1: t.r1, rw2: t.r2, cl1: t.c1, cl2: t.c2,
+        header: t.見出し行 ? 1 : 0, totals: t.集計行 ? 1 : 0, cols: (t.列名 || []).slice(), sheet: sheets[i].name });
+    }
+  }
+  return 出;
+}
+try {
+  if (typeof TableOpen !== 'undefined') {
+    TableOpen.設定({
+      表たち: _表の字の表たち,
+      板名: function(i){ return (sheets[i] && sheets[i].name) || ''; },
+      書き換え: function(f, 表たち, ctx, 自分){
+        var 答 = TableRefs._rewriteTextFormula(f, 表たち, ctx, 自分);
+        /* ★別の板の表は 板名が付く＝日本語・空白の板名は ' ' で囲む（止め4）★ */
+        return (typeof 答 === 'string' && typeof quoteSheetRefs === 'function') ? quoteSheetRefs(答) : 答;
+      }
+    });
+    TableOpen.旗を立てる(true);
+  }
+} catch (e) { if (window.console) console.warn('[Exally] 表の字を開く入口の設定に失敗', e); }
+/* ★表の式（f に [ を持つ式）が在る板を全部 エンジンへ流し直す★＝表の範囲・行・列が動いた後に Tbl[列] の A1 が古いままにならない */
+function _表の式を流し直す(){
+  try {
+    if (typeof hf === 'undefined' || !hf) return;
+    var 板たち = [];
+    for (var i = 0; i < sheets.length; i++) {
+      var d = sheets[i] && sheets[i].data;
+      if (!d) continue;
+      for (var k in d) {
+        var x = d[k];
+        if (x && typeof x.f === 'string' && x.f.charAt(0) === '=' && x.f.indexOf('[') >= 0) { 板たち.push(i); break; }
+      }
+    }
+    if (!板たち.length) return;
+    for (var j = 0; j < 板たち.length; j++) _pushGrid(板たち[j], sheets[板たち[j]]);
+    var 合わせた = false;
+    try {
+      if (typeof ShikiItaAwase !== 'undefined' && typeof _台の板を得る === 'function') {
+        var 先板 = _台の板を得る();
+        if (先板) { _台を全部合わせる(先板); 合わせた = true; }
+      }
+    } catch (e2) { 合わせた = false; }
+    for (var m = 0; m < sheets.length; m++) {
+      if (typeof recalcSheet === 'function' && sheets[m]) recalcSheet(m, sheets[m].data, 合わせた);
+    }
+  } catch (e) { if (window.console) console.warn('[Exally] 表の式を流し直せませんでした', e); }
+}
+/* ★見出しの 打ち替えで 列名を 替える（β2b→β2e・設計 exally-hyou-dougu/sekkei-2e-3.md）★
+   Excel と同じ（実測 com-midashi-e-out.txt・com-midashi-e2-out.txt S1-S12）＝見出し行を ★左から 全部★ 決め直す：
+     字が 空→「列N」（N は 1 から 両方に無い 一番小さい数）／先に決めた名（左）に在る（大小無視）→ 字+2,3.. のうち 先に決めた名にも 右の列の今の字にも 無い物／他は 字のまま（左が勝つ＝S8）。
+     名が字と違うマスは 字も名に揃える（触っていない列も＝S7 S8）。
+     ★触っていない 見出しの 式のマス★は 字に 今の 列名を使い、マスは 書き換えない（v3 止め1＝客の 式を 黙って 字で 潰さない）。
+   列名が 替われば 全板の 式の字（表名[旧]・自分の表の中の [@旧]）を まとめて 新へ（1回の走査で 同時に＝入れ替えも 潰れない）。
+   呼ぶ所＝人が 打った時（setCell の !noUndo）・やり直し・一括の口（replaceAll・AIの表・_表を入れる）は 1マス書くたびに。
+   戻りは 取り消しの 控え {板,表名,前列名,後列名,字の直し[{鍵,前,後}],書き換え[{板,鍵,前,後}]}（替えなければ null） */
+function _見出しのマスの字(cell){
+  return cell ? ((cell.d !== undefined && cell.d !== null && cell.d !== '') ? String(cell.d) : ((cell.v === undefined || cell.v === null) ? '' : String(cell.v))) : '';
+}
+function _見出しのマスは式か(cell){ return !!(cell && typeof cell.f === 'string' && cell.f.charAt(0) === '='); }
+/* 名の決め（1本・全口で共通）＝字たち[] から 名たち[]（node の試験も この形で なぞる） */
+function _見出しの名を決める(字たち){
+  var 名たち = [], 決めた = {};
+  for (var i = 0; i < 字たち.length; i++) {
+    var 右 = {};
+    for (var j = i + 1; j < 字たち.length; j++) 右[String(字たち[j]).toLowerCase()] = true;
+    var 字 = String(字たち[i]), 名 = 字;
+    var 空き = function(x){ var k = x.toLowerCase(); return !決めた[k] && !右[k]; };
+    if (字 === '') { for (var n = 1; ; n++) if (空き('列' + n)) { 名 = '列' + n; break; } }
+    else if (決めた[字.toLowerCase()]) { for (var m = 2; ; m++) if (空き(字 + m)) { 名 = 字 + m; break; } }
+    名たち.push(名); 決めた[名.toLowerCase()] = true;
+  }
+  return 名たち;
+}
+/* 全板の 式の 列名を まとめて替える（除く板＝丸写しが 戻す板）。t が在れば その表の中の [@] も */
+function _列名を全板で替える(板, t, 表名, 対応, 除く板){
+  var 書き換え = [];
+  for (var si = 0; si < sheets.length; si++) {
+    if (si === 除く板) continue;
+    var d = sheets[si] && sheets[si].data; if (!d) continue;
+    for (var key in d) {
+      var y = d[key];
+      if (!y || typeof y.f !== 'string' || y.f.charAt(0) !== '=' || y.f.indexOf('[') < 0) continue;
+      var p = key.split(','), yr = +p[0], yc = +p[1];
+      var 自分 = !!(t && si === 板 && yr >= t.r1 && yr <= t.r2 && yc >= t.c1 && yc <= t.c2);
+      var 後 = TableOpen.列名をまとめて替える(y.f, 表名, 対応, 自分);
+      if (後 !== y.f) { 書き換え.push({ 板: si, 鍵: key, 前: y.f, 後: 後 }); y.f = 後; y.v = 後; }
+    }
+  }
+  return 書き換え;
+}
+function _列名の対応(前列名, 後列名){
+  var 対 = {}, 数 = 0;
+  for (var i = 0; i < 前列名.length; i++) if (前列名[i] !== 後列名[i]) { 対[String(前列名[i]).toLowerCase()] = 後列名[i]; 数++; }
+  return 数 ? 対 : null;
+}
+function _見出しのマスを置く(板, 鍵, 中){
+  var s = sheets[板]; if (!s) return;
+  if (中) s.data[鍵] = 中; else delete s.data[鍵];
+  var p = 鍵.split(','), r = +p[0], c = +p[1];
+  try { if (hf) hf.setCellContents({ sheet: _hfSid(板), row: r, col: c }, 中 ? 表の字を開く(String(中.f === undefined ? '' : 中.f), 板, r, c) : null); } catch (e) {}
+}
+function _見出しの改名(板, r, c){
+  var s = sheets[板]; if (!s || !s.tables || typeof TableOpen === 'undefined' || !TableOpen.列名をまとめて替える) return null;
+  var t = null;
+  for (var ti = 0; ti < s.tables.length; ti++) { var x = s.tables[ti]; if (x.見出し行 && r === x.r1 && c >= x.c1 && c <= x.c2) { t = x; break; } }
+  if (!t || !t.列名) return null;
+  var 列数 = t.c2 - t.c1 + 1;
+  if (t.列名.length !== 列数) return null;   /* 列名と 四角が 食い違う表は 触らない（fail-closed） */
+  var 前列名 = t.列名.slice(), 字たち = [], 触らない式 = [];
+  for (var i = 0; i < 列数; i++) {
+    var 鍵i = t.r1 + ',' + (t.c1 + i), ci = s.data[鍵i];
+    var 式で触らない = (t.c1 + i !== c) && _見出しのマスは式か(ci);
+    触らない式.push(式で触らない);
+    字たち.push(式で触らない ? String(前列名[i]) : _見出しのマスの字(ci));
+  }
+  var 後列名 = _見出しの名を決める(字たち);
+  /* ★マスの字を 名に 揃える（setCell は 通さない＝控えを 重ねない）★ */
+  var 字の直し = [];
+  for (var k = 0; k < 列数; k++) {
+    if (触らない式[k] || 後列名[k] === 字たち[k]) continue;
+    var 鍵k = t.r1 + ',' + (t.c1 + k), 前の中 = s.data[鍵k];
+    var 直 = Object.assign({}, 前の中 || {}, { v: 後列名[k], f: 後列名[k], d: 後列名[k] }); delete 直.d字;
+    字の直し.push({ 鍵: 鍵k, 前: 前の中 ? Object.assign({}, 前の中) : null, 後: 後列名[k] });
+    _見出しのマスを置く(板, 鍵k, 直);
+  }
+  var 対応 = _列名の対応(前列名, 後列名);
+  if (!対応 && !字の直し.length) return null;
+  t.列名 = 後列名.slice();
+  var 書き換え = 対応 ? _列名を全板で替える(板, t, t.名, 対応, -1) : [];
+  _表の式を流し直す();
+  return { 板: 板, 表名: t.名, 前列名: 前列名, 後列名: 後列名, 字の直し: 字の直し, 書き換え: 書き換え };
+}
+/* ★一括の口（控え＝今の板の 丸写し 1つ）の 改名（β2e 決め4）★＝1マス書くたびに その場で 改名（Excel の 行の順で 先に改名＝S1）し、控えに 順に 載せる */
+function _見出しを一括で改名(まとめ, r, c){ var 改 = _見出しの改名(activeSheet, r, c); if (改) まとめ.push(改); }
+function _一括の改名を控えに載せる(まとめ){
+  if (!まとめ.length) return;
+  var 控 = undoStack[undoStack.length - 1];
+  if (控 && 控.type === 'rowcol' && 控.sheet === activeSheet) 控.列名まとめ = (控.列名まとめ || []).concat(まとめ);
+}
+/* ★改名の 取り消し★＝fail-closed：列名が 後列名 と 全部同じ時だけ 前列名へ（違えば 1つも戻さない）。
+   字の直し・書き換えは 今が 後 の まま の 所だけ 前へ（その後 直された 所は 上書きしない・数えて 知らせる）。
+   飛ばす板＝丸写しが 戻す板（数えない）／飛ばす鍵＝値の op が op.old を 先に 書き戻した 打ったマス（v3 止めB＝嘘の 知らせを 出さない） */
+function _見出しの改名を戻す(改, 飛ばす板, 飛ばす鍵){
+  if (!改) return;
+  /* ★表は 板と 名（大小無視）で 探し直す★＝行や列の 取り消しは s.tables を 写しに 置き換えるので 同じ物では 見つからない（β2b 本番前 taiketsu 止め1） */
+  var 残り = 0, s = sheets[改.板], t = null, 小 = String(改.表名).toLowerCase();
+  for (var ti = 0; s && s.tables && ti < s.tables.length; ti++) if (String(s.tables[ti].名).toLowerCase() === 小) { t = s.tables[ti]; break; }
+  var 同じ = !!(t && t.列名 && 改.後列名 && t.列名.length === 改.後列名.length);
+  for (var q = 0; 同じ && q < 改.後列名.length; q++) if (t.列名[q] !== 改.後列名[q]) 同じ = false;
+  if (!同じ) { notify('表「' + 改.表名 + '」の 列名が その後 替わったので 列名の 取り消しは しませんでした'); return; }
+  t.列名 = 改.前列名.slice();
+  var 直し = 改.字の直し || [];
+  if (改.板 !== 飛ばす板) {
+    for (var a = 0; a < 直し.length; a++) {
+      var z = 直し[a]; if (z.鍵 === 飛ばす鍵) continue;
+      var 今 = s.data[z.鍵];
+      if (今 && String(今.f) === z.後) _見出しのマスを置く(改.板, z.鍵, z.前 ? Object.assign({}, z.前) : null); else 残り++;
+    }
+  }
+  var 一覧 = 改.書き換え || [];
+  for (var w = 0; w < 一覧.length; w++) {
+    var x = 一覧[w]; if (x.板 === 飛ばす板) continue;
+    var d = sheets[x.板] && sheets[x.板].data, y = d && d[x.鍵];
+    if (y && y.f === x.後) { y.f = x.前; y.v = x.前; } else 残り++;
+  }
+  _表の式を流し直す();
+  if (残り) notify(残り + ' か所は その後 直されていたので 列名の 取り消しで 戻していません');
+}
+/* ★表の名替え（β2c・設計 exally-hyou-dougu/sekkei-2c-2.md）★＝全板の 式の 旧名[ を 新名[ に替える（文字列・括弧の中は 触らない）。
+   除く板（やり直し＝丸写しが 戻す板）は 飛ばす。戻りは 書き換えの 一覧 {板, 鍵, 前, 後}。流し直しは 呼ぶ側 */
+function _表名を全板で替える(旧名, 新名, 除く板){
+  var 書き換え = [];
+  if (typeof TableOpen === 'undefined' || !TableOpen.表名を替える) return 書き換え;
+  for (var si = 0; si < sheets.length; si++) {
+    if (si === 除く板) continue;
+    var d = sheets[si] && sheets[si].data; if (!d) continue;
+    for (var key in d) {
+      var y = d[key];
+      if (!y || typeof y.f !== 'string' || y.f.charAt(0) !== '=' || y.f.indexOf('[') < 0) continue;
+      var 後 = TableOpen.表名を替える(y.f, 旧名, 新名);
+      if (後 !== y.f) { 書き換え.push({ 板: si, 鍵: key, 前: y.f, 後: 後 }); y.f = 後; y.v = 後; }
+    }
+  }
+  return 書き換え;
+}
+/* ★表の名替えの 取り消し★＝今の板（丸写しが 戻す）以外を fail-closed で：今の字が 後 の まま の 所だけ 前へ（違えば 数えて 知らせる） */
+function _表名替えを戻す(替, 今の板){
+  var 残り = 0, 一覧 = (替 && 替.書き換え) || [];
+  for (var w = 0; w < 一覧.length; w++) {
+    var x = 一覧[w]; if (x.板 === 今の板) continue;
+    var d = sheets[x.板] && sheets[x.板].data, y = d && d[x.鍵];
+    if (y && y.f === x.後) { y.f = x.前; y.v = x.前; } else 残り++;
+  }
+  if (残り) notify(残り + ' か所は その後 直されていたので 表の 名前の 取り消しで 戻していません');
+  return 残り;
+}
 function toHFVal(v){
   if(v===''||v===null||v===undefined) return null;
   if(typeof v==='string'&&v[0]==='=') return v; // 数式はそのまま
@@ -2735,7 +2969,7 @@ function _台を全部合わせる(板) {
       if (!s || !s.data) continue;
       var 名 = _台の板名(i);
       板.板(名);                     /* ★在る 板として 覚えさせる★ */
-      var o = ShikiItaAwase.合わせる(板, s.data, 名);
+      var o = ShikiItaAwase.合わせる(板, s.data, 名, (function(si){ return function(f, r, c){ return 表の字を開く(f, si, r, c); }; })(i));
       出.打ち直した += o.打ち直した; 出.消した += o.消した; 出.見た += o.見た; 出.紙++;
     }
   } finally { if (まとめる) 板.まとめて打つ終わり(); }
@@ -2743,6 +2977,7 @@ function _台を全部合わせる(板) {
 }
 /* ★台に 1マス 聞く★ ⇒ 答えられなければ ★null★（借り物に 回す） */
 function _台に聞く(sheetIdx, r, c, v) {
+  v = 表の字を開く(v, sheetIdx, r, c);   /* ★入口①（二重にかけても同じ）★ */
   if (typeof ShikiHyou === 'undefined' || typeof ShikiItaAwase === 'undefined') return null;
   if (!v || String(v).charAt(0) !== '=') return null;   /* ★式だけ★ */
   try {
@@ -2765,6 +3000,7 @@ function _台に聞く(sheetIdx, r, c, v) {
 function setCellFormula(sheet, r, c, v) {
   if(!hf) return null;
   try {
+    v = 表の字を開く(v, sheet, r, c);   /* ★入口①★ 台・JS層・HF の どの 口にも 開いた 式が 入る */
     var jsResult = _jsComputeFormula(sheet, v);
     if(jsResult !== null) {
       hf.setCellContents({sheet:_hfSid(sheet),row:r,col:c}, toHFVal(v));
@@ -3335,7 +3571,7 @@ function _溢れ直しの中身(sheetIdx, data) {
        ⇒ 打ち直しだけ 素通りさせて いたので、★#SPILL が #ERROR に 化けました★
          （Excel で SORT を 使った 表を 開くと 全部 壊れる）
        ⇒★同じ 1本の 道を 通します★（片方だけ 直さない） */
-    var 渡す = cell.f;
+    var 渡す = 表の字を開く(cell.f, sheetIdx, r, c);   /* ★入口①★ */
     try {
       if (typeof convertFormula === 'function') 渡す = convertFormula(渡す);
       if (typeof quoteSheetRefs === 'function') 渡す = quoteSheetRefs(渡す);
@@ -3406,7 +3642,7 @@ function recalcSheet(sheetIdx, data, 合わせ済み) {
            ⇒★投げたら 「JS層は 答えない」と します★＝台に 回ります
              （台は `#N/A`＝実Excel と 同じ・画面は ★空★でした） */
       var jsResult = null;
-      try { jsResult = _jsComputeFormula(sheetIdx, cell.f); }
+      try { jsResult = _jsComputeFormula(sheetIdx, 表の字を開く(cell.f, sheetIdx, r, c)); }
       catch (e) { jsResult = null; }
       /* ★★②台に 聞く★★（★借り物より 先★）
            ★上で 合わせて あるので ここでは 聞くだけ★
@@ -3606,13 +3842,16 @@ function _字を安全に(s){
  *  ★1押しで 元に戻る★＝入れる前に ★シートを 1回だけ 控える★。
  *  ★1セルずつ 積むと N回 押さないと 戻らない★＝それでは「元に戻せる」と 言えない。 */
 function AIの表をシートに入れる(番){
+  _人の操作の前('AIの表をシートに入れる');   /* ★値を 読む 前に 1回だけ 控え★（押し0a） */
   var 表 = _AIの表たち[番];
   if(!表 || !表.length){ notify('その 表は もう ありません'); return 0; }
   /* ★typeof で 守らない★＝無ければ ★黙って 戻せない 表を 入れる★事に なる */
   _pushRowColUndo();
+  var _まとめ = [];
   for(var r = 0; r < 表.length; r++){
-    for(var c = 0; c < 表[r].length; c++) setCell(selR1 + r, selC1 + c, 表[r][c], true);
+    for(var c = 0; c < 表[r].length; c++){ setCell(selR1 + r, selC1 + c, 表[r][c], true); _見出しを一括で改名(_まとめ, selR1 + r, selC1 + c); }
   }
+  _一括の改名を控えに載せる(_まとめ);
   render(); updateBar();
   /* この 知らせの 約束は ★実際に 押して★ 確かめている
      （lib/yakusoku-daicho.js に 1行／tests/yakusoku.test.mjs が 入れて→1回 戻す） */
@@ -4858,14 +5097,17 @@ function Webの字から入れる(){
   return _表を入れる(表, '貼った 字');
 }
 function _表を入れる(表, どこから){
+  _人の操作の前('_表を入れる');   /* ★値を 読む 前に 1回だけ 控え★（押し0a） */
   /* ★1押しで 元に戻す★（2026-09-06）
      ★前は 1セルずつ 積んでいた★＝10行5列を 入れたら ★50回 押さないと 戻らない★
      ⇒ 客から 見れば ★戻せない★のと 同じ（司さん「ボタン1つで 元に戻せるよな？」）
      ⇒ 入れる前に ★シートを 1回だけ 控える★／各セルは 積まない（第4引数 true） */
   _pushRowColUndo();
+  var _まとめ = [];
   for (var r = 0; r < 表.length; r++) {
-    for (var c = 0; c < 表[r].length; c++) setCell(selR1 + r, selC1 + c, 表[r][c], true);
+    for (var c = 0; c < 表[r].length; c++) { setCell(selR1 + r, selC1 + c, 表[r][c], true); _見出しを一括で改名(_まとめ, selR1 + r, selC1 + c); }
   }
+  _一括の改名を控えに載せる(_まとめ);
   render();
   /* ★typeof で 守らない★＝つなぎたち は この ファイルの 中に 在る。
      守ると 無くなった 時に ★黙って 素通り★する（見張りの 決まりと 同じ）。 */
@@ -10860,6 +11102,9 @@ window.addEventListener('load', function() {
         if (_rbEl) {
           var _リボンキー = function (ev) {
             if (!window.Ribbon || !window.RibbonSpec) return;
+            /* ★フォームを 開いている間は Alt の キーチップも 通さない★（2026-11-14・穴4）＝onKD とは 別の 受け口。
+               前は 入力欄で Alt→H→D（行を削除）等が 板を 書き換え、閉じる時に 詰めた 別の行へ 古い字を 書いた */
+            if (typeof _リボンキーをフォームが止める === 'function' && _リボンキーをフォームが止める()) return;
             if (typeof _リボンキーを窓が止める === 'function' && _リボンキーを窓が止める()) return;   /* 窓（覆い）の 間も（穴9 層W） */
             if (document.body.classList.contains('exally-locked')) return;   /* 鍵の 間も＝ログインの 欄で 打つ Alt も 通さない（document の capture は ログインの窓の 栓より 先・穴9） */
             if (ev.ctrlKey || ev.metaKey) return;      /* Ctrl 系は 別の層 */
@@ -11003,37 +11248,8 @@ function setCell(r,c,v,noUndo){
          ＝★計算し直しは しない★
          ⇒その 後で 旗を 下ろす ので ★打った マスの つられる 所は いつも通り 直ります★
        ★見張り★ tests/hiraita-toki-keisan-webkit.mjs（★1マス 打つと 999 → 20★） */
-  if (!_baselineTaken && typeof BookOpen !== 'undefined' && BookOpen.isOpened()) {
-    _baselineTaken = true;
-    for (var _bi = 0; _bi < sheets.length; _bi++) loadSheetIntoEngine(_bi);
-    /* ══ ★★ここで 1回だけ 台を 合わせて 全部 計算し 控えを 取り直します★★ ══（2026-09-25）
-         ★★なぜ 要るか（★実物で 出ました★）★★
-           控えは ★「うちの 台から 見た 今の ファイル」★ で なければ なりません。
-           開いた 直後に 計算しなく なった ので 控えが ★「本に 保存された 値」★ に なり、
-           ⇒1打ち目の 後に 計算すると ★うちの 答えが 全部 「客が 変えた」に 数えられました★
-           ⇒★窓に 「この3044か所を直して 書き出す」と 出ました★（実際に 書くのは 1個）
-           ⇒`.xlsx` では ★本当に 81個 書き込まれました★（見張りで 実測）
-         ★★「計算の 後で 毎回 取り直す」では 駄目です★★
-           ＝★つられて 変わった 分まで 消えます★
-           ＝別の 板の 合計が ★古いまま 保存されます★（`tests/diff-preview.test.mjs` が 捕まえました）
-         ⇒★★だから 「打つ 前に 1回」だけ 取り直します★★
-           ＝★ここは まだ 旗が 立って いて お客さんは 1マスも 打って いません★
-           ＝この 後 `_計算を始める('打った')` で 旗が 下ります
-         ★★台を 合わせるのは 1回だけ★★＝★225回 → 1回（21秒の 正体）★
-         ★見張り★ tests/mado-no-kazu-to-kaita-kazu-webkit.mjs ／ tests/diff-preview.test.mjs */
-    var _合わせた = false;
-    try {
-      if (typeof ShikiItaAwase !== 'undefined' && typeof _台の板を得る === 'function') {
-        var _先板 = _台の板を得る();
-        if (_先板) { _台を全部合わせる(_先板); _合わせた = true; }
-      }
-    } catch (e) { _合わせた = false; }
-    for (var _bj = 0; _bj < sheets.length; _bj++) {
-      if (typeof recalcSheet === 'function' && sheets[_bj]) recalcSheet(_bj, sheets[_bj].data, _合わせた);
-    }
-    _控えを取り直す();
-  }
-  _計算を始める('打った');
+  /* ★最初の 人の 操作の 前に 1回だけ 控えを 取る★＝中身は _人の操作の前（押し0a で 関数に 出した・行や列の 操作も 呼ぶ） */
+  _人の操作の前('打った');
   // 全角→半角正規化（日本語IMEキーボード対応）
   if(v && typeof v==='string'){
     v = v.replace(/[！-～]/g, function(c){ return String.fromCharCode(c.charCodeAt(0)-0xFEE0); });
@@ -11144,13 +11360,34 @@ function setCell(r,c,v,noUndo){
       _scheduleRecalc(_s,_d);
     }
   }
+  /* ★人が 見出しを 打ち替えた＝列名と 全板の 式の字を 追従させ 控えを 今の op に 載せる（β2b・1打ち＝1 op）★ */
+  if(!noUndo){
+    var _改 = _見出しの改名(activeSheet, r, c);
+    var _op = undoStack[undoStack.length-1];
+    if(_改 && _op && !_op.type && _op.key===key && _op.sheet===activeSheet) _op.列名替え = _改;
+  }
+}
+/* ★保護中は 取り消し・やり直しで 表を 変えない（β2j 2版）★＝前は 表を 作る→Ctrl+Z→保護→Ctrl+Y で 保護中に 表と 集計行が でき、
+   ロックした マスに「集計」が 書かれた（表を 作る→保護→Ctrl+Z でも 保護中に 表が 消えた）。
+   実Excel が 保護で 控えを 捨てるかは 測れていない（UIA の 打鍵が 断られた）＝どちらでも 保護中に 表が 変わらない 形＝表の 操作の 控えだけ 断る */
+/* ★表の 操作の 控え（印 表の操作）だけ 断る（本番前 taiketsu 止め1）★＝前は 表の 一覧を 比べて、保護中の 行の挿入→Ctrl+Z
+   （挿入で 表の 四角が ずれる）まで 断り、戻らなく なった（本番 a18c7163 は 戻る） */
+var _表の取り消しの字 = 'この 取り消しは 表を 変えるので、保護中は できません（直すには 校閲→シートの保護を やめる）';
+function _控えは保護で表を変える(op){
+  if (!op || op.type !== 'rowcol' || !op.表の操作) return false;
+  var i = (op.sheet != null) ? op.sheet : activeSheet, sh = sheets[i];
+  return !!(sh && sh.protect);
 }
 function doUndo(){
   /* ★セルや数式の帯を 打っている間は 戻さない★（2026-11-13・穴⑤）＝実Excel は 編集中 元に戻す・やり直しが 押せない。
      前は ↩ ボタンが blur の確定より先に走り、打ちかけのまま 前の操作を 戻した（帯の自前キーボードでは 打った式が 黙って消えた） */
   if(editingCell||_editMode) return;
+  /* ★フォームを 開いている間は 戻さない★（2026-11-14・穴4）＝実Excel の データフォームは 閉じるまで 板へ 戻れない。
+     開いたまま 戻すと 窓の 行の番号と 入力欄が 消した後のまま 残り、閉じる時に 戻した行へ 古い字を 書いた */
+  if(typeof _フォーム!=="undefined" && _フォーム) return;
   if(_覆いが開いている()) return;   /* ★窓（覆い）が 開いている間は 板へ 書かない★（2026-11-14・穴9 層W） */
   if(!undoStack.length) return;
+  if(_控えは保護で表を変える(undoStack[undoStack.length-1])){ notify(_表の取り消しの字); return; }
   var op = undoStack.pop();
   /* ★控えを取った板へ移ってから戻す★（2026-11-07・前は 開いている板へ 書き戻した＝別の板で Ctrl+Z すると
      その板が 前の板の控えで 上書きされ 中身が消えた・書式は 別の板に 空のマスを 作った）＝実Excel も 戻す板へ 移る */
@@ -11165,11 +11402,19 @@ function doUndo(){
     if(!sheets[op.sheet]){ undoStack.push(op); notify('戻す板が 見つかりません（取り消しを 止めました）'); return; }
     switchSheet(op.sheet);
   }
-  redoStack.push({type:op.type, snap:op.type==='rowcol'?JSON.parse(JSON.stringify(sheets[activeSheet])):op.snap, kind:op.kind, sheet:op.sheet, idx:op.idx, old:op.old, nw:op.nw, key:op.key, new_:op.new_, oldD:op.oldD, oldD字:op.oldD字});   /* ★印も 載せる★＝doRedo は この op を そのまま undoStack へ 積む（↩↪↩ でも 字のまま） */
-  // 行列操作Undo（スナップショット復元）
+  /* ★行列は 鏡で 積む★（見た目の 印を 落とさない・押し0a） */
   if(op.type==='rowcol'){
-    sheets[activeSheet]=op.snap; render(); updateBar(); return;
+    var _鏡Z = _rowcolの鏡(op);
+    /* ★表の名替えも 戻す（β2c）★＝今の板は 丸写しが 戻す・他の板は 先に fail-closed で 戻す（_rowcolを戻す の 流し直しより 前）。やり直しの 鏡には 名だけ 載せる（一覧は やり直しで 引き直す） */
+    if(op.表名替え){ _表名替えを戻す(op.表名替え, op.sheet); _鏡Z.表名替え = { 前名: op.表名替え.前名, 後名: op.表名替え.後名 }; }
+    /* ★一括の口の 見出しの 改名も 後ろから 戻す（β2e）★＝今の板は 丸写しが 戻す・他の板は fail-closed。やり直しの 鏡には 列名だけ（一覧は やり直しで 引き直す） */
+    if(op.列名まとめ){
+      for(var _mi=op.列名まとめ.length-1; _mi>=0; _mi--) _見出しの改名を戻す(op.列名まとめ[_mi], op.sheet, null);
+      _鏡Z.列名まとめ = op.列名まとめ.map(function(m){ return { 板:m.板, 表名:m.表名, 前列名:m.前列名, 後列名:m.後列名 }; });
+    }
+    redoStack.push(_鏡Z); _rowcolを戻す(op); return;
   }
+  redoStack.push({type:op.type, snap:op.snap, kind:op.kind, sheet:op.sheet, idx:op.idx, old:op.old, nw:op.nw, key:op.key, new_:op.new_, oldD:op.oldD, oldD字:op.oldD字, 列名替え:op.列名替え});   /* ★印も 載せる★（列名替え も＝落とすと Z→Y→Z で 改名が 戻らない・β2b）＝doRedo は この op を そのまま undoStack へ 積む（↩↪↩ でも 字のまま） */
   // リサイズUndo
   if(op.type==='resize'){
     if(op.kind==='col') sheets[op.sheet].colW[op.idx]=op.old;
@@ -11221,6 +11466,7 @@ function doUndo(){
     else delete _戻す.d字;
     sheets[op.sheet].data[op.key] = _戻す;
   }
+  if(op.列名替え) _見出しの改名を戻す(op.列名替え, null, op.key);   /* ★見出しの 改名も 戻す（β2b・全板）★＝打ったマス自身は 上で op.old を 書いた＝飛ばす（β2e 止めB） */
   /* ★戻した後も つられた マスを 計算し直す★（2026-11-17・実測＝A1 を 7→取り消し で B1 が 26 の まま残った）
      ＝打つ 側（setCell）と 同じ 決まり：手動なら 印だけ・それ以外は 150ms 後に 引き直す */
   if(typeof 計算方法 !== 'undefined' && 計算方法 === 'manual'){
@@ -11234,8 +11480,11 @@ function doRedo(){
   /* ★セルや数式の帯を 打っている間は やり直さない★（2026-11-13・穴⑤）＝実Excel は 編集中 元に戻す・やり直しが 押せない。
      前は ↩ ボタンが blur の確定より先に走り、打ちかけのまま 前の操作を 戻した（帯の自前キーボードでは 打った式が 黙って消えた） */
   if(editingCell||_editMode) return;
+  /* ★フォームを 開いている間は やり直さない★（2026-11-14・穴4）＝doUndo と 同じ 訳 */
+  if(typeof _フォーム!=="undefined" && _フォーム) return;
   if(_覆いが開いている()) return;   /* ★窓（覆い）が 開いている間は 板へ 書かない★（2026-11-14・穴9 層W） */
   if(!redoStack.length) return;
+  if(_控えは保護で表を変える(redoStack[redoStack.length-1])){ notify(_表の取り消しの字); return; }
   var op = redoStack.pop();
   /* ★控えを取った板へ移ってから戻す★（2026-11-07・前は 開いている板へ 書き戻した＝別の板で Ctrl+Z すると
      その板が 前の板の控えで 上書きされ 中身が消えた・書式は 別の板に 空のマスを 作った）＝実Excel も 戻す板へ 移る */
@@ -11243,11 +11492,20 @@ function doRedo(){
     if(!sheets[op.sheet]){ notify('戻す板が 見つかりません（取り消しを 止めました）'); return; }
     switchSheet(op.sheet);
   }
-  undoStack.push(op);
-  // 行列操作Redo
+  /* ★行列は 鏡で 積む★（前は op を そのまま 積んで 2回目の Z が 空振りした・押し0a） */
   if(op.type==='rowcol'){
-    sheets[activeSheet]=op.snap; render(); updateBar(); return;
+    var _鏡Y = _rowcolの鏡(op);
+    /* ★表の名替えは その場で 全板を 引き直す（β2c）★＝今の板は 丸写しが 新名へ 戻す・他の板は ここで 書き換え、新しい 一覧を 積む鏡に 載せる
+       （止め2＝載せないと Z→Y→Z の 2回目の Z で 他の板が 新名の まま）。_rowcolを戻す（中で 流し直す）より 前に 書く */
+    if(op.表名替え) _鏡Y.表名替え = { 前名: op.表名替え.前名, 後名: op.表名替え.後名, 書き換え: _表名を全板で替える(op.表名替え.前名, op.表名替え.後名, op.sheet) };
+    /* ★一括の口の 見出しの 改名は 前から順に 他の板を 引き直す（β2e・Z→Y→Z も＝β2c 止め2 と同じ形）★ */
+    if(op.列名まとめ) _鏡Y.列名まとめ = op.列名まとめ.map(function(m){
+      var 対 = _列名の対応(m.前列名, m.後列名);
+      return { 板:m.板, 表名:m.表名, 前列名:m.前列名, 後列名:m.後列名, 字の直し:[], 書き換え: 対 ? _列名を全板で替える(m.板, null, m.表名, 対, op.sheet) : [] };
+    });
+    undoStack.push(_鏡Y); _rowcolを戻す(op); return;
   }
+  undoStack.push(op);
   // リサイズRedo
   if(op.type==='resize'){
     if(op.kind==='col') sheets[op.sheet].colW[op.idx]=op.nw;
@@ -11269,6 +11527,7 @@ function doRedo(){
   }
   var parts = op.key.split(',');
   setCell(parseInt(parts[0]), parseInt(parts[1]), op.new_, true);
+  op.列名替え = _見出しの改名(activeSheet, parseInt(parts[0]), parseInt(parts[1])) || undefined;   /* ★改名は その場で 引き直す（古い 一覧を 使い回さない・β2b）★ */
   render(); updateBar();
 }
 
@@ -11818,6 +12077,8 @@ function bindEvents(){
     fkbShow();
   });
   fi.addEventListener('blur',function(){
+    /* ★別の窓・別のタブへ 移っただけ（ページが focus を 失った）は 確定も 捨てもしない★＝実Excel と 同じ・戻れば 続きから 打てる（件⑦(2) 叩き） */
+    if(typeof document.hasFocus==='function' && !document.hasFocus()) return;
     // カスタムKBモードでなければ確定
     var kb=document.getElementById('formula-kb');
     if(kb.style.display==='none'||!kb.style.display){
@@ -11886,7 +12147,7 @@ function bindEvents(){
       }
       // 数式バーにも同期表示（読み取り専用的に）
       if(fi && document.activeElement!==fi){
-        fi.value=v;
+        fi.value=v.replace(/\n/g,' ↵ ');   /* input は 改行を 消す＝帯は ↵ の 書き方で 見せる（updateBar と 同じ・件⑦(6)） */
       }
       // トースト：初回のみ（数式は cell/formula 両方OK）
       if(v==='='||v==='＝'){
@@ -12578,6 +12839,10 @@ function onTE(e){
 // キー
 function onKD(e){
   if(editingCell) return;
+  /* ★フォームを 開いている間は 板の 短縮キーを 通さない★（2026-11-14・穴4 の叩き直しの止め）＝前は フォームの 入力欄で
+     Ctrl+PageDown を 押すと 板が 移り、閉じる時に 字を 別の板へ 書いた（Ctrl+D なども 入力欄から 板を 書き換えた）。
+     実Excel の データフォームは 閉じるまで 板へ 戻れない。preventDefault しない＝入力欄の 中の 元に戻す 等は ブラウザに 任せる */
+  if(typeof _フォーム!=="undefined" && _フォーム) return;
   /* ★窓（覆い）が 開いている間は 的を 見ずに 板の キーを 通さない★（2026-11-14・穴9 層W）＝前は 検索の 窓を 開いたまま
      Ctrl+V・Ctrl+D・Ctrl+Z が 後ろの 板を 書き換えた。窓の 中の 欄の Ctrl+C・V・Z 等は ブラウザに 任せる。
      ★うちが 持つ 短縮キー（保存・印刷・検索・置換・開く・新規）だけは 既定を 止める★＝ブラウザの 保存・印刷へ 落とさない */
@@ -13052,6 +13317,7 @@ function ズーム100(){ ズームを決める(1); }
  *   ★選んだ範囲の 行★を 見て、中身が そっくり同じ行を 1つだけ 残す。
  *   ★消した数を 必ず 出す★（黙って 減らさない）。*/
 function 重複を削除(){
+  _人の操作の前('重複を削除');   /* ★値を 読む 前に 1回だけ 控え★（押し0a） */
   var 見た = {}, 消す = [];
   for(var r=selR1;r<=selR2;r++){
     var 鍵 = [];
@@ -13168,6 +13434,7 @@ function 上書きする数(最大){
   return 数;
 }
 function 区切りで分ける(印){
+  _人の操作の前('区切りで分ける');   /* ★値を 読む 前に 1回だけ 控え★（押し0a） */
   var s = sheets[activeSheet];
   var 最大 = 何列に分かれるか(印);
   if (最大 <= 1) { notify('「' + 印 + '」で 分かれる所が ありませんでした'); return 0; }
@@ -13836,6 +14103,7 @@ function 枠線の表示を切り替える(){
  *   ⇒ 行や列を まるごと 動かす物とは 別（あちらは ctxInsertRow など）
  */
 function セルを挿入(向き){
+  _人の操作の前('セルを挿入');   /* ★値を 読む 前に 1回だけ 控え★（押し0a） */
   _選びを揃える();
   var s = sheets[activeSheet];
   _pushRowColUndo();
@@ -13960,6 +14228,7 @@ function 詰める向きを決める(){
 }
 
 function セルを削除(向き){
+  _人の操作の前('セルを削除');   /* ★値を 読む 前に 1回だけ 控え★（押し0a） */
   _選びを揃える();
   var s = sheets[activeSheet];
   _pushRowColUndo();
@@ -14127,6 +14396,7 @@ function 並べ替えの範囲(){
   return GridSort.region(中身がある, selR1, selC1, ROWS - 1, COLS - 1);
 }
 function 並べ替えの窓を開く(){
+  _人の操作の前('並べ替えの窓を開く');   /* ★値を 読む 前に 1回だけ 控え★（押し0a） */
   hideCtxMenu();
   var ov = document.getElementById('sortOverlay');
   if (!ov) return;
@@ -14160,6 +14430,7 @@ function 並べ替えの窓を閉じる(){
   if (ov) ov.style.display = 'none';
 }
 function 並べ替えを決める(){
+  _人の操作の前('並べ替えを決める');   /* ★値を 読む 前に 1回だけ 控え★（押し0a） */
   var rng = window._並べ替えの範囲;
   if (!rng) return 0;
   var data = sheets[activeSheet].data;
@@ -14613,12 +14884,61 @@ function 見出しから並べ替え(dir){
  *     （A2 を 選んで CurrentRegion = A1:B3＝見出しも 入る）。うちも 同じ 見立て。
  *   ★未測定★ 窓の 中の 並び方・列の 上限は COM から 読めない。
  *   ★alert / prompt / confirm は 使わない★ */
-var _フォーム = null;   /* { r1,c1,r2,c2, 見出し[], 今の行 } */
+var _フォーム = null;   /* { r1,c1,r2,c2, 見出し[], 今の行, 板, data, 写し, 元{} } */
+
+/* ★窓を 本当の 閉じ込めに する★（2026-11-14・穴4 設計5版）
+ *   前は 入り口（onKD・Alt・Ctrl+Z・本を落とす）を 1本ずつ 塞いだが、窓の 外へ focus が 残る／抜ける 道
+ *   （裏の マスで 打って Enter・貼り付け・帯へ Tab・リボンの ボタン）が 4本 残り、叩きの 止めが 4回 続いた。
+ *   body 直下の 他の 子へ inert を 付ける＝focus・click・打鍵・貼り付けが 外の 要素へ 届かない（ブラウザの 決まり）。
+ *   ★前から inert の 物は 覚えて 外さない・2回 呼ばれても 二重に 掛けない★
+ *   閉じ込めた 後に body へ 足された 物は inert に ならない＝フォームの 層B（写しの 比べ）が 最後の 守り。 */
+var _閉じ込め = null;
+function _窓を閉じ込める(ov){
+  if (_閉じ込め || !ov) return;
+  var 付けた = [], 子 = document.body.children;
+  for (var i = 0; i < 子.length; i++) {
+    var e = 子[i];
+    /* ★ログインの窓（#loginOv・js/exally-login.js が body 直下に足す）は 閉じ込めない★＝使っている 途中で ログインが 切れると
+       auth.js が ロックして ログインの窓だけを 見せる。inert のままだと 打てず、読み込み直すしか なく 打った 分が 消えた（穴9 の 叩きの 止め1） */
+    if (e === ov || e.contains(ov) || e.hasAttribute('inert') || e.id === 'loginOv') continue;
+    e.setAttribute('inert', ''); 付けた.push(e);
+  }
+  _閉じ込め = { ov: ov, 付けた: 付けた };
+  var 最初 = ov.querySelector('input,textarea,select,button');
+  if (最初) 最初.focus();
+}
+function _窓の閉じ込めを解く(ov){
+  var z = _閉じ込め; if (!z || z.ov !== ov) return;
+  _閉じ込め = null;
+  for (var i = 0; i < z.付けた.length; i++) z.付けた[i].removeAttribute('inert');
+  /* 戻し先は 常に マスの 入力欄＝開いた 時の 物（リボンの ボタン）へ 戻すと、Enter で フォームが 開き直し 字が マスへ 入らない */
+  var 戻す = document.getElementById('cell-input');
+  try { if (戻す) 戻す.focus(); } catch (e) {}
+}
+/* Alt の キーチップ（_リボンキー）は 閉じた 中の 関数＝守りを 外から 見える 名に 出す（自己確認で 抜ける） */
+function _リボンキーをフォームが止める(){ return !!_フォーム; }
 
 function フォームの窓を開く(){
+  if (_フォーム) return 0;                     /* 2回 開かない（閉じ込めを 二重に 掛けない） */
   hideCtxMenu();
   var ov = document.getElementById('formOverlay');
   if (!ov) return 0;
+  /* ★打ちかけの マスを 先に 決める★＝前は 開いた 後に ci の blur（100ms 後）で 確定が 入り、
+     写しと 下が 食い違って 打った 字を 全部 捨てた（設計前の 叩きの 止め1） */
+  if (editingCell) { commitEdit(); if (editingCell) return 0; }   /* 入力の 決まりで 断られた＝開かない */
+  /* ★数式の 帯の 打ちかけも 先に 決める★（本番前の 叩きの 止め1）＝帯で 打ったまま キーチップ（Alt→N→F→R）で 開くと、
+     写しを 撮った 後に 帯の blur が 確定して、閉じる 時に フォームの 字を 全部 捨てた。blur と 同じ 確定を 先に 済ませる。
+     自前キーボードの 時は blur も 確定しない＝触らない。断られたら 開かない（マスの 打ちかけと 同じ） */
+  var 帯 = document.getElementById('formula-input'), 帯kb = document.getElementById('formula-kb');
+  if (帯 && document.activeElement === 帯 && !(帯kb && 帯kb.style.display && 帯kb.style.display !== 'none')) {
+    _editMode = false;
+    var 帯が通った = _帯を確定();
+    _下書きを戻す();
+    render();
+    if (!帯が通った) return 0;
+    /* 帯の 字を マスの 式に 揃える＝setCell は 全角を 半角に 直すので、揃えないと 開いた 後の blur が もう一度 書き 空の 控えを 積んだ（叩き直しの 任意1） */
+    帯.value = (getCell(selR1, selC1).f || '').replace(/\n/g, ' ↵ ');
+  }
   var t = 今いる表();
   var 場所, 見出し;
   if (t) {
@@ -14626,6 +14946,12 @@ function フォームの窓を開く(){
     見出し = t.列名.slice();
   } else {
     場所 = 表のまわりを当てる(selR1, selC1);
+    /* ★表の 外から 開いて 当てた 塊が 集計行の ある 表に 掛かれば 開かない★（穴10 叩き直しの 止め1）
+       ＝開くと 前／次で 集計行へ 入り SUBTOTAL を 打ち替えられた。表の 中から 開けば 集計行は 外れる */
+    if (Table.重なる(表の箱().filter(function (x) { return x.集計行; }), 場所.r1, 場所.c1, 場所.r2, 場所.c2)) {
+      notify('集計行の ある 表に 掛かるので 開けません（表の 中の セルから 開いてください）');
+      return 0;
+    }
     見出し = [];
     for (var c = 場所.c1; c <= 場所.c2; c++) {
       var cell = sheets[activeSheet].data[場所.r1 + ',' + c];
@@ -14638,46 +14964,91 @@ function フォームの窓を開く(){
     notify('中身の 行が ありません（見出しの 下に 1行 以上 要ります）');
     return 0;
   }
-  _フォーム = { r1: 場所.r1, c1: 場所.c1, r2: 場所.r2, c2: 場所.c2, 見出し: 見出し, 今の行: 中身の上 };
-  フォームを描く();
+  _フォーム = { r1: 場所.r1, c1: 場所.c1, r2: 場所.r2, c2: 場所.c2, 見出し: 見出し, 今の行: 中身の上,
+    板: sheets[activeSheet], 元: {} };
+  try {
+    _フォームの写しを撮る(_フォーム);
+    フォームを描く();
+  } catch (e) { _フォーム = null; throw e; }   /* 描けなければ 開かない（_フォーム が 残ると 全部の キーが 死ぬ） */
   ov.style.display = 'flex';
+  _窓を閉じ込める(ov);                         /* 最後に 掛ける（途中で 投げて 掛けっぱなしに しない） */
   return 1;
+}
+/* ★層B＝表の 範囲ごと 比べる★ 開いた 時（＋フォーム 自身が 書いた 後）の 板の 物・data の 物・範囲の 全マスの 字。
+   行の 削除・挿入で ずれれば 範囲の 字が 動く。空どうしで ずれて 写しが 同じなら 中身は 見分けが つかない＝書いても 害が 無い。 */
+function _フォームの写し(f){
+  var d = f.板.data, a = [];
+  for (var r = f.r1; r <= f.r2; r++) for (var c = f.c1; c <= f.c2; c++) a.push(_フォームの字(d[r + ',' + c]));
+  return JSON.stringify(a);
+}
+function _フォームの写しを撮る(f){ f.data = f.板.data; f.写し = _フォームの写し(f); }
+function _フォームの下が同じ(f, 物だけ){
+  if (sheets[activeSheet] !== f.板 || f.板.data !== f.data) return false;
+  return 物だけ ? true : _フォームの写し(f) === f.写し;
+}
+/* 下が 変わっていれば どの 欄も 書かずに 捨てて 知らせ、窓を 閉じる */
+function _フォームを捨てて閉じる(){
+  var 体 = document.getElementById('formBody');
+  if (体) 体.innerHTML = '';                  /* 欄を 空に＝閉じる の 書き込みが 何も 書かない */
+  notify('開いている 間に 表が 変わったので、フォームで 打った 字は 入れませんでした');
+  フォームを閉じる();
 }
 function フォームを描く(){
   var f = _フォーム; if (!f) return;
   var 体 = document.getElementById('formBody');
-  var h = '';
+  体.innerHTML = '';
+  f.元 = {};
   for (var i = 0; i < f.見出し.length; i++) {
     var c = f.c1 + i;
-    var cell = sheets[activeSheet].data[f.今の行 + ',' + c];
-    var v = cell ? String(cell.f !== undefined && cell.f !== '' ? cell.f : (cell.v === undefined || cell.v === null ? '' : cell.v)) : '';
-    h += '<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">'
-      + '<span style="min-width:6em;font-size:12px;color:#7A9A87;">' + String(f.見出し[i]).replace(/</g, '&lt;') + '</span>'
-      + '<input type="text" class="form-v" data-c="' + c + '" value="' + String(v).replace(/"/g, '&quot;') + '"'
-      + ' style="flex:1;min-width:120px;font-size:16px;padding:8px;border:1px solid #C8ECD8;border-radius:8px;">'
-      + '</div>';
+    var v = _フォームの字(f.板.data[f.今の行 + ',' + c]);
+    var 行 = document.createElement('div');
+    行.style.cssText = 'display:flex;align-items:center;gap:8px;margin-bottom:8px;';
+    var 名 = document.createElement('span');
+    名.style.cssText = 'min-width:6em;font-size:12px;color:#7A9A87;';
+    名.textContent = String(f.見出し[i]);
+    /* ★欄は DOM で 作り .value に 入れる★＝前は 属性を 字で 連結し、改行と &amp; が 化けて 触らず 閉じても 字が 壊れた。
+       改行の 在る マスは textarea（input は 改行を 落とす） */
+    var 箱 = document.createElement(/[\r\n]/.test(v) ? 'textarea' : 'input');
+    if (箱.tagName === 'INPUT') 箱.type = 'text'; else 箱.rows = 2;
+    箱.className = 'form-v';
+    箱.setAttribute('data-c', String(c));
+    箱.style.cssText = 'flex:1;min-width:120px;font-size:16px;padding:8px;border:1px solid #C8ECD8;border-radius:8px;font-family:inherit;';
+    箱.value = v;
+    f.元[c] = 箱.value;                        /* 元は 欄から 取る＝触らなければ 必ず 同じ */
+    行.appendChild(名); 行.appendChild(箱); 体.appendChild(行);
   }
-  体.innerHTML = h;
   document.getElementById('formCount').textContent =
     (f.今の行 - f.r1) + ' / ' + (f.r2 - f.r1);
   document.getElementById('formWhy').textContent = '';
 }
 /* ★打った字を セルに 入れる★（前へ／次へ／閉じる の 時） */
+function _フォームの字(cell){
+  return cell ? String(cell.f !== undefined && cell.f !== '' ? cell.f : (cell.v === undefined || cell.v === null ? '' : cell.v)) : '';
+}
+/* ★客が 直した 欄だけ 入れる・表の 範囲が 開いた 時と 違えば どれも 入れない★（2026-11-14・穴4 設計5版）
+   返す数＝入れた 欄の 数。-1＝下が 変わって 捨てた（窓は 閉じた） */
 function フォームを書き込む(){
   var f = _フォーム; if (!f) return 0;
   var 箱 = document.querySelectorAll('#formBody .form-v');
-  var 直した = 0;
+  var 直す = [];
   for (var i = 0; i < 箱.length; i++) {
     var c = parseInt(箱[i].getAttribute('data-c'), 10);
-    var cell = sheets[activeSheet].data[f.今の行 + ',' + c];
-    var 今 = cell ? String(cell.f !== undefined && cell.f !== '' ? cell.f : (cell.v === undefined || cell.v === null ? '' : cell.v)) : '';
-    if (箱[i].value !== 今) { setCell(f.今の行, c, 箱[i].value); 直した++; }
+    if (箱[i].value === f.元[c]) continue;              /* 客は 直していない＝書かない */
+    直す.push([c, 箱[i].value]);
   }
-  return 直した;
+  if (!直す.length) return 0;
+  if (!_フォームの下が同じ(f)) { _フォームを捨てて閉じる(); return -1; }
+  for (var j = 0; j < 直す.length; j++) {
+    setCell(f.今の行, 直す[j][0], 直す[j][1]);
+    f.元[直す[j][0]] = 直す[j][1];
+  }
+  _フォームの写しを撮る(f);                    /* 自分で 書いた 分は 撮り直す */
+  return 直す.length;
 }
 function フォームを動かす(向き){
   var f = _フォーム; if (!f) return 0;
-  フォームを書き込む();
+  if (!_フォームの下が同じ(f, true)) { _フォームを捨てて閉じる(); return 0; }
+  if (フォームを書き込む() < 0) return 0;
   var 次 = f.今の行 + 向き;
   if (次 < f.r1 + 1 || 次 > f.r2) {
     document.getElementById('formWhy').textContent =
@@ -14689,26 +15060,83 @@ function フォームを動かす(向き){
   render();
   return 1;
 }
+/* ★足す 先（下の 1行）が 空か★（穴10・2026-11-14）＝前は 確かめずに 下の 行へ 書き、
+   集計行（SUBTOTAL）や 表の 下の 客の 字を 上書きした。
+   ①集計行は ★字でなく 形で 判じる★（客が 集計行を 空にしても 集計行は 集計行）
+   ②下の 行に 字か 式が あれば 断る（ctxInsertRow の 断りと 同じ 式＝書式だけは 空）
+   ③下に 別の 表が 在れば 断る ④板の 外へは 出ない */
+function _フォームで足せない訳(f){
+  var 下 = f.r2 + 1;
+  var 表たち = 表の箱();
+  /* ★同じ 表かは r1/c1 の 一致で なく 重なりで 判じる★（叩き直しの 止め1＝表の 隣の 列から 開くと
+     当てた 範囲が 集計行まで 含み、r1/c1 が 同じでも 下が 集計行の 1つ 下に なって 素通りした） */
+  var 集計つき = 表たち.filter(function (t) { return t.集計行; });
+  if (Table.重なる(集計つき, f.r1, f.c1, 下, f.c2))
+    return '集計行が ある 表では 足せません（集計行を いったん しまうと 足せます）';
+  if (下 >= ROWS) return 'シートの 一番 下なので 足せません';
+  /* ★下の端が 揃い 列の 一部だけ 掛かる 表は 断る★（叩き直し2の 止め1＝表の 幅ごと 伸ばすと
+     f の 外の 列の 下を 確かめずに 表へ 入れ、下の 別の 表と 重なった） */
+  for (var j = 0; j < 表たち.length; j++) {
+    var h = 表たち[j];
+    if (h.r2 === f.r2 && h.c1 <= f.c2 && h.c2 >= f.c1 && (h.c1 < f.c1 || h.c2 > f.c2))
+      return '表「' + h.名 + '」が フォームの 範囲から はみ出しているので 足せません（表の 中の セルから 開いてください）';
+  }
+  var ぶつかる = Table.重なる(表たち, 下, f.c1, 下, f.c2);
+  if (ぶつかる) return '下に 表「' + ぶつかる.名 + '」が あるので 足せません';
+  var d = sheets[activeSheet].data;
+  for (var c = f.c1; c <= f.c2; c++) {
+    var x = d[下 + ',' + c];
+    if (x && ((x.v !== undefined && x.v !== null && x.v !== '') || !!x.f || (x.d !== undefined && x.d !== null && x.d !== '')))
+      return '下の 行（' + (下 + 1) + '行目）が 空で ないので 足せません';
+  }
+  return '';
+}
+/* ★保護中は フォームで 行を 足す・消す を 断る（β2j 2版・設計 exally-hyou-dougu/sekkei-2j-2.md）★
+   実Excel COM（exally-hyou-dougu/com-hogo-gyou-out.txt）＝保護中は 表の 行の 足し（ListRows.Add）・消し（ListRow.Delete）を
+   ★ロックを 外した マスでも★ 断る。前は 消す が data を 直に delete して ロックした マスが 黙って 消え、表も 縮んだ／足す は 表が 伸びた。
+   表の 外の 塊も 消す は setCell を 通らないので 同じく 断る（安全側） */
+function _フォームは保護で断る(f){
+  if (!このシートは保護中()) return false;
+  var 欄 = document.getElementById('formWhy');
+  var 表に掛かる = 表の箱().some(function (t) { return Table.重なる([t], f.r1, f.c1, f.r2 + 1, f.c2); });
+  var 字 = 表に掛かる ? _表の保護の字 : 'シートが 保護されているため、行を 足す・消す は できません（直すには 校閲→シートの保護を やめる）';
+  if (欄) 欄.textContent = 字; else notify(字);
+  return true;
+}
 function フォームで足す(){
   var f = _フォーム; if (!f) return 0;
-  フォームを書き込む();
+  if (!_フォームの下が同じ(f)) { _フォームを捨てて閉じる(); return 0; }
+  if (_フォームは保護で断る(f)) return 0;   /* ★保護中は 足さない（β2j 2版）★ */
+  var 断り = _フォームで足せない訳(f);
+  if (断り) { document.getElementById('formWhy').textContent = 断り; return 0; }
+  if (フォームを書き込む() < 0) return 0;
   f.r2 = f.r2 + 1;
   f.今の行 = f.r2;
-  /* ★表が 在れば 表の 下の端も 伸ばす★（表と 中身が ずれない） */
+  /* ★表が 在れば 表の 下の端も 伸ばす★（表と 中身が ずれない）。
+     下の端が フォームと 揃い 列が フォームの 中に 全部 入る 表だけ（r1/c1 の 一致では 表の 外から 開いた 時に 外れる） */
   var t = 表の箱();
   for (var i = 0; i < t.length; i++) {
-    if (t[i].c1 === f.c1 && t[i].r1 === f.r1) t[i].r2 = t[i].r2 + 1;
+    if (t[i].r2 === f.r2 - 1 && t[i].c1 >= f.c1 && t[i].c2 <= f.c2) t[i].r2 = t[i].r2 + 1;
   }
+  _フォームの写しを撮る(f);
   フォームを描く();
   render();
   return 1;
 }
 function フォームで消す(){
   var f = _フォーム; if (!f) return 0;
+  if (!_フォームの下が同じ(f)) { _フォームを捨てて閉じる(); return 0; }
+  if (_フォームは保護で断る(f)) return 0;   /* ★保護中は 消さない（β2j 2版）★ */
   if (f.r2 <= f.r1 + 1) {
     document.getElementById('formWhy').textContent = '最後の 1行は 消せません';
     return 0;
   }
+  /* ★控えを 積んでから 消す（穴4・2026-11-14）★＝前は 控えが 無く Ctrl+Z で 消した 行が 戻らなかった */
+  _人の操作の前('フォームで消す');   /* ★先に 1回だけ 控え★（押し0a）＝下が 空の マスは setCell より 先に delete する＝後で 取ると 消した 所が 書き出しから 落ちた */
+  var _積む前F = undoStack.length;
+  _pushRowColUndo();
+  /* ★表の 行を 消した 控えだけ 印（β2j）＝保護中は 戻さない・積めなかった 時と 表の 外は 付けない★ */
+  if (undoStack.length > _積む前F && 表の箱().some(function (t) { return Table.重なる([t], f.r1, f.c1, f.r2, f.c2); })) undoStack[undoStack.length - 1].表の操作 = true;
   /* 下の行を 1つずつ 上へ 詰める（★表の 外は 触らない★） */
   for (var r = f.今の行; r < f.r2; r++) {
     for (var c = f.c1; c <= f.c2; c++) {
@@ -14724,16 +15152,21 @@ function フォームで消す(){
     if (t2[j].c1 === f.c1 && t2[j].r1 === f.r1) t2[j].r2 = t2[j].r2 - 1;
   }
   if (f.今の行 > f.r2) f.今の行 = f.r2;
+  _フォームの写しを撮る(f);
   フォームを描く();
   render();
   notify('1行 消しました');
   return 1;
 }
 function フォームを閉じる(){
-  フォームを書き込む();
-  _フォーム = null;
+  /* 書き込みが 投げても 窓・_フォーム・閉じ込めは 必ず 片づける（残ると 全部の キーが 死ぬ） */
   var ov = document.getElementById('formOverlay');
-  if (ov) ov.style.display = 'none';
+  try { フォームを書き込む(); }
+  finally {
+    _フォーム = null;
+    if (ov) ov.style.display = 'none';
+    _窓の閉じ込めを解く(ov);
+  }
   render(); updateBar();
   return 1;
 }
@@ -15821,9 +16254,10 @@ function サブテーブルを作る(){
   /* ★テーブルに する★（見出しの 見立ては 実Excelの 測り方と 同じ） */
   var 一行目 = 表[0].map(function (x) { return (x === null || x === undefined) ? '' : x; });
   var 見出し行 = Table.見出しか(一行目);
-  var 名 = Table.名前を決める(表の箱().map(function (t) { return t.名; }));
+  var 名 = Table.名前を決める(_全板の表の名());
   var 列名 = Table.列名を作る(一行目, 表[0].length, 見出し行);
-  表の箱().push({ 名: 名, r1: 0, c1: 0, r2: 表.length - 1, c2: 表[0].length - 1,
+  /* ★見出しだけ（1行）なら 空の 1行を 持つ（β2d）★＝新しい 板なので 下は 必ず 空 */
+  表の箱().push({ 名: 名, r1: 0, c1: 0, r2: (見出し行 && 表.length === 1) ? 1 : 表.length - 1, c2: 表[0].length - 1,
     見出し行: 見出し行, 列名: 列名, 集計行: false });
   render(); updateBar();
   notify('「' + 名 + '」を 新しい シートに 作りました（' + 表.length + '行）');
@@ -17580,6 +18014,15 @@ function 記号のコードを入れる(){
   return 記号を入れる(字);
 }
 
+/* ★全部の板の 表の名（大小は 無視して 比べるので 小文字に 揃えた 物も 足す）★＝名前を 決める側に 渡す（止め5・サブテーブルを 2回 作ると 別の板に 同じ「テーブル1」） */
+function _全板の表の名(){
+  var 出 = [];
+  for (var i = 0; i < sheets.length; i++) {
+    var ts = (sheets[i] && sheets[i].tables) || [];
+    for (var j = 0; j < ts.length; j++) { var n = String(ts[j].名); 出.push(n); }
+  }
+  return 出;
+}
 function 表の箱(){
   var s = sheets[activeSheet];
   if (!s.tables) s.tables = [];
@@ -17592,8 +18035,19 @@ function 今いる表(){
   }
   return null;
 }
+/* ★保護した シートでは 表の 機能を 断る（β2j・設計 exally-hyou-dougu/sekkei-2j-1.md）★
+   実Excel COM（exally-hyou-dougu/com-hogo-out.txt）＝作る・集計行の 出し入れ・名替え・サイズ変更は ★ロックを 外した マスでも★ 断る
+   「シートが保護されているため、テーブルの機能は使用できません。」・範囲に変換（表を やめる）は 通す。
+   前は 門が 無く、集計行を しまう と 表は 縮むのに setCell が 断った 集計の マスが 残った（台と 表が 食い違う） */
+var _表の保護の字 = 'シートが 保護されているため、テーブルの 機能は 使えません（直すには 校閲→シートの保護を やめる）';
+function _表は保護で断る(欄){
+  if (!このシートは保護中()) return false;
+  if (欄) 欄.textContent = _表の保護の字; else notify(_表の保護の字);
+  return true;
+}
 function 表の窓を開く(){
   hideCtxMenu();
+  if (_表は保護で断る()) return 0;
   var ov = document.getElementById('tableOverlay');
   if (!ov) return;
   var 今 = 今いる表();
@@ -17607,7 +18061,7 @@ function 表の窓を開く(){
   }
   document.getElementById('tblRange').value = cellAddr(r1, c1) + ':' + cellAddr(r2, c2);
   document.getElementById('tblName').value = 今 ? 今.名 :
-    Table.名前を決める(表の箱().map(function (t) { return t.名; }));
+    Table.名前を決める(_全板の表の名());
   var 一行目 = [];
   for (var c = c1; c <= c2; c++) {
     var cell = sheets[activeSheet].data[r1 + ',' + c];
@@ -17661,34 +18115,125 @@ function 表の範囲を読む(字){
 }
 function 表を決める(){
   var 欄 = document.getElementById('tblWhy');
+  if (_表は保護で断る(欄)) return 0;   /* ★窓を 開いた 後に 保護した 時も（β2j）★ */
   var 場所 = 表の範囲を読む(document.getElementById('tblRange').value);
   if (!場所) { 欄.textContent = '範囲は A1:C4 の 形で 入れてください'; return 0; }
   var 名 = String(document.getElementById('tblName').value || '').trim();
   if (!名) { 欄.textContent = '名前を 入れてください'; return 0; }
+  /* ★表の名の 字の決まり（β2c・設計前 taiketsu 止め1）★＝A-B・My T・1表 は 式の中で 別の語に 割れて 黙って 別の表を 指す。
+     見るのは 番地の形・R/C・数で 始まる・長さ＋走査が 1語として 読める形（TableOpen.表名の形か）だけ。
+     ★名前の定義の 字の決まり（named-ranges.js 名前の字）は 使わない★＝佐々木表・テーブル１・表① 等 今まで 作れて 式でも 効いた 名を 断ってしまう（本番前 taiketsu で 測った） */
+  /* ★名を 替える時・新しく作る時だけ 見る★＝前から 在る 表（読み込んだ本・前の版で 作った T1 等）の 範囲だけを 直すのは 断らない */
+  var 今の名 = (今いる表() || {}).名;
+  if (今の名 === undefined || String(今の名) !== 名) {
+    var 名のなぜ = null;
+    if (名.length > 255) 名のなぜ = '名前が 長すぎます（255文字まで）';
+    else if (/^[0-9]/.test(名)) 名のなぜ = '数で 始まる名前は 使えません（実Excelも 断ります）';
+    else if (/^\$?[A-Za-z]{1,3}\$?[0-9]{1,7}$/.test(名)) 名のなぜ = 'A1 のような 番地の形は 使えません（実Excelも 断ります）';
+    else if (/^[RrCc][0-9]*$/.test(名)) 名のなぜ = 'R や C だけの名前は 使えません';
+    else if (typeof TableOpen !== 'undefined' && TableOpen.表名の形か && !TableOpen.表名の形か(名)) 名のなぜ = 'その 字は 表の 名前に 使えません（- や 空白 等で 式の中の 名が 割れます）';
+    if (名のなぜ) { 欄.textContent = 名のなぜ; return 0; }
+  }
   var 見出し行 = document.getElementById('tblHeader').checked;
   var 集計行 = document.getElementById('tblTotals').checked;
   var 今 = 今いる表();
   var ほか = 表の箱().filter(function (t) { return t !== 今; });
-  if (ほか.some(function (t) { return t.名 === 名; })) {
+  /* ★名前は 全部の板・大小無視で 1つだけ★（止め2＝別の板の T1 と 同じ名前を 作ると Tbl[列] が 全部 #REF!）。重なりは 同じ板の中だけ見る */
+  var 小名 = 名.toLowerCase();
+  var 全部の名 = false;
+  for (var si = 0; si < sheets.length && !全部の名; si++) {
+    var ts = (sheets[si] && sheets[si].tables) || [];
+    for (var ti = 0; ti < ts.length; ti++) { if (ts[ti] !== 今 && String(ts[ti].名).toLowerCase() === 小名) { 全部の名 = true; break; } }
+  }
+  if (全部の名) {
     欄.textContent = 'その 名前は もう 使われています'; return 0;
   }
   var ぶつかる = Table.重なる(ほか, 場所.r1, 場所.c1, 場所.r2, 場所.c2);
   if (ぶつかる) { 欄.textContent = '「' + ぶつかる.名 + '」と 重なっています'; return 0; }
+  /* ★集計行の 在る 表（β2h・設計 exally-hyou-dougu/sekkei-2h-2.md）★＝窓は 集計行込みの 範囲＋チェック入りで 開く。
+     前は 下で 表.集計行=false と 書いてから 集計行を出す を 呼び、r2+1 に もう1行 集計を 書いた（下の 客の 値が 黙って 消えた）・
+     外しても 集計行をしまう が 何もせず 古い 集計行が 中身の 行に 化けた。
+     ・範囲が 今と 同じ（集計込み A1:C4・集計を 除いた A1:C3 の どちらも＝実Excel の Resize も 変わらず）＝集計の 旗を 保つ
+     ・範囲を 変える＝★断る★（実Excel の Resize は 集計行を 付け直して 行が 入れ替わる＝COM com-shukei-out.txt 4〜7・写すのは 別件） */
+  var 前の集計 = !!(今 && 今.集計行);
+  if (前の集計) {
+    var _同じ範囲 = 場所.r1 === 今.r1 && 場所.c1 === 今.c1 && 場所.c2 === 今.c2 && (場所.r2 === 今.r2 || 場所.r2 === 今.r2 - 1);
+    if (!_同じ範囲) { 欄.textContent = '集計行の ある 表の 範囲は、集計行を 外してから 変えてください'; return 0; }
+    場所.r2 = 今.r2;
+  }
+  /* ★見出しだけの 表は 作らない＝中身の 空の 1行を 本当に 持つ（β2d・設計 exally-hyou-dougu/sekkei-2d-2.md）★
+     前は 範囲が 1行で 見出しあり＝r1==r2 で SUM(T[b]) が #REF!（実Excel は A1:C2・空の1行・0）。
+     見出しに なるのは チェック か 前から在る表（前から在る表は チェックを 見ず 今の 見出しの 有無を 保つ＝下の β2i）。
+     ・前から 在る表を 1行に 直す＝実Excel も 断る（「1 行以上のデータが含まれている必要があります」）
+     ・すぐ下の 行（表の列）が 空＝そのまま 1行 伸ばす（実Excel も ずらさない）
+     ・中身が ある＝★断る★（実Excel は 表の列だけ 下へ ずらし 式も 追従＝うちは まだ 式を 追従できない＝β2g）。黙って #REF! を 作らない */
+  var _見出しだけ = (見出し行 || !!今) && 場所.r1 === 場所.r2;
+  var _伸ばす = false;
+  if (_見出しだけ) {
+    /* ★前の版で 作り 保存済みの 見出しだけの 表（r1==r2）は 断らない（naoshi 止め1）★＝断ると 名替え・集計の出し入れが 出来なくなる。
+       下が 空なら 伸ばし、伸ばせない（下に 中身・別の表・一番下）時は 今まで通りの 形で 通す */
+    var _前から1行 = !!今 && 今.r1 === 今.r2;
+    if (今 && !_前から1行) { 欄.textContent = '表には 1行以上の データが 要ります（実Excelも 断ります）'; return 0; }
+    var _下 = 場所.r1 + 1, _下のなぜ = null;
+    if (_下 >= ROWS) _下のなぜ = 'シートの 一番下なので 表の 中身の 行が 作れません';
+    else if (Table.重なる(ほか, _下, 場所.c1, _下, 場所.c2)) _下のなぜ = 'すぐ下の 行が 別の 表なので 作れません';
+    else if (_行に中身(_下, 場所.c1, 場所.c2)) _下のなぜ = 'すぐ下の 行に 中身が あります。Excel は その中身を 1行 下へ ずらしますが、うちでは まだ 式を 追従させられないので、1行 空けてから 作ってください';
+    if (!_下のなぜ) _伸ばす = true;
+    else if (!_前から1行) { 欄.textContent = _下のなぜ; return 0; }
+  }
+  /* ★集計行は 下の 中身を 上書き しない（β2d・止め4）★＝集計行を出す は 下の行を 確かめずに 書いていた（実Excel は 表の列だけ 下へ ずらす）。
+     中身が あれば 断る（ずらしは β2g）。前から 集計行の ある表は 今まで通り（範囲に 集計行が 入っている） */
+  if (集計行 && !(今 && 今.集計行)) {
+    /* 見る行は 今の 番地で＝見出しを 足す 道（行ごと 1行 下へ）でも 今 場所.r2+1 に 在る物が 集計行の 所へ 来る */
+    var _集 = _伸ばす ? 場所.r1 + 2 : 場所.r2 + 1;
+    var _集の後 = (!見出し行 && !今) ? _集 + 1 : _集;
+    if (_集の後 >= ROWS) { 欄.textContent = 'シートの 一番下なので 集計行が 出せません'; return 0; }
+    if (Table.重なる(ほか, _集, 場所.c1, _集, 場所.c2)) { 欄.textContent = 'すぐ下の 行が 別の 表なので 集計行が 出せません'; return 0; }
+    if (_行に中身(_集, 場所.c1, 場所.c2)) {
+      欄.textContent = '表の すぐ下の 行に 中身が あるので 集計行を 出せません（Excel は 下へ ずらします・1行 空けてください）';
+      return 0;
+    }
+  }
+
+  /* ★控えを 積んでから 書く（穴4・2026-11-14）★＝前は 表・見出し・集計行を 書いても 控えが 無く、
+     Ctrl+Z が 1つ前の 操作を 戻した（全部再表示→集計行→Ctrl+Z で 集計行が 隠れた＝穴5）。
+     見出しを 1行 足す 時は ctxInsertRow が 同じ 前の形で 1つ 積む＝ここでは 積まない（2つ 積むと 2回 押さないと 戻らない） */
+  var _積む前 = undoStack.length;   /* ★この 操作で 積んだ 控えに 表の操作 の 印を 付ける（β2j）★ */
+  _人の操作の前('表を決める');   /* ★見出しの 字を 読む 前に 1回だけ 控え・計算★（押し0a）＝前は 開いた本で 保存された 古い 答えが 列名に なった */
+  if (見出し行 || 今) _pushRowColUndo();
 
   /* ★見出しが 無いなら 見出し行を 1行 足す（実測②）★ */
   var r1 = 場所.r1, r2 = 場所.r2;
   var 列名;
-  if (!見出し行) {
-    列名 = Table.列名を作る(null, 場所.c2 - 場所.c1 + 1, false);
-    if (!今) {
-      var 前R1 = selR1, 前R2 = selR2, 前C1 = selC1, 前C2 = selC2;
-      selR1 = selR2 = r1;
-      var 足せた = ctxInsertRow();       /* ★1行 足す（行ごと 下へ ずらす＝実測②と 同じ）★ */
-      selR1 = 前R1; selR2 = 前R2; selC1 = 前C1; selC2 = 前C2;
-      if (足せた === false) return 0;    /* ★外へ 押し出すので 断った＝表も 作らない★ */
-      r2 = r2 + 1;
-      for (var i = 0; i < 列名.length; i++) setCell(r1, 場所.c1 + i, 列名[i], true);
+  /* ★前から 在る 表は チェックで 見出しの 有無を 替えない（β2i・設計 exally-hyou-dougu/sekkei-2i-1.md）★
+     前は 外して OK を 押すと 見出しの マスは a,b,c の まま 列名だけ 列1.. に 作り直し SUM(T[c]) が 黙って #REF!。
+     実Excel の「テーブルのサイズ変更」の 窓にも 見出しの 選びは 無い＝見出しの 行は 今の まま・列名は 見出しの マスから 読む（下の else）。
+     見出しの 無い 前からの 表（見出し行=false）は 読む マスが 無い＝列名は 今の 物を ★列の 番地で★ 引き継ぐ。
+     新しく 入った 列だけ 空いている 一番 小さい 列N（_表の列名を足す と 同じ 決まり）。
+     前に 作り直していた 時は 左へ 広げると 名が 1つずつ ずれ =SUM(T[列1]) が 黙って 別の 列を 足した（設計前 taiketsu 止め1） */
+  if (今) 見出し行 = !!今.見出し行;
+  if (今 && !見出し行) {
+    var _使い = {};
+    列名 = [];
+    for (var _c = 場所.c1; _c <= 場所.c2; _c++) {
+      var _k = _c - 今.c1, _前名 = (今.列名 && _k >= 0 && _k < 今.列名.length) ? 今.列名[_k] : null;
+      列名.push(_前名);
+      if (_前名) _使い[String(_前名).toLowerCase()] = true;
     }
+    for (var _j = 0, _n = 1; _j < 列名.length; _j++) {
+      if (列名[_j]) continue;
+      while (_使い[('列' + _n).toLowerCase()]) _n++;
+      列名[_j] = '列' + _n; _使い[('列' + _n).toLowerCase()] = true;
+    }
+  } else if (!見出し行) {
+    列名 = Table.列名を作る(null, 場所.c2 - 場所.c1 + 1, false);
+    var 前R1 = selR1, 前R2 = selR2, 前C1 = selC1, 前C2 = selC2;
+    selR1 = selR2 = r1;
+    var 足せた = ctxInsertRow();       /* ★1行 足す（行ごと 下へ ずらす＝実測②と 同じ）★ */
+    selR1 = 前R1; selR2 = 前R2; selC1 = 前C1; selC2 = 前C2;
+    if (足せた === false) return 0;    /* ★外へ 押し出すので 断った＝表も 作らない★ */
+    r2 = r2 + 1;
+    for (var i = 0; i < 列名.length; i++) setCell(r1, 場所.c1 + i, 列名[i], true);
     見出し行 = true;
   } else {
     var 一行目 = [];
@@ -17699,15 +18244,35 @@ function 表を決める(){
     列名 = Table.列名を作る(一行目, 場所.c2 - 場所.c1 + 1, true);
   }
 
+  if (_伸ばす) r2 = r1 + 1;   /* ★中身の 空の 1行（上で 空と 確かめた）★ */
   var 表 = 今 || {};
+  var 旧名 = 今 ? String(今.名) : null;
   表.名 = 名; 表.r1 = r1; 表.c1 = 場所.c1; 表.r2 = r2; 表.c2 = 場所.c2;
-  表.見出し行 = 見出し行; 表.列名 = 列名; 表.集計行 = false;
+  表.見出し行 = 見出し行; 表.列名 = 列名; 表.集計行 = 前の集計;   /* ★β2h＝保つ（false に すると 出す が もう1行 書き・しまう が 動かない）★ */
   if (!今) 表の箱().push(表);
+  /* ★名前を 替えたら 全板の 式の字も 替える（β2c・設計 exally-hyou-dougu/sekkei-2c-2.md）★＝前は t.名 だけ 替わり =SUM(旧[b]) が #REF!。
+     控えは 17962 で 積んだ rowcol の op（今の板の 丸写し）に 載せる＝今の板以外の 書き換えを 取り消しで 戻す */
+  if (今 && 旧名 !== 名) {
+    var 替 = _表名を全板で替える(旧名, 名);
+    var 控 = undoStack[undoStack.length - 1];
+    if (控 && 控.type === 'rowcol' && 控.sheet === activeSheet) 控.表名替え = { 前名: 旧名, 後名: 名, 書き換え: 替 };
+  }
   if (集計行) 集計行を出す(表); else 集計行をしまう(表);
   表の窓を閉じる();
+  _表の式を流し直す();
   render(); updateBar();
   notify('「' + 名 + '」を 作りました');
+  if (undoStack.length > _積む前 && undoStack[undoStack.length - 1].type === 'rowcol') undoStack[undoStack.length - 1].表の操作 = true;
   return 1;
+}
+/* ★その行の c1..c2 に 値か 式が 在るか★（β2d）＝塗りだけの マスは 中身に 数えない */
+function _行に中身(r, c1, c2){
+  var d = sheets[activeSheet].data;
+  for (var c = c1; c <= c2; c++) {
+    var x = d[r + ',' + c];
+    if (x && ((x.v !== undefined && x.v !== null && x.v !== '') || (x.f !== undefined && x.f !== ''))) return true;
+  }
+  return false;
 }
 /* ★集計行★＝実測どおり 左端は '集計'・★一番 右の列だけ★ SUBTOTAL(109,…)・間は 空 */
 function 集計行を出す(表){
@@ -17722,7 +18287,10 @@ function 集計行を出す(表){
 }
 function 集計行をしまう(表){
   if (!表.集計行) return 0;
-  for (var c = 表.c1; c <= 表.c2; c++) delete sheets[activeSheet].data[表.r2 + ',' + c];
+  /* ★setCell で 消す（β2h・設計前 taiketsu 止め1）★＝前は delete だけで 計算の 台（hf）に 古い SUBTOTAL が 残り、
+     =SUM(C2:C10) 等 `[` の 無い 式が 集計を 二重に 数えた。noUndo＝控えは 表を決める の rowcol 1つだけ */
+  var d = sheets[activeSheet].data;
+  for (var c = 表.c1; c <= 表.c2; c++) { if (d[表.r2 + ',' + c]) setCell(表.r2, c, '', true); delete d[表.r2 + ',' + c]; }
   表.r2 = 表.r2 - 1; 表.集計行 = false;
   return 1;
 }
@@ -17732,6 +18300,7 @@ function 表をやめる(){
   var t = 表の箱();
   t.splice(t.indexOf(今), 1);
   表の窓を閉じる();
+  _表の式を流し直す();
   render();
   notify('表を やめました（中身は 残ります）');
   return 1;
@@ -17763,11 +18332,136 @@ function ctxDelete(){
   updateBar(); render(); hideCtxMenu();
 }
 
-function _snapRowCol(){
-  return JSON.parse(JSON.stringify(sheets[activeSheet]));
+/* ══ ★★押し0a（2026-11-14・設計 4〜6版 exally-hyou-dougu/oshi-0a-sekkei-*.md）★★ ══
+     ★人の 操作の 前に 1回だけ★＝開いた本で 最初に 打つ・行を足す・並べ替える 時に
+       全部を 台へ 流し 計算し 控えを 取る（前は setCell の 中に だけ 在った＝行の 操作が 先だと
+       その後の 1打ちで 控えが 取り直され ★行の 挿入が 書き出しから 消えた★）
+     ★データを 変える 操作だけ が 呼ぶ★＝見た目だけ（固定・隠す）は 呼ばない（呼ぶと 開いた本の
+       保存された 答えが うちの 答えに 変わる）
+     ★値を 読む 前に 呼ぶ★＝並べ替え・重複の削除は 計算し直した 後の 値で 決める
+     ★見張り★ tests/torikeshi-rowcol.test.mjs */
+function _人の操作の前(なぜ){
+  if (!_baselineTaken && typeof BookOpen !== 'undefined' && BookOpen.isOpened()) {
+    _baselineTaken = true;
+    for (var _bi = 0; _bi < sheets.length; _bi++) loadSheetIntoEngine(_bi);
+    /* ══ ★★ここで 1回だけ 台を 合わせて 全部 計算し 控えを 取り直します★★ ══（2026-09-25）
+         ★★なぜ 要るか（★実物で 出ました★）★★
+           控えは ★「うちの 台から 見た 今の ファイル」★ で なければ なりません。
+           開いた 直後に 計算しなく なった ので 控えが ★「本に 保存された 値」★ に なり、
+           ⇒1打ち目の 後に 計算すると ★うちの 答えが 全部 「客が 変えた」に 数えられました★
+           ⇒★窓に 「この3044か所を直して 書き出す」と 出ました★（実際に 書くのは 1個）
+           ⇒`.xlsx` では ★本当に 81個 書き込まれました★（見張りで 実測）
+         ★★「計算の 後で 毎回 取り直す」では 駄目です★★
+           ＝★つられて 変わった 分まで 消えます★
+           ＝別の 板の 合計が ★古いまま 保存されます★（`tests/diff-preview.test.mjs` が 捕まえました）
+         ⇒★★だから 「打つ 前に 1回」だけ 取り直します★★
+           ＝★ここは まだ 旗が 立って いて お客さんは 1マスも 打って いません★
+           ＝この 後 `_計算を始める('打った')` で 旗が 下ります
+         ★★台を 合わせるのは 1回だけ★★＝★225回 → 1回（21秒の 正体）★
+         ★見張り★ tests/mado-no-kazu-to-kaita-kazu-webkit.mjs ／ tests/diff-preview.test.mjs */
+    var _合わせた = false;
+    try {
+      if (typeof ShikiItaAwase !== 'undefined' && typeof _台の板を得る === 'function') {
+        var _先板 = _台の板を得る();
+        if (_先板) { _台を全部合わせる(_先板); _合わせた = true; }
+      }
+    } catch (e) { _合わせた = false; }
+    for (var _bj = 0; _bj < sheets.length; _bj++) {
+      if (typeof recalcSheet === 'function' && sheets[_bj]) recalcSheet(_bj, sheets[_bj].data, _合わせた);
+    }
+    _控えを取り直す();
+  }
+  _計算を始める(なぜ || '打った');
 }
-function _pushRowColUndo(){
-  undoStack.push({type:'rowcol', sheet:activeSheet, snap:_snapRowCol()});
+/* ★板を 写す★＝objects 以外は JSON で 深く・objects は ふつうの 物と 並びだけ 深く 写し
+     それ以外（画像＝HTMLImageElement 等）は そのまま 渡す（前は JSON で ★画像が {} に なった★） */
+function _物を写す(x){
+  if (x === null || typeof x !== 'object') return x;
+  if (Array.isArray(x)) return x.map(_物を写す);
+  var 元 = Object.getPrototypeOf(x);
+  if (元 !== Object.prototype && 元 !== null) return x;
+  var o = {};
+  for (var k in x) if (Object.prototype.hasOwnProperty.call(x, k)) o[k] = _物を写す(x[k]);
+  return o;
+}
+function _板を写す(sh){
+  var 外 = {};
+  for (var k in sh) if (Object.prototype.hasOwnProperty.call(sh, k) && k !== 'objects') 外[k] = sh[k];
+  var 写し = JSON.parse(JSON.stringify(外));
+  if (sh.objects !== undefined) 写し.objects = _物を写す(sh.objects);
+  return 写し;
+}
+/* ★板の 中身を 置く★＝sheets[idx] の 物は 替えない（画面・他の 所が 持っている）
+     控えは 写して 置く（控えと 板を 共有しない） */
+function _板の中身を置く(idx, snap){
+  var sh = sheets[idx], 写し = _板を写す(snap), k;
+  for (k in sh) if (Object.prototype.hasOwnProperty.call(sh, k) && !Object.prototype.hasOwnProperty.call(写し, k)) delete sh[k];
+  for (k in 写し) if (Object.prototype.hasOwnProperty.call(写し, k)) sh[k] = 写し[k];
+}
+/* ★見た目の 鍵★＝固定・隠す の 6か所が 書くのは これだけ（6版 taiketsu で 数えた）
+     ★見た目の 控えは この 鍵だけ★＝戻しても データを 置き戻さない（置き戻すと 控えを 積まずに
+       変えた データ（集計行など）が 消え 計算側と 食い違う）
+     ★SUBTOTAL(109) を 作る日は ここが 割れる★（隠すが 計算に 効く＝データ側に なる） */
+var _見た目の鍵 = ['freezeRow', 'freezeCol', 'hiddenRows', 'hiddenCols', '下を隠す', '書いていない間'];
+function _見た目を写す(sh){
+  var o = {};
+  for (var i = 0; i < _見た目の鍵.length; i++) {
+    var k = _見た目の鍵[i];
+    if (Object.prototype.hasOwnProperty.call(sh, k)) o[k] = JSON.parse(JSON.stringify(sh[k] === undefined ? null : sh[k]));
+  }
+  return o;
+}
+function _見た目を置く(idx, snap){
+  var sh = sheets[idx];
+  for (var i = 0; i < _見た目の鍵.length; i++) {
+    var k = _見た目の鍵[i];
+    if (Object.prototype.hasOwnProperty.call(snap, k)) sh[k] = JSON.parse(JSON.stringify(snap[k]));
+    else delete sh[k];
+  }
+}
+/* ★板を 計算側へ 流し直す★＝流す→台を 全部 合わせる（1回）→全部の 板を 計算し直す
+     ★旗も _baselineTaken も 見ない★（データの 控えを 積む 前に _人の操作の前 が 済ませている）
+     ★控えの 取り直し（rebaseSheet）は しない★＝戻しも 人の 操作＝書き出しの 差分に 出す */
+function _板を流し直す(idx){
+  if (typeof hf === 'undefined' || !hf) return;
+  _pushGrid(idx, sheets[idx]);
+  var 合わせた = false;
+  try {
+    if (typeof ShikiItaAwase !== 'undefined' && typeof _台の板を得る === 'function') {
+      var 先板 = _台の板を得る();
+      if (先板) { _台を全部合わせる(先板); 合わせた = true; }
+    }
+  } catch (e) { 合わせた = false; }
+  for (var j = 0; j < sheets.length; j++) {
+    if (typeof recalcSheet === 'function' && sheets[j]) recalcSheet(j, sheets[j].data, 合わせた);
+  }
+}
+/* ★戻し・やり直しの 鏡★＝今の 板を 同じ 形（見た目か 丸ごとか）で 写す
+     ★doUndo・doRedo の 両方が これで 積む★（前は 鍵を 名前で 並べ直して 見た目の 印が 落ちた・
+       やり直しは op を そのまま 積んで 2回目が 空振りした） */
+function _rowcolの鏡(op){
+  var sh = sheets[activeSheet];
+  var 板の番号 = (op.sheet != null) ? op.sheet : activeSheet;
+  if (op.見た目) return {type:'rowcol', sheet:板の番号, 見た目:true, snap:_見た目を写す(sh)};
+  var 鏡 = {type:'rowcol', sheet:板の番号, snap:_板を写す(sh)};
+  if (op.表の操作) 鏡.表の操作 = true;   /* ★表の 操作の 印も 写す（β2j）＝落とすと Z の 後の Y が 保護中に 通る★ */
+  return 鏡;
+}
+function _rowcolを戻す(op){
+  if (op.見た目) _見た目を置く(activeSheet, op.snap);
+  else { _板の中身を置く(activeSheet, op.snap); _板を流し直す(activeSheet); _表の式を流し直す(); }
+  /* ★前の 選びを 持ち越さない★（物が 入れ替わった＝残すと 嘘の 「N個」や 二重の まとめ） */
+  選んだ物 = null; えらんだ物たち = [];
+  if (touchState && (touchState.type === 'objmove' || touchState.type === 'objsize')) touchState = null;
+  render(); updateBar();
+}
+function _snapRowCol(){
+  return _板を写す(sheets[activeSheet]);
+}
+/* ★見た目＝true の 時は 見た目の 鍵だけ 控える★（固定・隠す の 6か所） */
+function _pushRowColUndo(見た目){
+  if (見た目) undoStack.push({type:'rowcol', sheet:activeSheet, 見た目:true, snap:_見た目を写す(sheets[activeSheet])});
+  else undoStack.push({type:'rowcol', sheet:activeSheet, snap:_snapRowCol()});
   redoStack=[];
 }
 /* ★行や列を 入れたり消したりした時、入力の決まりも 一緒に動かす★
@@ -17798,7 +18492,7 @@ var 板の鍵の行き先 = {
   validations: '動かす（番地・足した 所は 上／左の 決まりを 継ぐ）',
   links: '動かす（番地）', sparklines: '動かす（番地・元の 範囲の 字は 押し0c）', comments: '動かす（番地）',
   ruby: '動かす（番地）',
-  tables: '動かす（四角）', condFormats: '動かす（範囲の 四角・真下に 足すと 広がる・式の 字は 押し0c）',
+  protect: '動かさない（板 全体の 保護の 旗・行や列では 動かない）', tables: '動かす（四角）', condFormats: '動かす（範囲の 四角・真下に 足すと 広がる・式の 字は 押し0c）',
   allowEdit: '動かす（四角と 範囲の 字・丸ごと 消えたら #REF!＝実Excel も 残す）',
   freezeRow: '動かす（固定の 行数）', freezeCol: '動かす（固定の 列数）',
   objects: '動かす（画面の 座標・セルに 合わせて 移動と サイズ変更）', ink: '動かす（線の 点の 座標）',
@@ -18015,6 +18709,26 @@ function _浮かぶ物を動かす(s, 縦, 写す){
   });
 }
 
+/* ★表の中へ 列を 入れた時の 列名（β2a）★＝Excel と同じ＝新しい列だけ「列N」（空いている一番小さい N）・既存の名は 変えない。
+   見出し行の 在る 表は 見出しの セルにも 書く（setCell は 通さない＝取り消しの控え・流し直しを 重ねない）。位置 idx に 幅 個 splice する */
+function _表の列名を足す(s, t, idx, 幅, 新しい列){
+  var 使い = {};
+  (t.列名 || []).forEach(function(n){ 使い[String(n).toLowerCase()] = true; });
+  var 新 = [];
+  for (var k = 0, n = 1; k < 幅; n++) {
+    var 名 = '列' + n;
+    if (使い[名.toLowerCase()]) continue;
+    使い[名.toLowerCase()] = true; 新.push(名); k++;
+  }
+  if (!t.列名) t.列名 = [];
+  t.列名.splice.apply(t.列名, [idx, 0].concat(新));
+  if (t.見出し行) for (var m = 0; m < 新.length; m++) s.data[t.r1 + ',' + (新しい列 + m)] = { v: 新[m] };
+}
+function _表の列名を削る(t, 上, 下){
+  if (!t.列名) return;
+  var 始 = Math.max(上, t.c1) - t.c1, 終 = Math.min(下, t.c2) - t.c1;
+  if (終 >= 始) t.列名.splice(始, 終 - 始 + 1);
+}
 /* ★テーブルは 四角なので 別に 動かす★（消した所に すっぽり 入っていたら 表ごと 消す） */
 function _表を動かす(s, 縦, 入れる, 上, 下){
   if (!s.tables || !s.tables.length) return;
@@ -18024,13 +18738,21 @@ function _表を動かす(s, 縦, 入れる, 上, 下){
     var t = s.tables[i];
     var a = 縦 ? t.r1 : t.c1, b = 縦 ? t.r2 : t.c2;
     if (入れる) {
+      /* ★表の中へ 列を 入れた（a < 上 <= b）＝列名にも 新しい列を 足す（β2a）★＝足さないと Tbl[b] が 動いた列でなく 新しい 空の列を 見て 黙って 0 になる */
+      if (!縦 && a < 上 && 上 <= b) _表の列名を足す(s, t, 上 - t.c1, 幅, 上);
       if (a >= 上) a += 幅;
       if (b >= 上) b += 幅;
     } else {
+      /* ★表の中の列を 消した＝列名からも 消す（β2a・全部消える時は 下で 表ごと 消える）★ */
+      if (!縦 && !(a >= 上 && b <= 下)) _表の列名を削る(t, 上, 下);
       if (a >= 上 && b <= 下) continue;                 /* ★丸ごと 消えた＝表も 消す★ */
+      /* ★見出し行・集計行の行を消した時の 旗★（止め1・縦のみ）＝見出し行が消えたら 表も 消す（黙って別の行を見出しにしない＝Tbl[列] は #REF!）／集計行が消えたら 旗を外す（残ると 最後の中身の行が 集計扱いで SUM から外れる） */
+      if (縦 && t.見出し行 && t.r1 >= 上 && t.r1 <= 下) continue;
+      var 集計消えた = 縦 && t.集計行 && t.r2 >= 上 && t.r2 <= 下;
       if (a > 下) a -= 幅; else if (a >= 上) a = 上;
       if (b > 下) b -= 幅; else if (b >= 上) b = 上 - 1;
       if (b < a) continue;
+      if (集計消えた) t.集計行 = false;
     }
     if (縦) { t.r1 = a; t.r2 = b; } else { t.c1 = a; t.c2 = b; }
     残り.push(t);
@@ -18059,6 +18781,7 @@ function _外へ押し出すなら断る(縦, 上, 幅){
 }
 /* ★選んだ 行（列）の 数だけ 入れる★（実Excel＝B2:B4 を 選んで 行の 挿入＝3行。前は 何行 選んでも 1行＝押し0b） */
 function ctxInsertRow(){
+  _人の操作の前('ctxInsertRow');   /* ★値を 読む 前に 1回だけ 控え★（押し0a） */
   _選びを揃える();
   if (_外へ押し出すなら断る(true, selR1, selR2-selR1+1)) { hideCtxMenu(); return false; }
   _pushRowColUndo();
@@ -18081,10 +18804,12 @@ function ctxInsertRow(){
   s.data=nd; s.rowH=nrh; s.hiddenRows=nhr;
   _moveValidations(s, true, true);
   _結合を付け直す(s.data, 結合, true, true, selR1, selR2);
+  _表の式を流し直す();
   _浮かぶ物を動かす(s, true, 写す);
   render(); hideCtxMenu();
 }
 function ctxInsertCol(){
+  _人の操作の前('ctxInsertCol');   /* ★値を 読む 前に 1回だけ 控え★（押し0a） */
   _選びを揃える();
   if (_外へ押し出すなら断る(false, selC1, selC2-selC1+1)) { hideCtxMenu(); return false; }
   _pushRowColUndo();
@@ -18107,12 +18832,45 @@ function ctxInsertCol(){
   s.data=nd; s.colW=ncw; s.hiddenCols=nhc;
   _moveValidations(s, false, true);
   _結合を付け直す(s.data, 結合, false, true, selC1, selC2);
+  _表の式を流し直す();
   _浮かぶ物を動かす(s, false, 写す);
   render(); hideCtxMenu();
 }
 function ctxDeleteRow(){
+  _人の操作の前('ctxDeleteRow');   /* ★値を 読む 前に 1回だけ 控え★（押し0a） */
   _選びを揃える();
+  /* ★表が 2つ以上 かかり どれかが 一部だけ かかる 行は 消さない（β2d・止め2）★＝実Excel は 横に 並ぶ 2表・縦に 並ぶ 2表を またぐ 行の削除を 断る
+     （COM 実測 exally-hyou-dougu/com-midashidake4-out.txt・scratchpad p2 Q2）。1つだけ かかるなら 通る。
+     ★かかる表が 全部 丸ごと 消える 範囲なら 通す★（COM 実測 com-midashidake5-out.txt＝縦2表 1:7・横2表 1:3 は 通る・片方でも 一部なら 断る） */
+  var _かかる表 = (sheets[activeSheet].tables || []).filter(function(t){ return t.r1 <= selR2 && t.r2 >= selR1; });
+  var _一部だけ = _かかる表.filter(function(t){ return !(selR1 <= t.r1 && selR2 >= t.r2); });
+  if (_かかる表.length >= 2 && _一部だけ.length > 0) {
+    notify('表が 2つ以上 かかる 行は 消せません（実Excelも 断ります）');
+    hideCtxMenu(); return false;
+  }
+  /* ★表の 中身の行を 全部 消す 時は 1行目を 空の行として 残す（β2d・止め1）★＝実Excel は 見出しだけの 表を 作らない。
+     消す 範囲の 最初の 行（＝中身の 1行目）を 残し、その行の 表の列の 値・式・リンクだけ 消す（塗り・高さ・入力の決まり・メモ・表の外の セルは 残る）。
+     残りの 行（selR1+1..selR2・集計行 含む）は 今まで通り 消す（COM 実測 com-midashidake4 と p2 Q1/Q5/Q6） */
+  var _空の行 = null;
+  if (_かかる表.length === 1) {
+    var _t = _かかる表[0];
+    var _中頭 = _t.r1 + (_t.見出し行 ? 1 : 0), _中尻 = _t.r2 - (_t.集計行 ? 1 : 0);
+    if (_t.見出し行 && _t.r1 < selR1 && _中頭 <= _中尻 && selR1 <= _中頭 && selR2 >= _中尻) _空の行 = _t;
+  }
   _pushRowColUndo();
+  if (_空の行) {
+    var _残す = selR1;
+    for (var _c = _空の行.c1; _c <= _空の行.c2; _c++) {
+      if (sheets[activeSheet].data[_残す + ',' + _c]) setCell(_残す, _c, '', true);
+      if (sheets[activeSheet].links) delete sheets[activeSheet].links[_残す + ',' + _c];
+    }
+    if (selR2 === selR1) {          /* ★中身 1行だけを 消した＝行は 消さず 空に するだけ★ */
+      _表の式を流し直す();
+      render(); hideCtxMenu();
+      return true;
+    }
+    selR1 = selR1 + 1;
+  }
   var 写す=_座標の写しを作る(true, false);
   var s=sheets[activeSheet], nd={}, nrh={};
   var 結合=_結合を外して集める(s.data);
@@ -18135,11 +18893,14 @@ function ctxDeleteRow(){
   s.data=nd; s.rowH=nrh; s.hiddenRows=nhr;
   _moveValidations(s, true, false);
   _結合を付け直す(s.data, 結合, true, false, selR1, selR2);
+  _表の式を流し直す();
   _浮かぶ物を動かす(s, true, 写す);
-  sel(Math.max(0,selR1),selC1,Math.max(0,selR1),selC2);
+  var _選ぶ行 = _空の行 ? selR1 - 1 : selR1;   /* ★残した 空の行を 選ぶ★ */
+  sel(Math.max(0,_選ぶ行),selC1,Math.max(0,_選ぶ行),selC2);
   render(); hideCtxMenu();
 }
 function ctxDeleteCol(){
+  _人の操作の前('ctxDeleteCol');   /* ★値を 読む 前に 1回だけ 控え★（押し0a） */
   _選びを揃える();
   _pushRowColUndo();
   var 写す=_座標の写しを作る(false, false);
@@ -18164,27 +18925,28 @@ function ctxDeleteCol(){
   s.data=nd; s.colW=ncw; s.hiddenCols=nhc;
   _moveValidations(s, false, false);
   _結合を付け直す(s.data, 結合, false, false, selC1, selC2);
+  _表の式を流し直す();
   _浮かぶ物を動かす(s, false, 写す);
   sel(selR1,Math.max(0,selC1),selR2,Math.max(0,selC1));
   render(); hideCtxMenu();
 }
 function ctxHideRow(){
   _選びを揃える();
-  _pushRowColUndo();
+  _pushRowColUndo(true);
   if(!sheets[activeSheet].hiddenRows) sheets[activeSheet].hiddenRows={};
   for(var r=selR1;r<=selR2;r++) sheets[activeSheet].hiddenRows[r]=true;
   render(); hideCtxMenu();
 }
 function ctxHideCol(){
   _選びを揃える();
-  _pushRowColUndo();
+  _pushRowColUndo(true);
   if(!sheets[activeSheet].hiddenCols) sheets[activeSheet].hiddenCols={};
   for(var c=selC1;c<=selC2;c++) sheets[activeSheet].hiddenCols[c]=true;
   render(); hideCtxMenu();
 }
 function ctxUnhideRow(){
   _選びを揃える();
-  _pushRowColUndo();
+  _pushRowColUndo(true);
   var hr=sheets[activeSheet].hiddenRows||{};
   for(var r=Math.max(0,selR1-1);r<=Math.min(ROWS-1,selR2+1);r++) delete hr[r];
   _書いていない行を出す(sheets[activeSheet], selR1, selR2);
@@ -18215,7 +18977,7 @@ function _書いていない行が掛かるか(s, r1, r2){
 }
 function ctxUnhideCol(){
   _選びを揃える();
-  _pushRowColUndo();
+  _pushRowColUndo(true);
   var hc=sheets[activeSheet].hiddenCols||{};
   for(var c=Math.max(0,selC1-1);c<=Math.min(COLS-1,selC2+1);c++) delete hc[c];
   render(); hideCtxMenu();
@@ -18346,8 +19108,10 @@ function fkbDelete(){
   render();
 }
 function fkbCommit(){
-  if(!validGate(selR1,selC1,document.getElementById('formula-input').value)) return;
-  setCell(selR1,selC1,document.getElementById('formula-input').value);
+  /* ★帯の ↵ は 改行の 書き方（input は 改行を 持てない）＝字の「↵」の まま 書かない★（件⑦(6)・_帯を確定 と 同じ 戻し方） */
+  var actual=document.getElementById('formula-input').value.replace(/ ↵ /g,'\n');
+  if(!validGate(selR1,selC1,actual)) return;
+  setCell(selR1,selC1,actual);
   _下書きを戻す();
   fkbHide();
   updateBar(); render();
@@ -18355,7 +19119,7 @@ function fkbCommit(){
 // 数式バー × ボタン：削除済み（Esc キーに一本化）
 function fkbCancel(){
   _下書きを戻す();
-  var stored=getCell(selR1,selC1).f||'';
+  var stored=(getCell(selR1,selC1).f||'').replace(/\n/g,' ↵ ');   /* 改行は ↵ で 見せる＝そのまま 入れると input が 改行を 消し、抜けた時に 改行の 無い 字で 確定した（件⑦(6)） */
   document.getElementById('formula-input').value=stored;
   _fiCursorPos=stored.length;
   fkbHide();
@@ -18378,11 +19142,18 @@ function _下書きを戻す(){
   }
   render();
 }
-/* PC の帯から 抜ける 確定（blur と 同じ）＝打った字が マスの 式と 違えば 書く */
+/* PC の帯から 抜ける 確定（blur と 同じ）＝打った字が マスの 式と 違えば 書く
+   ★入力の決まりも 通す（件⑦(2)）★＝Enter（fkbCommit）と 同じ validGate。抜ける 道では 留まれないので、
+   断ったら 知らせて 打ちかけを 捨てる（帯の字も マスの 式へ・下書きは 呼んだ 側の _下書きを戻す が 戻す＝実Excel の「中止」） */
 function _帯を確定(){
   var fi=document.getElementById('formula-input');
   var stored=getCell(selR1,selC1).f||'';
-  var actual=fi.value.replace(/ ↵ /g,'\n'); if(actual!==stored) setCell(selR1,selC1,actual);
+  var actual=fi.value.replace(/ ↵ /g,'\n');
+  if(actual===stored) return true;
+  /* 式（= で始まる）は 今は 字で 判じて 必ず 断られる＝答えで 判じる 直しは 別の件・それまでは 前と 同じく 通す */
+  if(!(actual.charAt(0)==='='||actual.charAt(0)==='＝') && !validGate(selR1,selC1,actual)){ fi.value=stored.replace(/\n/g,' ↵ '); return false; }   /* 断った＝false（フォームの窓を開く が 開かない 合図に 使う） */
+  setCell(selR1,selC1,actual);
+  return true;
 }
 /* ★別のマスを 押す 前に PC の帯を 確定★＝onMD は 既定を 止めるので 帯の blur は sel の 後に 来る＝
    その時には 帯の字が 新しいマスの 字に 替わっていて 打った字が 消えた。実Excel は 別のセルを 押すと 確定する。
@@ -21173,7 +21944,7 @@ function _pushGrid(idx, sh){
     for(var c=0;c<=maxC;c++){
       var cell = sh.data[r+','+c];
       if(!cell){ row[c] = null; continue; }
-      var f = (typeof cell.f==='string' && cell.f.charAt(0)==='=') ? cell.f : null;
+      var f = (typeof cell.f==='string' && cell.f.charAt(0)==='=') ? 表の字を開く(cell.f, idx, r, c) : null;   /* ★入口①★ */
       /* ★値は 打った時（setCellFormula）と 同じく toHFVal を通す★（2026-11-13 件e）
          前は 字のまま 流した＝新しい本で 打った '1,234'・'2026/8/1' が 並べ替えの後 HF の中で 字になり
          ★=SORT(B2:B4) の 先頭が 5 でなく「1,234」★（並べ替え 無しなら 5・黙って 違う 答え）。
@@ -21216,7 +21987,15 @@ function rebuildSheetTabs(){
 function onPickBookFile(el){
   var f = el && el.files && el.files[0];
   el.value = '';                      // 同じファイルをもう一度選べるようにする
+  if (f && _フォームが開いていれば断る()) return;
   if (f) openBookFile(f);
+}
+/* ★フォームを 開いている間は 本を 開かない★（2026-11-14・穴4）＝前は 開いたまま 本を 落とすと、閉じる時に 前の本の 字を 新しい本へ 書いた。
+   実Excel の データフォームは 閉じるまで 本へ 戻れない */
+function _フォームが開いていれば断る(){
+  if (typeof _フォーム === 'undefined' || !_フォーム) return false;
+  notify('フォームを 閉じてから 本を 開いてください');
+  return true;
 }
 /* ══ ★★覆い（窓）が 開いている間は 板へ 入る道を 止める★★（2026-11-14・穴9 層W）══
    ★なぜ★ 覆い（position:fixed;inset:0 の 窓 44枚＋書式の窓 #fmtModal）は 指・マウスを 板へ 届かせないが、
@@ -21562,6 +22341,7 @@ function openBookFile(file){
   });
   window.addEventListener('drop', function(e){
     var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (f && _フォームが開いていれば断る()) return;
     /* ★窓（覆い）の 間・鍵の 間も 本を 差し替えない★（2026-11-14・穴9）＝前は 検索の 窓などを 開いたまま 落とすと 後ろの 本が 替わった */
     if (f && document.body.classList.contains('exally-locked')) return;
     if (f && _覆いが開いている()) { notify('窓を 閉じてから 本を 開いてください'); return; }
@@ -21717,7 +22497,7 @@ function _外へ出してよいか訊く(何個){
             if (!_外の名.test(_c.f)) continue;
             var _rc = _k.split(',');
             if (hf && typeof _hfSid === 'function') {
-              hf.setCellContents({ sheet: _hfSid(_si), row: parseInt(_rc[0], 10), col: parseInt(_rc[1], 10) }, _c.f);
+              hf.setCellContents({ sheet: _hfSid(_si), row: parseInt(_rc[0], 10), col: parseInt(_rc[1], 10) }, 表の字を開く(_c.f, _si, parseInt(_rc[0], 10), parseInt(_rc[1], 10)));
               _起こした++;
             }
           }
@@ -22143,7 +22923,7 @@ var REQUIRED_FNS = [
   /* ★お客さんの Excel の 版★ … 無いと AIへ 版が 届かず ★全員 365 扱い★に 戻る（2026-09-05） */
   'getBookVer',
   /* ★2026-11-14 日本語の 名★＝見張りが 英字の 名しか 拾わず、表の 外に 居た 物（book.html 自身が 持つ・在って 当たり前） */
-  'ページ設定の初期化', '_台の古い溢れを消す', '_台の板を得る', '_リボンキーを窓が止める', 'ここに書けるか',
+  'ページ設定の初期化', '_台の古い溢れを消す', '_台の板を得る', '_リボンキーをフォームが止める', '_リボンキーを窓が止める', 'ここに書けるか',
   '計算していない印', 'クリップに足す', 'ウォッチを描く', '編集を許された所か', '切り替えを整える',
   'ブックの守りに引っかかる', 'マクロを受け取る', 'マクロの知らせを出す', 'すべて再計算',
   // exally-formula.js が持っている物（★読み込みに失敗したら計算そのものが動かない★）
@@ -22156,6 +22936,7 @@ var OPTIONAL_FNS = {
   'HyperFormula.getRegisteredFunctionNames': '版によって無い。関数一覧を出せないだけで、計算は動く',
   'hf.isCellPartOfArray': '版によって無い。配列の式かどうかの判定が落ちるだけ（警告が出ないだけ）',
   'BookOpen.current': '後から 読み込む（_loadScript）ので 開いた直後は 未着。無い時は 履歴を「ぜんぶ」で出し、画面にそう書く',
+  'document.hasFocus': '古い端末・試験の作り物（jsdom）で 無い事がある。無い時は 窓に 居ると 見て 帯の打ちかけを 確定する（前と 同じ 道）',
   'RecipeStore.覚えた物': '読み込みに 失敗した時は 状態を「読めない」にして AIを使う前に 止め、釦を出す（黙って 通さない・12-16 RECIPE）',
   'sb.auth.onAuthStateChange': '無い時は console に 出す。ログインし直しの後の 読み直しは［もう一度 読む］で 出来る（12-16 RECIPE）'
 };

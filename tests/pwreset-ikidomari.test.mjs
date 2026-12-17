@@ -25,6 +25,8 @@ const 守り = {
   '鍵の 予約': ['    if (!document.body) {\n      鍵の予約 = true;', '    if (false) {\n      鍵の予約 = true;'],
   '切れたら 読み直す': ['    if (再設定の窓) { 再設定の窓 = false; 印を消す(false); global.Auth.読み直す(); return; }\n', ''],
   '印を 戻す': ['印を消す(true);   /* # の', 'void 0;   /* # の'],
+  /* 本番だけ（穴11 の 今の人 が 在る）＝再設定の 窓の 間に 別の人へ 替わったら 読み直す */
+  '再設定で 違う人': ['if (人の印(s.user) !== 再設定の人) { 再設定の窓 = false; 印を消す(false); 読み直す(); }', 'void 0;'],
   /* auth.js の「遅れて 作った 時の 訳の 字（出す字）」は ここに 置かない＝jsdom は 読み込みを 一気に 終える ので
      「body が 出来る 前に getSession が 返る」順を 作れない（抜いても 赤に ならない 守りを 数に 入れない） */
 };
@@ -185,6 +187,42 @@ for (const 頭で of [false, true]) {
     p.w.__合図('PASSWORD_RECOVERY', 人);
     await 待つ();
     ok(!p.窓() && !p.鍵(), '★他の タブの リンクで この タブに 窓が 出た（打っていた 仕事が 止まる）★');
+  });
+
+  /* ★本番だけ（穴11＝今の人）と 重なる 所★ */
+  const 人B = { user: { id: 'uid-b', email: 'b@example.com' } };
+  await T('I ★再設定の 窓の 間に 別の タブで 別の人が 入った＝その人の パスワードを 決めさせず 鍵の まま 読み直す★' + 名, async () => {
+    const p = await 開く(本 + '?pwreset=1#access_token=t&type=recovery', 人, { 頭で });
+    ok(p.窓() && p.再設定(), '前提: 再設定の 窓');
+    p.w.__合図('SIGNED_IN', 人B);
+    await 待つ();
+    eq(p.w.__読み直した, 1, '★別の人の パスワードを 決める 窓が 残った★');
+    ok(p.鍵(), '★読み直す 間に 鍵が 外れた★');
+    ok(!/pwreset=1/.test(p.URL()), '印が 残る（読み直すと また 再設定の 窓）');
+  });
+
+  await T('I2 ★再設定の 窓の 間に 同じ人の 合図（USER_UPDATED・TOKEN_REFRESHED）＝窓は そのまま★' + 名, async () => {
+    const p = await 開く(本 + '?pwreset=1#access_token=t&type=recovery', 人, { 頭で });
+    p.w.__合図('TOKEN_REFRESHED', 人);
+    p.w.__合図('USER_UPDATED', 人);
+    await 待つ();
+    eq(p.w.__読み直した, 0, '★同じ人なのに 読み直した（決める 前に 窓が 消える）★');
+    ok(p.窓() && p.再設定() && p.鍵(), '★同じ人の 合図で 窓が 消えた★');
+  });
+
+  await T('J ★決めた 後は 今の人＝その後に 別の人へ 替わったら 読み直す（穴11 の まま）★' + 名, async () => {
+    const p = await 開く(本 + '?pwreset=1#access_token=t&type=recovery', 人, { 頭で });
+    p.doc.getElementById('loginNew').value = 'atarashii-1';
+    p.doc.getElementById('btnSetPass').click();
+    await 待つ();
+    ok(!p.窓() && !p.鍵(), '前提: 決めて 入った');
+    p.w.__合図('USER_UPDATED', 人);
+    await 待つ();
+    eq(p.w.__読み直した, 0, '同じ人で 読み直した');
+    p.w.__合図('SIGNED_IN', 人B);
+    await 待つ();
+    eq(p.w.__読み直した, 1, '★決めた 後に 今の人が 無く 前の人の 板が 別の人に 見えた★');
+    ok(p.鍵(), '読み直す 間に 鍵が 外れた');
   });
 }
 

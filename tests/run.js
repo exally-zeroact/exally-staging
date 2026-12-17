@@ -265,26 +265,32 @@ const FILES = [
   ['hyou-ireru-ui.test.mjs', '--self-test'],// ＝前は1セルずつ積み★16回押さないと戻らなかった★
   'torikeshi-ita.test.mjs',               // ★取り消し／やり直しは 控えを取った板へ（別の板で Ctrl+Z すると その板が消えていた・2026-11-07）
   ['torikeshi-ita.test.mjs', '--self-test'],// ★控えから 板の番号を 消すと 赤に なるか
+  'torikeshi-atai.test.mjs',              // ★値の取り消し／やり直しは 打った板へ（別の板で Ctrl+Y すると その板を 上書きしていた）・保護は 巻き戻さない（2026-11-13）
+  ['torikeshi-atai.test.mjs', '--self-test'],// ★値で 板を移らない・控えの protect を 合わせない 形で 赤に なるか
+  'torikeshi-uchikake.test.mjs',          // ★打っている途中（セル・数式の帯）の ↩／↪ は 歴史を 動かさない＝実Excel は 編集中は 押せない（2026-11-14・穴⑤）
+  ['torikeshi-uchikake.test.mjs', '--self-test'],// ★打ちかけでも 戻す・ボタンで 入力欄から 抜ける 形で 赤に なるか
+  'shitagaki-modosu.test.mjs',            // ★数式の帯の 下書きは 確定しなければ 戻す・別のマスを 押したら 確定・計算し直した 答えは 戻さない（2026-11-14・件⑥）
+  ['shitagaki-modosu.test.mjs', '--self-test'],// ★戻さない・先に 確定しない 形で 赤に なるか
+  'torikeshi-hyou.test.mjs',              // ★表を作る・集計行の付け外し・フォームで消す も Ctrl+Z 1回で 戻る（2026-11-14・穴4＋5）
+  ['torikeshi-hyou.test.mjs', '--self-test'],// ★控えを 積まない 形（直す前）で 赤に なるか
+  ['torikeshi-hyou.test.mjs', '--self-test-futatsu'],// ★見出し無しで 作る時に 控えを 2つ 積む 形で 赤に なるか
+  'ana11-hito-kawari.test.mjs',          // ★別の人で 入り直すと 前の人の 本が 見えた＝違う人・分からない人は 鍵の まま 読み直す（2026-11-14・穴11）
+  ['ana11-hito-kawari.test.mjs', '--self-test'],// ★守りを 1本ずつ 抜いて 赤に なるか
+  'zero-gyou-keshi.test.mjs',            // ★消しが 0行でも「削除しました」と 出た＝書けた 行を 数え 0 なら not-found・鍵切れは no-user（2026-11-14）
+  ['zero-gyou-keshi.test.mjs', '--self-test'],// ★守りを 1本ずつ 抜いて 赤に なるか
+  'ana9-oi.test.mjs',                     // ★窓（覆い）を 開いている間・鍵の 間は 板へ 何も 入らない＝実Excel の 窓は 閉じるまで 板へ 戻れない（2026-11-14・穴9）
+  ['ana9-oi.test.mjs', '--self-test'],    // ★守りを 1本ずつ 抜いて 赤に なるか
+  'torikeshi-rowcol.test.mjs',            // ★行・列の 取り消し／やり直し＝空振り・板の差し替え・計算側へ流す・画像・見た目だけ・開いた本の控え（押し0a・2026-11-14）
+  'torikeshi-dji.test.mjs',               // ★値の取り消しで ファイルの字の マス（d字）が 数に 化けない・0 が 消えない・f は 字（2026-11-14 件f）
+  ['torikeshi-dji.test.mjs', '--self-test'],// ★直しを 1つずつ 外して 9通り 全部 赤に なるか
+  'mado-esc.test.mjs',                    // ★Esc で 一番上の 窓を 閉じる・閉じたら 的を セルの 欄へ（実Excel と 同じ・2026-11-15）
+  ['mado-esc.test.mjs', '--self-test'],   // ★守りを 1本ずつ 抜いて 赤に なるか
   'hf-ita-soroe.test.mjs',                // ★計算の板（HF）と 画面の板の 名を 揃える（名替え・足す・切り出し・つなげて出す・2026-11-13）
   ['hf-ita-soroe.test.mjs', '--self-test'],// ★直しを 1つずつ 壊すと 赤に なるか（6通り）
   'hf-val-narabekae.test.mjs',            // ★並べ替えで 流し直しても 打った 値は 計算側で 数のまま（=SORT の 先頭が 字に 化けた・2026-11-13）
   ['hf-val-narabekae.test.mjs', '--self-test'],// ★直しを 1つずつ 壊すと 赤に なるか（3通り）
   'ji-no-masu-zero.test.mjs',             // ★字の マス '007 の 頭の 0 を 落とさない（台・HF の 3口・手打ちの ' は 答えに 入らない・2026-11-19）
   ['ji-no-masu-zero.test.mjs', '--self-test'],// ★直しを 1つずつ 壊すと 赤に なるか（6通り）
-  'torikeshi-atai.test.mjs',              // ★値の取り消し／やり直しは 打った板へ（別の板で Ctrl+Y すると その板を 上書きしていた）・保護は 巻き戻さない（2026-11-13）
-  ['torikeshi-atai.test.mjs', '--self-test'],// ★値で 板を移らない・控えの protect を 合わせない 形で 赤に なるか
-  'torikeshi-dji.test.mjs',               // ★値の取り消しで ファイルの字の マス（d字）が 数に 化けない・0 が 消えない・f は 字（2026-11-14 件f）
-  ['torikeshi-dji.test.mjs', '--self-test'],// ★直しを 1つずつ 外して 7通り 全部 赤に なるか
-  'torikeshi-uchikake.test.mjs',          // ★打っている途中（セル・数式の帯）の ↩／↪ は 歴史を 動かさない＝実Excel は 編集中は 押せない（2026-11-14・穴⑤）
-  ['torikeshi-uchikake.test.mjs', '--self-test'],// ★打ちかけでも 戻す・ボタンで 入力欄から 抜ける 形で 赤に なるか
-  'shitagaki-modosu.test.mjs',            // ★数式の帯の 下書きは 確定しなければ 戻す・別のマスを 押したら 確定・計算し直した 答えは 戻さない（2026-11-14・件⑥）
-  ['shitagaki-modosu.test.mjs', '--self-test'],// ★戻さない・先に 確定しない 形で 赤に なるか
-  'zero-gyou-keshi.test.mjs',            // ★消しが 0行でも「削除しました」と 出た＝書けた 行を 数え 0 なら not-found・鍵切れは no-user（2026-11-14）
-  ['zero-gyou-keshi.test.mjs', '--self-test'],// ★守りを 1本ずつ 抜いて 赤に なるか
-  'ana9-oi.test.mjs',                     // ★窓（覆い）を 開いている間・鍵の 間は 板へ 何も 入らない＝実Excel の 窓は 閉じるまで 板へ 戻れない（2026-11-14・穴9）
-  ['ana9-oi.test.mjs', '--self-test'],    // ★守りを 1本ずつ 抜いて 赤に なるか
-  'mado-esc.test.mjs',                    // ★Esc で 一番上の 窓を 閉じる・閉じたら 的を セルの 欄へ（実Excel と 同じ・2026-11-15）
-  ['mado-esc.test.mjs', '--self-test'],   // ★守りを 1本ずつ 抜いて 赤に なるか
   'shift-keeps-everything.test.mjs',      // ★行・列を 足しても 消しても 棚が 置いていかれない・選んだ 数だけ 入る（押し0b・2026-11-07）
   ['shift-keeps-everything.test.mjs', '--self-test'],// ★直す前の 形に 戻すと 赤に なるか
   'formula-nokori.test.mjs',              // ★2026-09-06に作った14個＝答えは全部★実Excelの実測★
@@ -458,6 +464,18 @@ const FILES = [
   ['oddf-hasuu-ga-hasuu-denai.test.mjs'], // ★端数が「端数で ない」時は #NUM!
   ['tsunagu-mon.test.mjs'],          // ★台を 画面に 繋ぐ 手を 止める 門（★繋ぐ 前から 赤★）
   ['ita-awase.test.mjs'],           // ★板の 写しの 門（★わざと 1マス ずらして 赤に なるのを 見せます★）
+  ['table-open-gate.test.mjs'],     // ★式が台へ入る口は全部 表の字を開く入口①を通る門（口を中身で数える・配線を外すと赤）★
+  ['table-open.test.mjs', '--self-test'],   // ★表の字を開く入口①の中身（関所・書き換え・旗）★
+  ['hyou-no-retsu-webkit.mjs'],       // ★表の中で列を足し消し＝列名が追従する（β2a・本物の WebKit）★
+  ['hyou-no-midashi-webkit.mjs'],     // ★見出しを打ち替える＝列名と全板の式の字が追従する（β2b・本物の WebKit）★
+  ['hyou-midashi-ikkatsu.test.mjs', '--self-test'],   // ★見出しの 名の決め（全口で共通）と 列名を まとめて 替える（β2e）★
+  ['hyou-midashi-ikkatsu-webkit.mjs'],   // ★置換・AIの表・Webの表で 見出しが 替わっても 列名と 全板の式が 付いてくる（β2e・本物の WebKit）★
+  ['hyou-no-namae-webkit.mjs'],       // ★表の名前を替える＝全板の式の字が追従する（β2c・本物の WebKit）★
+  ['hyou-midashidake-webkit.mjs'],   // ★見出しだけの 表は 空の 1行を 持つ・行の削除で 1行目を 空で 残す・2表の 行の削除は 断る（β2d・本物の WebKit）★
+  ['hyou-shukei-webkit.mjs'],   // ★集計行の 在る 表で 窓の OK を 押しても 集計行を 二重に 書かない・外したら 台ごと しまう・範囲替えは 断る（β2h・本物の WebKit）★
+  ['hyou-midashi-hazushi-webkit.mjs'],   // ★前から在る表で 見出しの チェックを 外しても 列名が 列1.. に 化けない・見出しの 無い表は 1行目を 見出しに しない（β2i・本物の WebKit）★
+  ['hyou-hogo-webkit.mjs'],   // ★保護した シートでは 表の 機能（作る・集計行・名替え・範囲替え・窓）を 断る・範囲に変換は 通す（β2j・本物の WebKit・真値 com-hogo-out.txt）★
+  ['hyou-no-ji-webkit.mjs'],        // ★表の字 Tbl[列] を打つと計算される・未知は #REF!・行を足すと追従（本物の WebKit）★
   ['oddf-susumi.test.mjs'],         // ★保留の 4個（ODDF / ODDL）の 進みを 数で 押さえる★
   ['oddf-susumi.test.mjs', '--self-test'],   // ★自分で 壊して 赤に なるか★
   ['oddf-nokori.test.mjs'],         // ★ODDF / ODDL の 残りを 実Excel の 50本で 押す★
