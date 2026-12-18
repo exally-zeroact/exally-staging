@@ -365,6 +365,8 @@ const FILES = [
   ['mugen-wo-kakanai.test.mjs', '--self-test'],
   'xlsb-jissuu-no-masu.test.mjs',         // ★.xlsb の 空いた マス・足した 板に RK に 入らない 数（0.123・1e10 等）を 打っても 本が 出る＝記録5（12-18 c0e・前は 投げて 1冊も 出なかった）
   ['xlsb-jissuu-no-masu.test.mjs', '--self-test'],
+  'xlsb-bangou-zure.test.mjs',            // ★.xlsb で 空いた マスと 在る マスを 1回で 直しても 別の マス・行の 頭を 書き換えない（12-19 c0f・前は 番号が ずれて 黙って 上書き）
+  ['xlsb-bangou-zure.test.mjs', '--self-test'],
   'ayamari-teisuu-keisan.test.mjs',       // ★誤りの 定数（#N/A を 値で 持つ・打った #n/a）は 計算でも 誤り（12-18 b1-keisan・前は =A1+1 43・SUM 54・ISNA FALSE）
   ['ayamari-teisuu-keisan.test.mjs', '--self-test'],
   'hon-no-nakami.test.mjs',               // ★持ち込んだ本に 何が 組まれているかを 数えて 言う（09-21・司さんの ア②）
