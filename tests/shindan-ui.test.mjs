@@ -90,7 +90,8 @@ T('★多い時は 何件 出していないかを 書く（黙って切らな�
 
 /* ══ ★直した所の控え（捨てる前に写す）★ ══ */
 T('★書き出した後に 捨てる前に 控えへ写す★', () => {
-  const i = book.indexOf('控えへ写す(outName, _editedCells, plan.total);');
+  /* ★写す 数は 本当に 書いた 数（2026-12-19 c0a-xlsb・BookOpen.保存の言葉）★ */
+  const i = book.indexOf('控えへ写す(outName, _editedCells, 言葉.書いた数);');
   ok(i > 0, '★写していない（捨てているだけ）★');
   const j = book.indexOf('_editedCells = {};', i);
   /* ★見るのは「順番」★＝間に 何行 足しても よい（履歴に残す等）。
@@ -238,7 +239,7 @@ if (SELF) {
     ['book.html', '★端に貼り付く（浮いているボタンに隠れる）★',
       (s) => s.replace('  scrollToCell(Math.min(x.r + 6, 最終行 || (x.r + 6)), x.c);', '')],
     ['book.html', '★窓を閉じない（一覧の下に隠れて セルが見えない）★', (s) => s.replace('function 診断の場所へ行く(x){\n  closeShindan();', 'function 診断の場所へ行く(x){')],
-    ['book.html', '★捨てる前に 写さない（今までの形に戻す）★', (s) => s.replace('      控えへ写す(outName, _editedCells, plan.total);', '')],
+    ['book.html', '★捨てる前に 写さない（今までの形に戻す）★', (s) => s.replace('      控えへ写す(outName, _editedCells, 言葉.書いた数);', '')],
     ['book.html', '★開き直しで 消す★', (s) => s.replace("    控えへ写す((BookOpen.current() || {}).name || '（名前なし）', _editedCells, 0);", '')],
     ['book.html', '★控えに 上限を付けない★', (s) => s.replace('while(直した控え.length > 控えの上限) 直した控え.shift();', '')],
     ['book.html', '★控えの失敗で 書き出しごと止まる★', (s) => s.replace('  }catch(e){ return null; }        /* ★控えで 本体を落とさない★ */', '  }catch(e){ throw e; }')],

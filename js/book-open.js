@@ -1255,6 +1255,11 @@
       });
     var chain = Promise.resolve(), touched = [];
     var 触れなかった数 = 0;   /* ★答えが 字の 式（記録 8）＝触れない マスの 数★ */
+    /* ★★有限で ない 数（Infinity 等）は .xlsb に 書きません★★（2026-12-19 c0a-xlsb・紙 sadame_exally_c0a_xlsb_v8 v9.1）
+         ＝前は Number(val) を そのまま 送り ★式の 答え・実数の マス・足した 板に Infinity★ が 入り 誰も 言わなかった
+         式数＝★ファイルの 記録★が 式の マス（本の .f は 見ない）／値数＝それ 以外
+         書いた数＝★本当に 書いた マス★（editSheet done ＋ 足した ＋ 足した 板に 渡した 数） */
+    var 非有限式数 = 0, 書けない値数 = 0, 書いた数 = 0;
     /* ══ ★★うちで 足した 板も 書き出します★★ ══（2026-09-22）
          司さん「★全部 保存しろや★」（ア）＝★司さんの 実物は この 形★
          `.xlsx` の 側は 2026-09-21 に 直しました。こちらは ★別の 道★
@@ -1284,9 +1289,16 @@
             Object.keys(ch).forEach(function (k) {
               var p2 = k.split(','), val = ch[k];
               if (字のマスか(sh.data[k]) || (typeof val !== 'number' && (val === '' || isNaN(Number(val))))) return;   /* ★字の マスは 数で 書かない（c2）★ */
+              if (非有限か(val)) {
+                /* ★書かない★。lib/hairanai.js が もう 言った 物（字の マス・v が 数で ない 字）は 数えない（同じ 線＝hairanai.js の 足した 板） */
+                var v0 = sh.data[k] && sh.data[k].v;
+                if (!(typeof v0 === 'string' && v0 !== '' && isNaN(Number(v0)))) 書けない値数++;
+                return;
+              }
               数だけ[X.utils.encode_cell({ r: parseInt(p2[0], 10), c: parseInt(p2[1], 10) })] =
                 { v: Number(val), t: 'n' };
             });
+            書いた数 += Object.keys(数だけ).length;
             return E.xlsb板を足す(zip, み, sh.name, 数だけ).then(function (足) {
               touched.push(足.部品);
             });
@@ -1299,16 +1311,21 @@
       if (i < 0 || !parts[i]) return;
       chain = chain.then(function () {
         return zip.bytes(parts[i]).then(function (bin) {
-          var cells = {}, ch = changedCells(sh);
+          var cells = {}, ch = changedCells(sh), 見る = [];
           Object.keys(ch).forEach(function (k) {
             var val = ch[k];
             /* ★字の マス（'001' 等）は 数に 見えても 数で 書かない★（2026-12-18 c2）＝書けない 物は lib/hairanai.js が 数えて 言う */
             if (字のマスか(sh.data[k]) || (typeof val !== 'number' && (val === '' || isNaN(Number(val))))) return;  // 数だけ扱う
+            if (非有限か(val)) { 見る.push(k); return; }   /* ★書かない・ファイルの 記録で 分ける（c0a-xlsb）★ */
             cells[k] = Number(val);
           });
-          if (!Object.keys(cells).length) return;
-          var ed = E.editSheet(bin, cells);
+          if (!Object.keys(cells).length && !見る.length) return;
+          var ed = E.editSheet(bin, cells, 見る);
           if (!ed.ok) throw new Error('このファイルは直せません（' + sh.name + '：' + ed.why + '）');
+          (ed.非有限 || []).forEach(function (x) { if (x.式) 非有限式数++; else 書けない値数++; });
+          書けない値数 += (ed.書かなかった || []).length;
+          書いた数 += (ed.done || []).length + (ed.足した || []).length;
+          if (!Object.keys(cells).length) return;   /* ★1つも 書かない 板は 差し替えない★ */
           /* ★★答えが 字の 式（記録 8）は 触れません★★（2026-09-25）
                ＝★前は ここで 本 1冊 まるごと 出ませんでした★
                ＝実測（経営者1・お客さんの 道）･･･ ★入力値を 1つ 直すと 書き出せない★
@@ -1326,11 +1343,15 @@
     });
     return chain.then(function () {
       /* ★触れなかった 数も 呼ぶ 側へ 渡します★＝★お客さんに 言う 為★ */
+      var 印 = false;
       function 数を添える(出) {
-        if (出 && typeof 出 === 'object' && !(出 instanceof Uint8Array)) 出.触れなかった数 = 触れなかった数;
+        if (出 && typeof 出 === 'object' && !(出 instanceof Uint8Array)) {
+          出.触れなかった数 = 触れなかった数;
+          出.非有限式数 = 非有限式数; 出.書けない値数 = 書けない値数; 出.書いた数 = 書いた数; 出.印 = 印;
+        }
         return 出;
       }
-      if (!touched.length) return Promise.resolve(zip.build()).then(数を添える);
+      if (!touched.length && 非有限式数 + 書けない値数 === 0) return Promise.resolve(zip.build()).then(数を添える);
       /* ══ ★★触れなかった 式が 在れば 実Excel に 計算し直させます★★ ══（2026-09-25）
            ＝★触れなかった マスの 答えは 古いまま 残ります★
            ⇒★印を 立てて おけば 開いた 時に 直ります★
@@ -1343,15 +1364,18 @@
       if (root.console) {
         root.console.log('[Exally] 触れなかった 式 ' + 触れなかった数 + '個'
           + '（答えが 字の 式＝記録8 は 書き換えられません）');
+        root.console.log('[Exally] 書けない 数（Infinity 等） 式 ' + 非有限式数 + '個・値 ' + 書けない値数 + '個');
       }
       var 印を立てる = Promise.resolve();
-      if (触れなかった数 > 0 && typeof E.全部計算の印を立てる === 'function') {
+      /* ★書けなかった 値も 印を 立てる★（c0a-xlsb）＝ファイルに 残る 古い 値を 見る 式は 計算し直しが 要る
+         ★印は 立てる 関数の 答えで 決める★（workbook.bin が 差し替わったか では 見ない＝足した 板でも 差し替わる） */
+      if (触れなかった数 + 非有限式数 + 書けない値数 > 0 && typeof E.全部計算の印を立てる === 'function') {
         var wbName = zip.names().filter(function (n) { return /^xl[/]workbook[.]bin$/.test(n); })[0];
         if (wbName) {
           印を立てる = zip.bytes(wbName).then(function (wbb) {
             var 出 = E.全部計算の印を立てる(wbb instanceof Uint8Array ? wbb : new Uint8Array(wbb));
-            if (出 && 出.ok && 出.bytes) { zip.replace(wbName, 出.bytes); touched.push(wbName); }
-          }).catch(function () { /* ★立てられなくても 本は 出します★ */ });
+            if (出 && 出.ok && 出.bytes) { zip.replace(wbName, 出.bytes); touched.push(wbName); 印 = true; }
+          }).catch(function () { /* ★立てられなくても 本は 出します★ */ 印 = false; });
         }
       }
       return 印を立てる.then(function () {
@@ -1370,6 +1394,32 @@
       });
       });
     });
+  }
+
+  /* ══ ★★書き出した 後の 帯の 言葉★★ ══（2026-12-19 c0a-xlsb）＝book.html が 使う（ここで 試験 できる 様に 純な 関数）
+       書いた数＝xlsb は 本当に 書いた 数（res.書いた数）・他は 直した 数（total）
+       言う 事は ★印が 本当に 立ったか★ で 分ける */
+  function 保存の言葉(res, total) {
+    var r = res || {};
+    var 書いた = typeof r.書いた数 === 'number' ? r.書いた数 : total;
+    var 印 = !!r.印, 句 = [];
+    var 触れず = r.触れなかった数 || 0, 式数 = r.非有限式数 || 0, 値数 = r.書けない値数 || 0;
+    if (触れず) 句.push(触れず + 'か所は 形が 違う ので 触って いません（答えが 字の 式）。'
+      + (印 ? 'Excel で 開くと 直ります（開いたら 計算する 印を 立てました）' : 'Excel で 開いて Ctrl+Alt+F9 で 計算し直して ください'));
+    if (式数) 句.push(印
+      ? 式数 + 'か所は 式の 答えが Infinity など＝書けません。Excel で 開くと 計算し直します（開いたら 計算する 印を 立てました）'
+      : 式数 + 'か所は 式の 答えが Infinity など＝書けず、古い 答えが 残って います。Excel で 開いて Ctrl+Alt+F9 で 計算し直して ください');
+    if (値数) 句.push(値数 + 'か所は Infinity など＝書けません（ファイルは 前の 値・空きの まま。'
+      + (印 ? 'それを 見る 式は Excel で 開くと 計算し直します）' : 'それを 見る 式の 答えは 古い まま。Excel で Ctrl+Alt+F9）'));
+    var 頭 = 書いた > 0 ? 書いた + 'か所 直して 書き出しました' : '書き出しました（書けた マスは ありません）';
+    return {
+      書いた数: 書いた, 頭: 頭, 句: 句, 書けなかった: 式数 + 値数,
+      文: '<span class="toast-h">' + 頭 + '</span>'
+        + '<b>元のファイルは変わっていません</b>。同じ名前で1本 書き出しました。'
+        + 句.map(function (x) { return '<span class="toast-n">' + x + '</span>'; }).join('')
+        + '罫線・判子・グラフ・結合・列幅は触っていません。値だけ書き換えました。',
+      ms: 5000 + 3000 * 句.length
+    };
   }
 
   /** 保存の入口。★受け取ったファイルかどうかで道を分ける★ */
@@ -1396,7 +1446,7 @@
     detectKind: detectKind, sheetToGrid: sheetToGrid, collectValues: collectValues,
     baselineOf: baselineOf, changedCells: changedCells, valueOf: valueOf, withWeekday: withWeekday,
     anyChanged: anyChanged, normForCompare: normForCompare, rebaseSheet: rebaseSheet,
-    字のマスか: 字のマスか,
+    字のマスか: 字のマスか, 保存の言葉: 保存の言葉,
     MSG_XLS: MSG_XLS,
     MSG_VBA: MSG_VBA,
   };
