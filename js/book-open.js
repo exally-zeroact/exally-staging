@@ -1082,6 +1082,14 @@
        式（'=' 始まり）・溢れ先・開いた 時の 誤り（_元の誤り）は 違う。
        ファイルの 字（d字）か、打った '#..' で 誤りの 定数で ない 物（Excel でも 字）。
        ★前は★ '001' を 数 1 で 書き、'#abc' と 字の '#N/A' は 書かずに 元の 値が 黙って 残った */
+  /* ★有限で ない 値か★（2026-12-18 c0a-xlsx）＝数の ±Infinity/NaN と、Number() が ±Infinity に なる 字だけ。
+       'abc' 'NaN' '' '#N/A' と 有限の 値は 偽＝今までの 道の まま */
+  function 非有限か(v) {
+    if (typeof v === 'number') return !isFinite(v);
+    if (typeof v !== 'string') return false;
+    var n = Number(v);
+    return n === Infinity || n === -Infinity;
+  }
   function 字のマスか(cell) {
     if (!cell) return false;
     if (typeof cell.f === 'string' && cell.f.charAt(0) === '=') return false;
@@ -1186,10 +1194,18 @@
         cells[X.utils.encode_cell({ r: parseInt(p[0], 10), c: parseInt(p[1], 10) })] = { v: String(val), t: 's' };
         return;
       }
-      var num = typeof val === 'number' ? val : (val !== '' && !isNaN(Number(val)) ? Number(val) : null);
+      /* ★有限の 数だけ 数で 書く★（2026-12-18 c0a-xlsx）＝<v>Infinity</v> は Excel が 開けない ファイル（COM o2.ps1） */
+      var num = typeof val === 'number' ? (isFinite(val) ? val : null)
+        : (val !== '' && isFinite(Number(val)) ? Number(val) : null);
       /* ★誤りの 定数は Excel の 誤りとして 書く★（t:'e'・字で 書くと 開き直した 時に 合計へ 入らない） */
       var 誤り = (root.AyamariTeisuu && root.AyamariTeisuu.字(val)) ||
         (sh.data[k] && sh.data[k]._元の誤り === val ? val : null);   /* ★一覧の 外（#GETTING_DATA 等）も 元の 誤りの 字で t="e"★ */
+      /* ★有限で ない 物（c0a-xlsx）★ 式の 数の 答え・数の マス ⇒ Excel の #NUM!（桁あふれの 答え）。
+           打った 字・答えが 字の 式（d字）の 'Infinity' '1e400' ⇒ 字の まま（Excel も 字） */
+      if (!誤り && 非有限か(val)) {
+        var c0 = sh.data[k] || {}, 式 = typeof c0.f === 'string' && c0.f.charAt(0) === '=';
+        if ((式 && !c0.d字) || typeof val === 'number') 誤り = '#NUM!';
+      }
       cells[X.utils.encode_cell({ r: parseInt(p[0], 10), c: parseInt(p[1], 10) })] =
         誤り ? { v: 誤り, t: 'e' } : (num !== null ? { v: num, t: 'n' } : { v: String(val), t: 's' });
     });
@@ -1370,6 +1386,7 @@
 
   /* ★lib/hairanai.js は 変わったマス（＝changedCells）しか 受けない★＝同じ 決めを 札で 付けて 渡す（写さない） */
   changedCells.字のマスか = 字のマスか;
+  changedCells.非有限か = 非有限か;   /* ★c0a-xlsb で hairanai が 使う（写さない）★ */
 
   root.BookOpen = {
     openFile: openFile, saveOpened: saveOpened,
