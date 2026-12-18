@@ -479,13 +479,16 @@
          画面用に 46043 を "1/21(水)" にして見せているので、その文字を控えにすると
          ★計算し直した瞬間に 46043 と食い違い、全部「変わった」ことになる★
          （実物14シートで 14,424セルが変わった扱いになり、保存が断られた）。 */
-      var base = {};
+      var base = {}, 字の控え = {};
       wb.SheetNames.forEach(function (nm) {
         var ws = wb.Sheets[nm];
         Object.keys(ws).forEach(function (a) {
           if (a.charAt(0) === '!') return;
           var rc = root.XLSX.utils.decode_cell(a);
           var v = ws[a].v;
+          /* ★開いた 時に 字の マス だった 所を 覚える★（2026-12-18 c2）＝数 1 と 字 '001' の 入れ替わりを 「同じ」と 見ない為 */
+          if (ws[a].t === 's' && v !== undefined && v !== null && String(v) !== '' &&
+              !(ws[a].f !== undefined && ws[a].f !== null && ws[a].f !== '') && !ws[a].F) 字の控え[nm + '|' + rc.r + ',' + rc.c] = true;
           /* ★値で 持つ 誤り（式で ない t:'e'）は 画面と 同じ 誤りの 字で 控える★（2026-12-18 b1-keisan）
              ＝sheetToGrid が v を '#N/A' に したので、控えが 42 の ままだと 触っていない #N/A を「変わった」と 書いた */
           if (ws[a].t === 'e' && !(ws[a].f !== undefined && ws[a].f !== null && ws[a].f !== '') && !ws[a].F) v = 誤りの字(ws[a]);
@@ -502,7 +505,8 @@
            ・答えがエラーの数式セル（記録11）に当たって★保存そのものが断られる★
            が起きる（実物14シート・2万セルで実際に起きた 2026-08-09）。 */
         base: base,
-        tableRefs: trStats,        // ★何本 直したか（見張りと報告が読む。画面には出さない）
+        字の控え: 字の控え,        /* ★'板|行,列' ⇒ 控えが 字の マス（c2）★ */
+        tableRefs: trStats,       // ★何本 直したか（見張りと報告が読む。画面には出さない）
         /* ★★`.xlsb` の 板を どちらで 当てたか★★（2026-09-21）
              '名前' ＝ `workbook.bin` の 並び ⇒ rId ⇒ rels ⇒ 部品名 を ★引いた★
              '並び' ＝ 引けなかったので ★番号で 当てた★（前の やり方）
@@ -1073,14 +1077,35 @@
     if (s !== '' && !isNaN(Number(s))) return String(Number(s));   // "1,000" と 1000 は同じ
     return String(v).trim();
   }
+  /* ══ ★★字の マスか（TEXT-KIND）★★ ══（2026-12-18 c2）
+       ＝保存で ★字の まま 書く★ マス。ここ 1か所（lib/hairanai.js も changedCells.字のマスか で 同じ 物を 使う・写さない）
+       式（'=' 始まり）・溢れ先・開いた 時の 誤り（_元の誤り）は 違う。
+       ファイルの 字（d字）か、打った '#..' で 誤りの 定数で ない 物（Excel でも 字）。
+       ★前は★ '001' を 数 1 で 書き、'#abc' と 字の '#N/A' は 書かずに 元の 値が 黙って 残った */
+  function 字のマスか(cell) {
+    if (!cell) return false;
+    if (typeof cell.f === 'string' && cell.f.charAt(0) === '=') return false;
+    if (Object.prototype.hasOwnProperty.call(cell, '_溢れ元')) return false;
+    if (Object.prototype.hasOwnProperty.call(cell, '_元の誤り')) return false;
+    if (cell.d字) return true;
+    var v = cell.v;
+    return typeof v === 'string' && v.charAt(0) === '#' &&
+      !(root.AyamariTeisuu && root.AyamariTeisuu.誤りの定数か(v));
+  }
   function changedCells(sh) {
-    var out = {}, base = opened.base || {};
+    var out = {}, base = opened.base || {}, 控字 = opened.字の控え || {};
     Object.keys(sh.data || {}).forEach(function (k) {
       var p = k.split(','), r = parseInt(p[0], 10), c = parseInt(p[1], 10);
       if (isNaN(r) || isNaN(c)) return;
-      var now = valueOf(sh.data[k]);
-      if (normForCompare(now) === normForCompare(base[sh.name + '|' + k])) return;  // 変わっていない
+      var now = valueOf(sh.data[k]), bk = sh.name + '|' + k;
+      var 今字 = 字のマスか(sh.data[k]), 前字 = !!控字[bk];
+      if (今字 || 前字) {
+        /* ★字が 絡む 時は 字の まま 比べる★（'001'・'1'・' 001'・数 1 は 全部 別物＝Excel と 同じ） */
+        var b0 = base[bk];
+        if (今字 && 前字 && String(now) === String(b0 === undefined || b0 === null ? '' : b0)) return;
+      } else if (normForCompare(now) === normForCompare(base[bk])) return;  // 変わっていない
       if (now === '') return;                                        // 空にする操作は まだ扱わない
+      if (今字) { out[k] = now; return; }                             /* ★字の '#..' は 飛ばさない（c2）★ */
       /* ★うちの計算が答えを出せなかったセルは、元のまま置いておく★
          #ERROR や #NAME? を書き込むと、★開ける物を自分で壊す★。
          （実物には うちのエンジンが読めない式がある。読めない物は触らないのが正しい） */
@@ -1121,6 +1146,9 @@
     Object.keys(sh.data || {}).forEach(function (k) {
       if (除く && 除く[sh.name + '|' + k]) return;   /* ★お客さんが 打った マス★ */
       opened.base[sh.name + '|' + k] = valueOf(sh.data[k]);
+      if (!opened.字の控え) opened.字の控え = {};
+      if (字のマスか(sh.data[k])) opened.字の控え[sh.name + '|' + k] = true;   /* ★控えと 一緒に 字かも 取り直す（c2）★ */
+      else delete opened.字の控え[sh.name + '|' + k];
     });
   }
 
@@ -1151,6 +1179,11 @@
     var cells = {}, X = root.XLSX, ch = changedCells(sh);
     Object.keys(ch).forEach(function (k) {
       var p = k.split(','), val = ch[k];
+      /* ★字の マスは 先に 見る★＝字の まま t:'s'（'001' を 数 1・字の '#N/A' を 誤りに しない・2026-12-18 c2） */
+      if (字のマスか(sh.data[k])) {
+        cells[X.utils.encode_cell({ r: parseInt(p[0], 10), c: parseInt(p[1], 10) })] = { v: String(val), t: 's' };
+        return;
+      }
       var num = typeof val === 'number' ? val : (val !== '' && !isNaN(Number(val)) ? Number(val) : null);
       /* ★誤りの 定数は Excel の 誤りとして 書く★（t:'e'・字で 書くと 開き直した 時に 合計へ 入らない） */
       var 誤り = (root.AyamariTeisuu && root.AyamariTeisuu.字(val)) ||
@@ -1232,7 +1265,7 @@
             var 数だけ = {}, ch = changedCells(sh);
             Object.keys(ch).forEach(function (k) {
               var p2 = k.split(','), val = ch[k];
-              if (typeof val !== 'number' && (val === '' || isNaN(Number(val)))) return;
+              if (字のマスか(sh.data[k]) || (typeof val !== 'number' && (val === '' || isNaN(Number(val))))) return;   /* ★字の マスは 数で 書かない（c2）★ */
               数だけ[X.utils.encode_cell({ r: parseInt(p2[0], 10), c: parseInt(p2[1], 10) })] =
                 { v: Number(val), t: 'n' };
             });
@@ -1251,7 +1284,8 @@
           var cells = {}, ch = changedCells(sh);
           Object.keys(ch).forEach(function (k) {
             var val = ch[k];
-            if (typeof val !== 'number' && (val === '' || isNaN(Number(val)))) return;  // 数だけ扱う
+            /* ★字の マス（'001' 等）は 数に 見えても 数で 書かない★（2026-12-18 c2）＝書けない 物は lib/hairanai.js が 数えて 言う */
+            if (字のマスか(sh.data[k]) || (typeof val !== 'number' && (val === '' || isNaN(Number(val))))) return;  // 数だけ扱う
             cells[k] = Number(val);
           });
           if (!Object.keys(cells).length) return;
@@ -1332,6 +1366,9 @@
     return (opened.kind === 'xlsb' ? saveXlsb(sheets) : saveXlsxLike(sheets));
   }
 
+  /* ★lib/hairanai.js は 変わったマス（＝changedCells）しか 受けない★＝同じ 決めを 札で 付けて 渡す（写さない） */
+  changedCells.字のマスか = 字のマスか;
+
   root.BookOpen = {
     openFile: openFile, saveOpened: saveOpened,
     isOpened: function () { return !!opened; },
@@ -1340,6 +1377,7 @@
     detectKind: detectKind, sheetToGrid: sheetToGrid, collectValues: collectValues,
     baselineOf: baselineOf, changedCells: changedCells, valueOf: valueOf, withWeekday: withWeekday,
     anyChanged: anyChanged, normForCompare: normForCompare, rebaseSheet: rebaseSheet,
+    字のマスか: 字のマスか,
     MSG_XLS: MSG_XLS,
     MSG_VBA: MSG_VBA,
   };

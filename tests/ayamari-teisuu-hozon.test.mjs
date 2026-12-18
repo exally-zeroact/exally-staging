@@ -109,16 +109,18 @@ async function 試す(壊し) {
     eq(ws.A1.v, 5, 'A1'); eq(ws.A2.t, 'e', 'A2 型'); eq(ws.A2.w, '#GETTING_DATA', 'A2 字'); eq(ws.A3.v, 7, 'A3');
   });
 
-  await T('一覧外：開いた 時の 誤りで ない 字（打った #GETTING_DATA・別の # に 変わった）は 今まで 通り 書かない', async () => {
+  await T('一覧外：別の # に 変わった 開いた 時の 誤りは 書かない・字の #GETTING_DATA は 字で 書く（12-18 c2・Excel でも 字）', async () => {
     BookOpen.reset();
     const r = await BookOpen.openFile(fakeFile('x.xlsx', 本を作る()));
     const d = r.sheets[0].data;
     d['1,0'] = { v: '#GETTING_DATA', d: '#GETTING_DATA', d字: true };
     d['2,0'] = { v: '#SPILL!', d: '#SPILL!', d字: true, _元の誤り: '#GETTING_DATA' };
-    eq(Object.keys(BookOpen.changedCells(r.sheets[0])).length, 0, JSON.stringify(BookOpen.changedCells(r.sheets[0])));
+    eq(Object.keys(BookOpen.changedCells(r.sheets[0])).join(' '), '1,0', JSON.stringify(BookOpen.changedCells(r.sheets[0])));
+    const cv = BookOpen.collectValues(r.sheets[0]);
+    eq(cv.A2.t, 's', 'A2 字の #GETTING_DATA は 字（c2）'); eq(cv.A2.v, '#GETTING_DATA', 'A2');
   });
 
-  await T('changedCells：式の 答えの #N/A・d字 の #N/A・一覧外 #SPILL! は 今まで 通り 書かない', async () => {
+  await T('changedCells：式の 答えの #N/A は 書かない・d字 の #N/A と 打った #SPILL! は 字で 書く（12-18 c2・Excel でも 字）', async () => {
     BookOpen.reset();
     const r = await BookOpen.openFile(fakeFile('x.xlsx', 本を作る()));
     const d = r.sheets[0].data;
@@ -126,7 +128,9 @@ async function 試す(壊し) {
     d['2,0'] = { v: '#N/A', d: '#N/A', d字: true };
     d['3,0'] = { v: '#SPILL!' };
     const ch = BookOpen.changedCells(r.sheets[0]);
-    eq(Object.keys(ch).length, 0, JSON.stringify(ch));
+    eq(Object.keys(ch).sort().join(' '), '2,0 3,0', JSON.stringify(ch));
+    const cv = BookOpen.collectValues(r.sheets[0]);
+    eq(cv.A3.t, 's', 'A3 d字 #N/A は 字'); eq(cv.A3.v, '#N/A', 'A3'); eq(cv.A4.t, 's', 'A4 #SPILL! は 字'); eq(cv.A4.v, '#SPILL!', 'A4');
     eq(BookOpen.normForCompare('#n/a'), BookOpen.normForCompare('#N/A'), '小文字の 比べ');
   });
 
@@ -150,7 +154,7 @@ const 決め = [
   ['本前止め 開く 時に 一覧外の 誤りを 覚える', { bookOpen: ['cell._元の誤り = 誤り字;', ''] }],
   ['本前止め changedCells が 一覧外の 元の 誤りを 通す', { bookOpen: ["else if (!(sh.data[k] && sh.data[k]._元の誤り === now)) return;", 'else return;'] }],
   ['本前止め collectValues が 一覧外を t:e で 書く', { bookOpen: ['(sh.data[k] && sh.data[k]._元の誤り === val ? val : null)', 'null'] }],
-  ['本前止め .xlsb で 一覧外も 数える', { hairanai: ["|| (typeof ch[k] === 'string' && ch[k].charAt(0) === '#')", ''] }],
+  ['本前止め .xlsb で 一覧外も 数える', { hairanai: ["|| (typeof v3 === 'string' && v3.charAt(0) === '#')", ''] }],
   ['決め2 collectValues が t:e で 書く', { bookOpen: ["誤り ? { v: 誤り, t: 'e' } : ", ''] }],
   ['決め2 XlsxEdit が t="e" を 書く', { xlsxEdit: ["} else if (spec.t === 'e') {", "} else if (false) {"] }],
   ['決め3 gridToBook が t:e で 書く', { grid: ["} else if (AyamariTeisuu && AyamariTeisuu.マスか(cell)) {", "} else if (false) {"] }],
