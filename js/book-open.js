@@ -1102,7 +1102,9 @@
       if (今字 || 前字) {
         /* ★字が 絡む 時は 字の まま 比べる★（'001'・'1'・' 001'・数 1 は 全部 別物＝Excel と 同じ） */
         var b0 = base[bk];
-        if (今字 && 前字 && String(now) === String(b0 === undefined || b0 === null ? '' : b0)) return;
+        /* ★前が 字で 今も 全く 同じ 字なら 変わっていない★（本番前 止め S1・2026-12-18）
+             F2＋Enter で 確定すると d字 が 消える＝今字 は 偽。それでも 同じ 字なら 書かない（前は 数 123 で 書いた） */
+        if (前字 && typeof now === 'string' && now === String(b0 === undefined || b0 === null ? '' : b0)) return;
       } else if (normForCompare(now) === normForCompare(base[bk])) return;  // 変わっていない
       if (now === '') return;                                        // 空にする操作は まだ扱わない
       if (今字) { out[k] = now; return; }                             /* ★字の '#..' は 飛ばさない（c2）★ */

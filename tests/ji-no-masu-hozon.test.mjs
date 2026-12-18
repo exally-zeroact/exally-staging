@@ -164,6 +164,19 @@ async function 試す(壊し) {
     eq(ws.A3.v, 9, 'A3');
   });
 
+  await T('T12 字の 00123 を F2＋Enter で 何も 変えずに 確定（d字 が 消える）⇒ 変わった 0・バイト列 同じ（本番前 止め S1・前は 数 123 で 書いた）', async () => {
+    const b = 本(['00123', 5]);
+    const r = await 開く(b);
+    const sh = r.sheets[0];
+    BookOpen.rebaseSheet(sh); BookOpen.rebaseSheet(sh, {});
+    sh.data['0,0'] = { v: '00123', f: '00123', d: '00123' };   /* book.html 11342 の 確定の 形（d字 無し） */
+    eq(Object.keys(BookOpen.changedCells(sh)).length, 0, '変わった');
+    const out = await 保存(r);
+    eq(Buffer.compare(Buffer.from(out), Buffer.from(b)), 0, 'バイト列');
+    sh.data['0,0'] = { v: '124', f: '124', d: '124' };         /* 違う 字を 打てば 今まで 通り 書く */
+    eq(Object.keys(BookOpen.changedCells(sh)).join(' '), '0,0', '打ち直した');
+  });
+
   return 失敗;
 }
 
@@ -178,6 +191,7 @@ const 決め = [
   ['決め8 .xlsb は 字の マスを 数で 書かない', { bookOpen: ["if (字のマスか(sh.data[k]) || (typeof val !== 'number' && (val === '' || isNaN(Number(val))))) return;  // 数だけ扱う", "if (typeof val !== 'number' && (val === '' || isNaN(Number(val)))) return;"] }],
   ['決め9 sharedStrings の 無い 本は inlineStr', { xlsxEdit: ["if (spec.t === 's' && !(book.sst && book.sst.xml)) {", 'if (false) {'] }],
   ['決め10 .xlsb の 字の マスを 入りません に 数える', { hairanai: ['if (字マス数) 中身.push', 'if (false) 中身.push'] }],
+  ['決め12 前が 字で 全く 同じ 字は 変わっていない（S1）', { bookOpen: ["if (前字 && typeof now === 'string' && now === String(", "if (false && now === String("] }],
   ['決め11 字の マスは 誤りと 2重に 数えない（字か を 使う）', { hairanai: ['if ((字か2 && 字か2(d3[k])) ||', 'if (false ||'] }],
 ];
 
