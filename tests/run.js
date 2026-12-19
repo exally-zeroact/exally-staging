@@ -366,6 +366,8 @@ const FILES = [
   ['jitoji-masu-hozon.test.mjs', '--self-test'],
   'keshita-masu.test.mjs',                      // ★開いた .xlsx で 消した マス（Delete・行の 削除）を 保存で 本当に 消す・共有の式の元/配列は 書かず 数える・calcChain を 外す（12-19 c0j-a・前は 前の 値が 黙って 残った）
   ['keshita-masu.test.mjs', '--self-test'],
+  'keshita-xlsb.test.mjs',                      // ★.xlsb で 消した マスは 消せない と 数えて 言う（hairanai ①の4）・窓は 空を （空） と 見せる（12-19 c0j-a2・前は 前の 値が 黙って 残った）
+  ['keshita-xlsb.test.mjs', '--self-test'],
   ['mugen-wo-kakanai.test.mjs', '--self-test'],
   'xlsb-jissuu-no-masu.test.mjs',         // ★.xlsb の 空いた マス・足した 板に RK に 入らない 数（0.123・1e10 等）を 打っても 本が 出る＝記録5（12-18 c0e・前は 投げて 1冊も 出なかった）
   ['xlsb-jissuu-no-masu.test.mjs', '--self-test'],
