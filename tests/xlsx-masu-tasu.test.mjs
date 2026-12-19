@@ -253,7 +253,7 @@ async function 回す(XE) {
   for (const [名, f] of 試験) {
     let r;
     try { r = await f(XE); } catch (e) { r = '投げた: ' + e.message; }
-    if (r) 赤.push(名 + ' … ' + r);
+    if (r) 赤.push(名 + '：' + r);
   }
   return 赤;
 }

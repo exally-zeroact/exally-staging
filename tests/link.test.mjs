@@ -72,7 +72,7 @@ console.log('\n[③ つける・消す]');
     linkWhy: { textContent: '' }, linkDel: { style: {} } };
   const f = new Function('sheets', 'activeSheet', 'selR1', 'selC1', 'document', 'setCell',
     'render', 'updateBar', 'notify', 'リンクの窓を閉じる',
-    抜く('リンクの箱') + '\n' + 抜く('リンクの先を確かめる') + '\n' + 抜く('リンクを決める') + '\n' + 抜く('リンクを消す')
+    'var _打つ = setCell;\n' + 抜く('リンクの箱') + '\n' + 抜く('リンクの先を確かめる') + '\n' + 抜く('リンクを決める') + '\n' + 抜く('リンクを消す')
     + '\nreturn { 決める: リンクを決める, 消す: リンクを消す, 箱: リンクの箱 };');
   const api = f([s], 0, 0, 0, { getElementById: (id) => 欄[id] || { value: '', style: {}, textContent: '' } },
     function (r, c, v) { s.data[r + ',' + c] = s.data[r + ',' + c] || {}; s.data[r + ',' + c].v = v; s.data[r + ',' + c].d = v; },
@@ -96,7 +96,7 @@ console.log('\n[③ つける・消す]');
     linkWhy: { textContent: '' }, linkDel: { style: {} } };
   const f = new Function('sheets', 'activeSheet', 'selR1', 'selC1', 'document', 'setCell',
     'render', 'updateBar', 'notify', 'リンクの窓を閉じる',
-    抜く('リンクの箱') + '\n' + 抜く('リンクの先を確かめる') + '\n' + 抜く('リンクを決める')
+    'var _打つ = setCell;\n' + 抜く('リンクの箱') + '\n' + 抜く('リンクの先を確かめる') + '\n' + 抜く('リンクを決める')
     + '\nreturn リンクを決める;');
   const n = f([s], 0, 0, 0, { getElementById: (id) => 欄[id] || { value: '', style: {}, textContent: '' } },
     function () {}, function () {}, function () {}, function () {}, function () {})();

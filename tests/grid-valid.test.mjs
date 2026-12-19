@@ -444,7 +444,7 @@ if (SELF) {
       (s) => s.replace('sh.validations = GridValid.setRange(_validRules(), selR1, selC1, selR2, selC2, rule);',
         'sh.validations = GridValid.setRange(_validRules(), selR1, selC1, selR1, selC1, rule);')],
     ['book.html', '一覧から選んだ物を 入れない',
-      (s) => s.replace('function pickValidValue(t){\n  hideCtxMenu();\n  setCell(selR1,selC1,t);', 'function pickValidValue(t){\n  hideCtxMenu();')],
+      (s) => s.replace('function pickValidValue(t){\n  hideCtxMenu();\n  _打つ(selR1,selC1,t);', 'function pickValidValue(t){\n  hideCtxMenu();')],
     ['book.html', '★行を入れても 決まりを動かさない（別の行に付いたまま）★',
       (s) => s.replace('  _moveValidations(s, true, true);\n', '')],
     ['book.html', '★行を消しても 決まりを動かさない★',
