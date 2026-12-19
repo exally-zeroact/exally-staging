@@ -152,7 +152,7 @@ async function 試す(壊し) {
 const 決め = [
   ['決め1 changedCells が 誤りの 定数を 通す', { bookOpen: ["if (AT && AT.マスか(sh.data[k])) now = AT.字(now);", 'if (false) {}'] }],
   ['本前止め 開く 時に 一覧外の 誤りを 覚える', { bookOpen: ['cell._元の誤り = 誤り字;', ''] }],
-  ['本前止め changedCells が 一覧外の 元の 誤りを 通す', { bookOpen: ["else if (!(sh.data[k] && sh.data[k]._元の誤り === now)) return;", 'else return;'] }],
+  ['本前止め changedCells が 一覧外の 元の 誤りを 通す', { bookOpen: ["else if (!(sh.data[k] && sh.data[k]._元の誤り === now)) {", 'else if (true) {'] }],
   ['本前止め collectValues が 一覧外を t:e で 書く', { bookOpen: ['(sh.data[k] && sh.data[k]._元の誤り === val ? val : null)', 'null'] }],
   ['本前止め .xlsb で 一覧外も 数える', { hairanai: ["|| (typeof v3 === 'string' && v3.charAt(0) === '#')", ''] }],
   ['決め2 collectValues が t:e で 書く', { bookOpen: ["誤り ? { v: 誤り, t: 'e' } : ", ''] }],

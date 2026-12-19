@@ -368,6 +368,8 @@ const FILES = [
   ['keshita-masu.test.mjs', '--self-test'],
   'keshita-xlsb.test.mjs',                      // ★.xlsb で 消した マスは 消せない と 数えて 言う（hairanai ①の4）・窓は 空を （空） と 見せる（12-19 c0j-a2・前は 前の 値が 黙って 残った）
   ['keshita-xlsb.test.mjs', '--self-test'],
+  'xlsb-shiki-no-ue-oto.test.mjs',               // ★.xlsb の 式の マスに 打った 数は 書かずに 数えて 言う・書かなかった 鍵は 全部 印の 門へ（12-20 c0j-c1・前は 打った 数が 黙って 消え 記録8 は 嘘の「直ります」）
+  ['xlsb-shiki-no-ue-oto.test.mjs', '--self-test'],
   'shiki-no-ue.test.mjs',                       // ★開いた .xlsx で 式の マスに 値を 打つと 保存で 式を 外す・calcChain を 外す・共有の式の元/配列は 書かず 数える（12-19 c0j-b・前は <f> が 残り Excel が 計算し直して 打った 値が 消えた）
   ['shiki-no-ue.test.mjs', '--self-test'],
   ['mugen-wo-kakanai.test.mjs', '--self-test'],

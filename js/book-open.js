@@ -1126,10 +1126,10 @@
   }
   /* ★★式の 上に 打った 値か★★（2026-12-19 c0j-b・紙 sadame_exally_c0j_b_shiki_no_ue_v4）
        ＝開いた 時（控え）は 式・今は 式で ない 値（空でも 溢れでも ない）。保存で <f> を 外す（前は <f> が 残り Excel が 計算し直して 打った 値が 消えた）。
-       .xlsb は 外す 口が 無い＝今まで 通り（紙 §6） */
+       .xlsb は 外す 口が 無い＝変わった 鍵には 入れ（前の 答えと 同じ 数でも）、保存で 書かずに 数えて 言う（c0j-c1 §3） */
   function 式の上の値か(sh, k) {
     var cell = sh.data && sh.data[k];
-    if (!opened || opened.kind === 'xlsb' || !cell || 今空か(cell) || 溢れのマスか(cell)) return false;
+    if (!opened || !cell || 今空か(cell) || 溢れのマスか(cell)) return false;
     if (typeof cell.f === 'string' && cell.f.charAt(0) === '=') return false;
     return !!(opened.式の控え || {})[sh.name + '|' + k];
   }
@@ -1152,7 +1152,24 @@
       return !!(控 && 箱 && 箱 === 控.obj && 箱.v === 控.v && 箱.f === 控.f);
     } catch (e) { return false; }
   }
-  function changedCells(sh) {
+  /* ★★.xlsb の 値の 鍵★★（c0j-c1 §1）＝今は 式で ない 数・溢れの 印だけの マスは 除く（客が 打った 箱なら 入れる）。
+       書くか どうかは ファイルの 記録で editSheet が 決める（式の 記録なら 書かない） */
+  function 値の鍵か(sh, k, val) {
+    var cell = sh.data && sh.data[k];
+    if (!cell || 字のマスか(cell)) return false;
+    if (typeof val !== 'number' && (val === '' || isNaN(Number(val)))) return false;
+    if (typeof cell.f === 'string' && cell.f.charAt(0) === '=') return false;
+    if (溢れのマスか(cell)) {
+      var p = k.split(',');
+      return 打った箱か(sh, root.XLSX.utils.encode_cell({ r: parseInt(p[0], 10), c: parseInt(p[1], 10) }));
+    }
+    return true;
+  }
+  /* ★式の 上に 打った 数か★（c0j-c1 v2 S4）＝値の 鍵 かつ 開いた 時は 式＝lib/hairanai.js ①の6 が 書き出す 前に 言う */
+  function 式の上か(sh, k, val) {
+    return !!opened && 値の鍵か(sh, k, val) && !!(opened.式の控え || {})[sh.name + '|' + k];
+  }
+  function changedCells(sh, 集め) {
     var out = {}, base = opened.base || {}, 控字 = opened.字の控え || {};
     var data = sh.data || {}, keys = Object.keys(data);
     var 板控 = (opened.控えの板 || {})[sh.name] || {}, 式控 = opened.式の控え || {}, 溢控 = opened.溢れの控え || {};
@@ -1188,7 +1205,11 @@
       if (typeof now === 'string' && now.charAt(0) === '#') {
         var AT = root.AyamariTeisuu;
         if (AT && AT.マスか(sh.data[k])) now = AT.字(now);
-        else if (!(sh.data[k] && sh.data[k]._元の誤り === now)) return;   /* ★一覧の 外は 開いた 時の 誤りの まま 動いた 物だけ 書く★ */
+        else if (!(sh.data[k] && sh.data[k]._元の誤り === now)) {   /* ★一覧の 外は 開いた 時の 誤りの まま 動いた 物だけ 書く★ */
+          /* ★c0j-c1 v2 S3★ 式で うちが 答えを 出せない マス＝ファイルの 答えは 古い まま ⇒ 呼ぶ 側（.xlsb）が 印の 門に 数える */
+          if (集め && sh.data[k] && typeof sh.data[k].f === 'string' && sh.data[k].f.charAt(0) === '=') (集め.誤りで飛ばした = 集め.誤りで飛ばした || []).push(k);
+          return;
+        }
       }
       out[k] = now;
     });
@@ -1354,6 +1375,9 @@
          式数＝★ファイルの 記録★が 式の マス（本の .f は 見ない）／値数＝それ 以外
          書いた数＝★本当に 書いた マス★（editSheet done ＋ 足した ＋ 足した 板に 渡した 数） */
     var 非有限式数 = 0, 書けない値数 = 0, 書いた数 = 0;
+    /* ★★書かなかった 変わった 鍵は 全部 数える★★（2026-12-20 c0j-c1 §4・v2 S3）＝字・''・式の 上・うちが 答えを 出せない 式
+         ＝書かない マスの 値で うちが 計算した 下の 答えが ファイルに 入る ⇒ 開いたら 全部 計算しろの 印を 立てる 門に 入れる */
+    var 飛ばした数 = 0, 式の上数 = 0;
     /* ══ ★★うちで 足した 板も 書き出します★★ ══（2026-09-22）
          司さん「★全部 保存しろや★」（ア）＝★司さんの 実物は この 形★
          `.xlsx` の 側は 2026-09-21 に 直しました。こちらは ★別の 道★
@@ -1382,7 +1406,7 @@
             var 数だけ = {}, ch = changedCells(sh);
             Object.keys(ch).forEach(function (k) {
               var p2 = k.split(','), val = ch[k];
-              if (字のマスか(sh.data[k]) || (typeof val !== 'number' && (val === '' || isNaN(Number(val))))) return;   /* ★字の マスは 数で 書かない（c2）★ */
+              if (字のマスか(sh.data[k]) || (typeof val !== 'number' && (val === '' || isNaN(Number(val))))) { 飛ばした数++; return; }   /* ★字の マスは 数で 書かない（c2）★・数える（c0j-c1 §4） */
               if (非有限か(val)) {
                 /* ★書かない★。lib/hairanai.js が もう 言った 物（字の マス・v が 数で ない 字）は 数えない（同じ 線＝hairanai.js の 足した 板） */
                 var v0 = sh.data[k] && sh.data[k].v;
@@ -1405,21 +1429,26 @@
       if (i < 0 || !parts[i]) return;
       chain = chain.then(function () {
         return zip.bytes(parts[i]).then(function (bin) {
-          var cells = {}, ch = changedCells(sh), 見る = [];
+          var 集め = {}, cells = {}, ch = changedCells(sh, 集め), 見る = [], 値の鍵 = {};
+          飛ばした数 += (集め.誤りで飛ばした || []).length;
           Object.keys(ch).forEach(function (k) {
             var val = ch[k];
             /* ★字の マス（'001' 等）は 数に 見えても 数で 書かない★（2026-12-18 c2）＝書けない 物は lib/hairanai.js が 数えて 言う */
-            if (字のマスか(sh.data[k]) || (typeof val !== 'number' && (val === '' || isNaN(Number(val))))) return;  // 数だけ扱う
+            if (字のマスか(sh.data[k]) || (typeof val !== 'number' && (val === '' || isNaN(Number(val))))) { 飛ばした数++; return; }  // 数だけ扱う
             if (非有限か(val)) { 見る.push(k); return; }   /* ★書かない・ファイルの 記録で 分ける（c0a-xlsb）★ */
             cells[k] = Number(val);
+            if (値の鍵か(sh, k, val)) 値の鍵[k] = true;   /* ★c0j-c1★ 式の 記録なら editSheet が 書かない */
           });
           if (!Object.keys(cells).length && !見る.length) return;
-          var ed = E.editSheet(bin, cells, 見る);
+          var ed = E.editSheet(bin, cells, 見る, 値の鍵);
+          式の上数 += (ed.式の上 || []).length; 飛ばした数 += (ed.式の上 || []).length;
           if (!ed.ok) throw new Error('このファイルは直せません（' + sh.name + '：' + ed.why + '）');
           (ed.非有限 || []).forEach(function (x) { if (x.式) 非有限式数++; else 書けない値数++; });
           書けない値数 += (ed.書かなかった || []).length;
           書いた数 += (ed.done || []).length + (ed.足した || []).length;
           if (!Object.keys(cells).length) return;   /* ★1つも 書かない 板は 差し替えない★ */
+          /* ★c0j-c1 v2 S2★ 式の 上 だけ（何も 書かず 触れなかった も 無い）板も 差し替えない＝ファイルは 元の まま */
+          if (!(ed.done || []).length && !(ed.足した || []).length && !(ed.触れなかった || []).length) return;
           /* ★★答えが 字の 式（記録 8）は 触れません★★（2026-09-25）
                ＝★前は ここで 本 1冊 まるごと 出ませんでした★
                ＝実測（経営者1・お客さんの 道）･･･ ★入力値を 1つ 直すと 書き出せない★
@@ -1442,6 +1471,7 @@
         if (出 && typeof 出 === 'object' && !(出 instanceof Uint8Array)) {
           出.触れなかった数 = 触れなかった数;
           出.非有限式数 = 非有限式数; 出.書けない値数 = 書けない値数; 出.書いた数 = 書いた数; 出.印 = 印;
+          出.飛ばした数 = 飛ばした数; 出.式の上数 = 式の上数; 出.変えた = touched.length > 0;   /* ★c0j-c1 v2 S1★ 帯の 言葉は 数で 決める */
         }
         return 出;
       }
@@ -1463,7 +1493,7 @@
       var 印を立てる = Promise.resolve();
       /* ★書けなかった 値も 印を 立てる★（c0a-xlsb）＝ファイルに 残る 古い 値を 見る 式は 計算し直しが 要る
          ★印は 立てる 関数の 答えで 決める★（workbook.bin が 差し替わったか では 見ない＝足した 板でも 差し替わる） */
-      if (触れなかった数 + 非有限式数 + 書けない値数 > 0 && typeof E.全部計算の印を立てる === 'function') {
+      if (触れなかった数 + 非有限式数 + 書けない値数 + 飛ばした数 > 0 && typeof E.全部計算の印を立てる === 'function') {
         var wbName = zip.names().filter(function (n) { return /^xl[/]workbook[.]bin$/.test(n); })[0];
         if (wbName) {
           印を立てる = zip.bytes(wbName).then(function (wbb) {
@@ -1506,10 +1536,16 @@
     if (値数) 句.push(値数 + 'か所は Infinity など＝書けません（ファイルは 前の 値・空きの まま。'
       + (印 ? 'それを 見る 式は Excel で 開くと 計算し直します）' : 'それを 見る 式の 答えは 古い まま。Excel で Ctrl+Alt+F9）'));
     /* ★共有の 式の 元・配列の 式の 中は 書かない（Excel が 開けない／Excel 自身も 断る）＝数えて 言う★（c0j-a3） */
+    /* ★c0j-c1★ 式の マスに 打った 数（.xlsb は 書かない＝式の まま） */
+    var 式上 = r.式の上数 || 0;
+    if (式上) 句.push(式上 + 'か所は 式の マスなので 打った 値を 書けません（式の まま。Excel で 開くと 式の 答えに 戻ります）');
+    /* ★c0j-c1 v2 S1★ 書かなかった マスが 在り ファイルを 変えたのに 印が 立たなかった＝他の 句が Ctrl+Alt+F9 を 言って いない 時だけ */
+    if ((r.飛ばした数 || 0) > 0 && r.変えた && !印 && 触れず + 式数 + 値数 === 0)
+      句.push('開いた 時に 計算し直す 印を 立てられません。Excel で 開いて Ctrl+Alt+F9 で 計算し直して ください');
     if (守り数) 句.push(守り数 + 'か所は 共有の式の元・配列の式の中なので 書けません（ファイルは 前の まま）');
     var 頭 = 書いた > 0 ? 書いた + 'か所 直して 書き出しました' : '書き出しました（書けた マスは ありません）';
     return {
-      書いた数: 書いた, 頭: 頭, 句: 句, 書けなかった: 式数 + 値数 + 守り数,
+      書いた数: 書いた, 頭: 頭, 句: 句, 書けなかった: 式数 + 値数 + 守り数 + 式上,
       文: '<span class="toast-h">' + 頭 + '</span>'
         + '<b>元のファイルは変わっていません</b>。同じ名前で1本 書き出しました。'
         + 句.map(function (x) { return '<span class="toast-n">' + x + '</span>'; }).join('')
@@ -1532,6 +1568,7 @@
 
   /* ★lib/hairanai.js は 変わったマス（＝changedCells）しか 受けない★＝同じ 決めを 札で 付けて 渡す（写さない） */
   changedCells.字のマスか = 字のマスか;
+  changedCells.式の上か = 式の上か;   /* ★c0j-c1 v2 S4★ lib/hairanai.js ①の6（写さない） */
   changedCells.非有限か = 非有限か;   /* ★c0a-xlsb で hairanai が 使う（写さない）★ */
   changedCells.式が新しいか = 式が新しいか;   /* ★c0g §2 hairanai ①の5（写さない）★ */
   changedCells.溢れのマスか = 溢れのマスか;

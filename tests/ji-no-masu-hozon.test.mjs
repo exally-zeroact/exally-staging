@@ -188,7 +188,7 @@ const 決め = [
   ['決め5 開く 時に 字の 控えを 作る', { bookOpen: ["字の控え[nm + '|' + rc.r + ',' + rc.c] = true;", ''] }],
   ['決め6 取り直しで 字の 控えも 取り直す', { bookOpen: ["if (字のマスか(sh.data[k])) opened.字の控え[sh.name + '|' + k] = true;", 'if (false) {}'] }],
   ['決め7 開いた 時の 誤りは 字の マスで ない', { bookOpen: ["if (Object.prototype.hasOwnProperty.call(cell, '_元の誤り')) return false;", ''] }],
-  ['決め8 .xlsb は 字の マスを 数で 書かない', { bookOpen: ["if (字のマスか(sh.data[k]) || (typeof val !== 'number' && (val === '' || isNaN(Number(val))))) return;  // 数だけ扱う", "if (typeof val !== 'number' && (val === '' || isNaN(Number(val)))) return;"] }],
+  ['決め8 .xlsb は 字の マスを 数で 書かない', { bookOpen: ["if (字のマスか(sh.data[k]) || (typeof val !== 'number' && (val === '' || isNaN(Number(val))))) { 飛ばした数++; return; }  // 数だけ扱う", "if (typeof val !== 'number' && (val === '' || isNaN(Number(val)))) { 飛ばした数++; return; }"] }],
   ['決め9 sharedStrings の 無い 本は inlineStr', { xlsxEdit: ["if (spec.t === 's' && !(book.sst && book.sst.xml)) {", 'if (false) {'] }],
   ['決め10 .xlsb の 字の マスを 入りません に 数える', { hairanai: ['if (字マス数) 中身.push', 'if (false) 中身.push'] }],
   ['決め12 前が 字で 全く 同じ 字は 変わっていない（S1）', { bookOpen: ["if (前字 && typeof now === 'string' && now === String(", "if (false && now === String("] }],
