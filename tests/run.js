@@ -362,6 +362,8 @@ const FILES = [
   'ji-no-masu-hozon.test.mjs',            // ★開いた 本の 字の マス（'001' '#abc' 字の '#N/A'）は 動いても 字の まま 保存（12-18 c2・前は 数 1／書かずに 元が 残った）
   ['ji-no-masu-hozon.test.mjs', '--self-test'],
   'mugen-wo-kakanai.test.mjs',            // ★開いた 本の .xlsx 保存で <v>Infinity</v>（Excel が 開けない）を 書かない（12-18 c0a-xlsx・前は 打った 'Infinity' '1e400' で 壊れた ファイル）
+  'jitoji-masu-hozon.test.mjs',                 // ★開いた .xlsx の 書式だけの 空きマス（<c r s/>）に 打って 保存しても 次の マスを 壊さない（12-19 c0k・前は 壊れた ファイル）
+  ['jitoji-masu-hozon.test.mjs', '--self-test'],
   ['mugen-wo-kakanai.test.mjs', '--self-test'],
   'xlsb-jissuu-no-masu.test.mjs',         // ★.xlsb の 空いた マス・足した 板に RK に 入らない 数（0.123・1e10 等）を 打っても 本が 出る＝記録5（12-18 c0e・前は 投げて 1冊も 出なかった）
   ['xlsb-jissuu-no-masu.test.mjs', '--self-test'],
