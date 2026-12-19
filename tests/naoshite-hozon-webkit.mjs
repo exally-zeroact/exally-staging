@@ -152,10 +152,13 @@ const 落とし先 = fs.mkdtempSync(path.join(os.tmpdir(), 'exally-naoshite-'));
 try {
   let 帯 = '';
   let 触れなかった = null;
+  let 飛ばした = null;   /* ★c0j-c1 §4★ 書かなかった 変わった マス（字の 答えの 式 等）も 印の 門に 入る */
   page.on('console', (m) => {
     const t = String(m.text());
     const g = /触れなかった 式 ([0-9]+)個/.exec(t);
     if (g) 触れなかった = Number(g[1]);
+    const h = /書かなかった 変わった マス ([0-9]+)個/.exec(t);
+    if (h) 飛ばした = Number(h[1]);
   });
   page.on('pageerror', (e) => console.log('      [落ちた] ' + String(e.message).slice(0, 200)));
   await page.goto(配信.url + '/book.html', { waitUntil: 'load', timeout: 120000 });
@@ -254,11 +257,13 @@ try {
       帯.indexOf(String(触れなかった) + 'か所は 形が 違う') >= 0,
       '帯 ' + JSON.stringify(帯.slice(0, 200)));
   }
-  if (触れなかった > 0) {
-    T('★★触れなかった 式が 在る 時は 「開いたら 全部 計算しろ」の 印を 立てる★★',
-      後.印 === true, '印 ' + JSON.stringify(後.印) + '（元は ' + JSON.stringify(元.印) + '／触れなかった ' + 触れなかった + '個）');
+  console.log('      ── 実測 ── ★書かなかった 変わった マス★ ... ' + JSON.stringify(飛ばした) + '個');
+  if (飛ばした === null) { console.log('  ★★画面の 声（書かなかった）が 来ません＝この 検査は 空振りです★★'); process.exit(8); }
+  if (触れなかった + 飛ばした > 0) {
+    T('★★触れなかった 式・書かなかった マスが 在る 時は 「開いたら 全部 計算しろ」の 印を 立てる★★（c0j-c1 §4）',
+      後.印 === true, '印 ' + JSON.stringify(後.印) + '（元は ' + JSON.stringify(元.印) + '／触れなかった ' + 触れなかった + '個・書かなかった ' + 飛ばした + '個）');
   } else {
-    T('★★触れなかった 式が 0個なら 印は 立てない★★（★要らない 印を 立てない★）',
+    T('★★触れなかった 式も 書かなかった マスも 0個なら 印は 立てない★★（★要らない 印を 立てない★）',
       後.印 === 元.印, '印 ' + JSON.stringify(後.印) + '（元は ' + JSON.stringify(元.印) + '）');
   }
 } finally {

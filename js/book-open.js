@@ -1489,6 +1489,7 @@
         root.console.log('[Exally] 触れなかった 式 ' + 触れなかった数 + '個'
           + '（答えが 字の 式＝記録8 は 書き換えられません）');
         root.console.log('[Exally] 書けない 数（Infinity 等） 式 ' + 非有限式数 + '個・値 ' + 書けない値数 + '個');
+        root.console.log('[Exally] 書かなかった 変わった マス ' + 飛ばした数 + '個（字の 答え・数で ない 値・式の 上 ＝ 印の 門に 入る）');   /* ★c0j-c1 §4★ 見張り（naoshite-hozon-webkit）が 印を 見る 時に 数える */
       }
       var 印を立てる = Promise.resolve();
       /* ★書けなかった 値も 印を 立てる★（c0a-xlsb）＝ファイルに 残る 古い 値を 見る 式は 計算し直しが 要る
