@@ -92,7 +92,7 @@ async function 試す(壊し = {}) {
     eq(s.A1.v, 3, 'A1'); eq(s.B1.v, 6, 'B1'); eq(s.B1.f, 'A1*2', 'B1 の 式'); eq(s.H1.v, 7, 'H1');
     eq(res.印, false, '印'); eq(言.句.length, 0, '句の 数'); eq(res.飛ばした数, 0, '飛ばした');
   });
-  await T("K13b A2 を Delete（'' 飛ばし）＋ A1 3・印を 立てる 所が 失敗 ⇒ 「印を 立てられません…Ctrl+Alt+F9」の 句", async () => {
+  await T("K13b A2 を Delete（'' 飛ばし）＋ A1 3・印を 立てる 所が 失敗 ⇒ 「印を 立てられません...Ctrl+Alt+F9」の 句", async () => {
     const o = await 開く(true); 打つ(o.d, '0,0', 3); 答え(o.d, '0,1', 6); 答え(o.d, '0,7', 7);
     o.d['1,0'] = Object.assign({}, o.d['1,0'], { v: '', f: '', d: '' });
     const { res, 言 } = await 保存(o);
