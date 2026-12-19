@@ -1124,6 +1124,15 @@
     if (typeof cell.f === 'string' && cell.f.charAt(0) === '=') return false;
     return valueOf(cell) === '';
   }
+  /* ★★式の 上に 打った 値か★★（2026-12-19 c0j-b・紙 sadame_exally_c0j_b_shiki_no_ue_v4）
+       ＝開いた 時（控え）は 式・今は 式で ない 値（空でも 溢れでも ない）。保存で <f> を 外す（前は <f> が 残り Excel が 計算し直して 打った 値が 消えた）。
+       .xlsb は 外す 口が 無い＝今まで 通り（紙 §6） */
+  function 式の上の値か(sh, k) {
+    var cell = sh.data && sh.data[k];
+    if (!opened || opened.kind === 'xlsb' || !cell || 今空か(cell) || 溢れのマスか(cell)) return false;
+    if (typeof cell.f === 'string' && cell.f.charAt(0) === '=') return false;
+    return !!(opened.式の控え || {})[sh.name + '|' + k];
+  }
   function changedCells(sh) {
     var out = {}, base = opened.base || {}, 控字 = opened.字の控え || {};
     var data = sh.data || {}, keys = Object.keys(data);
@@ -1147,8 +1156,8 @@
         var b0 = base[bk];
         /* ★前が 字で 今も 全く 同じ 字なら 変わっていない★（本番前 止め S1・2026-12-18）
              F2＋Enter で 確定すると d字 が 消える＝今字 は 偽。それでも 同じ 字なら 書かない（前は 数 123 で 書いた） */
-        if (前字 && typeof now === 'string' && now === String(b0 === undefined || b0 === null ? '' : b0)) return;
-      } else if (normForCompare(now) === normForCompare(base[bk])) return;  // 変わっていない
+        if (前字 && typeof now === 'string' && now === String(b0 === undefined || b0 === null ? '' : b0) && !式の上の値か(sh, k)) return;
+      } else if (normForCompare(now) === normForCompare(base[bk]) && !式の上の値か(sh, k)) return;  // 変わっていない（★式の 上に 前の 答えと 同じ 値を 打った 時は 書く＝c0j-b K5★）
       if (now === '') return;                                        // 空にする操作は まだ扱わない
       if (今字) { out[k] = now; return; }                             /* ★字の '#..' は 飛ばさない（c2）★ */
       /* ★うちの計算が答えを出せなかったセルは、元のまま置いておく★
@@ -1258,6 +1267,8 @@
     Object.keys(ch).forEach(function (k) {
       var c1 = sh.data[k], a1 = X.utils.encode_cell({ r: parseInt(k.split(',')[0], 10), c: parseInt(k.split(',')[1], 10) });
       if (cells[a1] && !cells[a1].消す && c1 && ((typeof c1.f === 'string' && c1.f.charAt(0) === '=') || 溢れのマスか(c1))) cells[a1].答え = true;
+      /* ★式の 上に 打った 値は 式を 外す★（c0j-b §3・字の 道も 同じ） */
+      else if (cells[a1] && !cells[a1].消す && 式の上の値か(sh, k)) cells[a1].式を外す = true;
     });
     return cells;
   }
