@@ -1303,6 +1303,13 @@
       cells[X.utils.encode_cell({ r: parseInt(p[0], 10), c: parseInt(p[1], 10) })] =
         誤り ? { v: 誤り, t: 'e' } : (num !== null ? { v: num, t: 'n' } : { v: String(val), t: 's' });
     });
+    /* ★c0h v2★ 画面の 表示形式を 添える（書くのは ファイルの 書式が 標準の マスだけ＝xlsx-edit.js 書式のs） */
+    Object.keys(cells).forEach(function (a1) {
+      var sp = cells[a1];
+      if (!sp || sp.消す) return;
+      var rc = X.utils.decode_cell(a1), c2 = sh.data[rc.r + ',' + rc.c];
+      if (c2 && typeof c2.numFmt === 'string' && c2.numFmt !== '' && c2.numFmt.toLowerCase() !== 'general') sp.書式 = c2.numFmt;
+    });
     /* ★式の 答え・溢れの マスに 印★（c0j-a3）＝共有の 式の 元・配列の 中で 書かなかった 時に 数えない（Excel が 開いた 時に 計算し直す＝客の 打った 物は 失って いない） */
     Object.keys(ch).forEach(function (k) {
       var c1 = sh.data[k], a1 = X.utils.encode_cell({ r: parseInt(k.split(',')[0], 10), c: parseInt(k.split(',')[1], 10) });
@@ -1319,7 +1326,8 @@
   /** .xlsx / .xlsm を直して返す */
   function saveXlsxLike(sheets) {
     return root.XlsxEdit.open(opened.bytes).then(function (book) {
-      var chain = Promise.resolve();
+      /* ★c0h v2 §3★ styles を 先に 読む（板を足す・setValues の 前） */
+      var chain = typeof root.XlsxEdit.書式を読む === 'function' ? root.XlsxEdit.書式を読む(book) : Promise.resolve();
       /* ★★うちで 足した 板も 書き出します★★（2026-09-21）
            司さん「★全部 保存しろや、断る 理由が なんか あるんか★」（ア）
            ★前は ここで 「元に無いシートは触らない」と 返して いました★
@@ -1353,6 +1361,8 @@
         if (出 && typeof 出 === 'object') {
           if (typeof book.書いた数 === 'number') 出.書いた数 = book.書いた数;
           出.消せなかった数 = (book.書けなかった || []).length;
+          出.書式を書いた数 = book.書式を書いた数 || 0;   /* ★c0h v2 §4★ 別の 欄（消せなかった 数に 混ぜない） */
+          出.書式を書けなかった数 = (book.書式を書けなかった || []).length;
         }
         return 出;
       });
@@ -1544,13 +1554,17 @@
     if ((r.飛ばした数 || 0) > 0 && r.変えた && !印 && 触れず + 式数 + 値数 === 0)
       句.push('開いた 時に 計算し直す 印を 立てられません。Excel で 開いて Ctrl+Alt+F9 で 計算し直して ください');
     if (守り数) 句.push(守り数 + 'か所は 共有の式の元・配列の式の中なので 書けません（ファイルは 前の まま）');
+    /* ★c0h v2 §4★ 表示形式 */
+    var 書式数 = r.書式を書いた数 || 0, 書式不可 = r.書式を書けなかった数 || 0;
+    if (書式不可) 句.push(書式不可 + 'か所は 表示形式を 書けません（値は 書きました）');
+    var 尾 = 書式数 > 0 ? '値と 表示形式（' + 書式数 + 'か所）を 書き換えました。' : '値だけ書き換えました。';
     var 頭 = 書いた > 0 ? 書いた + 'か所 直して 書き出しました' : '書き出しました（書けた マスは ありません）';
     return {
-      書いた数: 書いた, 頭: 頭, 句: 句, 書けなかった: 式数 + 値数 + 守り数 + 式上,
+      書いた数: 書いた, 頭: 頭, 句: 句, 書けなかった: 式数 + 値数 + 守り数 + 式上, 書式を書いた数: 書式数, 書式を書けなかった数: 書式不可,
       文: '<span class="toast-h">' + 頭 + '</span>'
         + '<b>元のファイルは変わっていません</b>。同じ名前で1本 書き出しました。'
         + 句.map(function (x) { return '<span class="toast-n">' + x + '</span>'; }).join('')
-        + '罫線・判子・グラフ・結合・列幅は触っていません。値だけ書き換えました。',
+        + '罫線・判子・グラフ・結合・列幅は触っていません。' + 尾,
       ms: 5000 + 3000 * 句.length
     };
   }
