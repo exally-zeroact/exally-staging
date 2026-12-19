@@ -480,12 +480,20 @@
          ★計算し直した瞬間に 46043 と食い違い、全部「変わった」ことになる★
          （実物14シートで 14,424セルが変わった扱いになり、保存が断られた）。 */
       var base = {}, 字の控え = {};
+      /* ★★消した マスも 書く 為の 控え★★（2026-12-19 c0j-a・紙 sadame_exally_c0j_a_keshita_masu_v4）
+           控えの板＝板ごとの '行,列' の 表（'板|行,列' を 割って 戻さない＝板の 名に '|' が 在っても 当たる）
+           式の控え＝開いた 時に 式の マス（ws.f）＝答えが '' の 式を Delete しても 消す 為（配列の 子 F は 入れない＝a3 の 守り）
+           溢れの控え＝控えを 取った 時に 溢れの マス＝後で 溢れが 縮んで 空いても「客が 消した」に しない */
+      var 控えの板 = {}, 式の控え = {}, 溢れの控え = {};
       wb.SheetNames.forEach(function (nm) {
         var ws = wb.Sheets[nm];
+        var 板控 = 控えの板[nm] = {};
         Object.keys(ws).forEach(function (a) {
           if (a.charAt(0) === '!') return;
           var rc = root.XLSX.utils.decode_cell(a);
           var v = ws[a].v;
+          板控[rc.r + ',' + rc.c] = true;
+          if (ws[a].f !== undefined && ws[a].f !== null && ws[a].f !== '') 式の控え[nm + '|' + rc.r + ',' + rc.c] = true;
           /* ★開いた 時に 字の マス だった 所を 覚える★（2026-12-18 c2）＝数 1 と 字 '001' の 入れ替わりを 「同じ」と 見ない為 */
           if (ws[a].t === 's' && v !== undefined && v !== null && String(v) !== '' &&
               !(ws[a].f !== undefined && ws[a].f !== null && ws[a].f !== '') && !ws[a].F) 字の控え[nm + '|' + rc.r + ',' + rc.c] = true;
@@ -496,6 +504,11 @@
         });
       });
 
+      out.forEach(function (g) {
+        Object.keys((g && g.data) || {}).forEach(function (k) {
+          if (溢れのマスか(g.data[k])) 溢れの控え[g.name + '|' + k] = true;
+        });
+      });
       opened = {
         name: file.name, kind: kind, bytes: bytes,
         sheetNames: wb.SheetNames.slice(),
@@ -505,7 +518,8 @@
            ・答えがエラーの数式セル（記録11）に当たって★保存そのものが断られる★
            が起きる（実物14シート・2万セルで実際に起きた 2026-08-09）。 */
         base: base,
-        字の控え: 字の控え,        /* ★'板|行,列' ⇒ 控えが 字の マス（c2）★ */
+        字の控え: 字の控え,
+        控えの板: 控えの板, 式の控え: 式の控え, 溢れの控え: 溢れの控え,   /* ★c0j-a★ */        /* ★'板|行,列' ⇒ 控えが 字の マス（c2）★ */
         tableRefs: trStats,       // ★何本 直したか（見張りと報告が読む。画面には出さない）
         /* ★★`.xlsb` の 板を どちらで 当てたか★★（2026-09-21）
              '名前' ＝ `workbook.bin` の 並び ⇒ rId ⇒ rels ⇒ 部品名 を ★引いた★
@@ -1100,12 +1114,33 @@
     return typeof v === 'string' && v.charAt(0) === '#' &&
       !(root.AyamariTeisuu && root.AyamariTeisuu.誤りの定数か(v));
   }
+  /* ★溢れの マス★（book.html の 溢れの印 '_溢れ元'・台の 溢れ '_台溢れ元'・開いた 時の Excel の 溢れ先）＝印の 名は 写さず 字で 見る */
+  function 溢れのマスか(cell) {
+    return !!cell && (Object.prototype.hasOwnProperty.call(cell, '_溢れ元') || !!cell._台溢れ元);
+  }
+  /* ★今 空か★（c0j-a §4）＝無い・または 式で なく 値が ''（d字 は 見ない）。答えが '' の 式は 空で ない */
+  function 今空か(cell) {
+    if (!cell) return true;
+    if (typeof cell.f === 'string' && cell.f.charAt(0) === '=') return false;
+    return valueOf(cell) === '';
+  }
   function changedCells(sh) {
     var out = {}, base = opened.base || {}, 控字 = opened.字の控え || {};
-    Object.keys(sh.data || {}).forEach(function (k) {
+    var data = sh.data || {}, keys = Object.keys(data);
+    var 板控 = (opened.控えの板 || {})[sh.name] || {}, 式控 = opened.式の控え || {}, 溢控 = opened.溢れの控え || {};
+    /* ★★控えに 在って 今 無い マスも 歩く★★（c0j-a・前は 今の マス だけ＝消した マス・行を 消して 空いた 最後の 行は 前の 値が 黙って 残った） */
+    Object.keys(板控).forEach(function (k) { if (!Object.prototype.hasOwnProperty.call(data, k)) keys.push(k); });
+    keys.forEach(function (k) {
       var p = k.split(','), r = parseInt(p[0], 10), c = parseInt(p[1], 10);
       if (isNaN(r) || isNaN(c)) return;
-      var now = valueOf(sh.data[k]), bk = sh.name + '|' + k;
+      var bk = sh.name + '|' + k;
+      /* ★空は 字の 道より 先に 見る★（c0j-a S-B）＝控えが 値・式なら 消す（'' を 返す）。溢れだった マスは 飛ばす（Excel が 計算し直す） */
+      if (今空か(data[k])) {
+        var b00 = base[bk];
+        if (((b00 !== undefined && b00 !== null && b00 !== '') || 式控[bk]) && !溢控[bk]) out[k] = '';
+        return;
+      }
+      var now = valueOf(data[k]);
       var 今字 = 字のマスか(sh.data[k]), 前字 = !!控字[bk];
       if (今字 || 前字) {
         /* ★字が 絡む 時は 字の まま 比べる★（'001'・'1'・' 001'・数 1 は 全部 別物＝Excel と 同じ） */
@@ -1153,9 +1188,17 @@
        ★見張り★ tests/mado-no-kazu-to-kaita-kazu-webkit.mjs */
   function rebaseSheet(sh, 除く) {
     if (!opened || !sh) return;
+    if (!opened.控えの板) opened.控えの板 = {};
+    if (!opened.式の控え) opened.式の控え = {};
+    if (!opened.溢れの控え) opened.溢れの控え = {};
+    var 板控 = opened.控えの板[sh.name] || (opened.控えの板[sh.name] = {});
     Object.keys(sh.data || {}).forEach(function (k) {
       if (除く && 除く[sh.name + '|' + k]) return;   /* ★お客さんが 打った マス★ */
       opened.base[sh.name + '|' + k] = valueOf(sh.data[k]);
+      板控[k] = true;   /* ★c0j-a★ 控えの 板と 式・溢れの 控えも 一緒に 取り直す */
+      var 式か = typeof sh.data[k].f === 'string' && sh.data[k].f.charAt(0) === '=';
+      if (式か) opened.式の控え[sh.name + '|' + k] = true; else delete opened.式の控え[sh.name + '|' + k];
+      if (溢れのマスか(sh.data[k])) opened.溢れの控え[sh.name + '|' + k] = true; else delete opened.溢れの控え[sh.name + '|' + k];
       if (!opened.字の控え) opened.字の控え = {};
       if (字のマスか(sh.data[k])) opened.字の控え[sh.name + '|' + k] = true;   /* ★控えと 一緒に 字かも 取り直す（c2）★ */
       else delete opened.字の控え[sh.name + '|' + k];
@@ -1189,6 +1232,8 @@
     var cells = {}, X = root.XLSX, ch = changedCells(sh);
     Object.keys(ch).forEach(function (k) {
       var p = k.split(','), val = ch[k];
+      /* ★消した マス（''）は 一番 先★（c0j-a S-B）＝字の 道で {v:'',t:'s'} に しない */
+      if (val === '') { cells[X.utils.encode_cell({ r: parseInt(p[0], 10), c: parseInt(p[1], 10) })] = { 消す: true }; return; }
       /* ★字の マスは 先に 見る★＝字の まま t:'s'（'001' を 数 1・字の '#N/A' を 誤りに しない・2026-12-18 c2） */
       if (字のマスか(sh.data[k])) {
         cells[X.utils.encode_cell({ r: parseInt(p[0], 10), c: parseInt(p[1], 10) })] = { v: String(val), t: 's' };
@@ -1208,6 +1253,11 @@
       }
       cells[X.utils.encode_cell({ r: parseInt(p[0], 10), c: parseInt(p[1], 10) })] =
         誤り ? { v: 誤り, t: 'e' } : (num !== null ? { v: num, t: 'n' } : { v: String(val), t: 's' });
+    });
+    /* ★式の 答え・溢れの マスに 印★（c0j-a3）＝共有の 式の 元・配列の 中で 書かなかった 時に 数えない（Excel が 開いた 時に 計算し直す＝客の 打った 物は 失って いない） */
+    Object.keys(ch).forEach(function (k) {
+      var c1 = sh.data[k], a1 = X.utils.encode_cell({ r: parseInt(k.split(',')[0], 10), c: parseInt(k.split(',')[1], 10) });
+      if (cells[a1] && !cells[a1].消す && c1 && ((typeof c1.f === 'string' && c1.f.charAt(0) === '=') || 溢れのマスか(c1))) cells[a1].答え = true;
     });
     return cells;
   }
@@ -1231,7 +1281,10 @@
         if (opened.sheetNames.indexOf(sh.name) >= 0) return;    // 元に在る板は 下で 直す
         if (typeof root.XlsxEdit.板を足す !== 'function') return;
         chain = chain.then(function () {
-          root.XlsxEdit.板を足す(book, sh.name, collectValues(sh));
+          var 足す値 = collectValues(sh);
+          Object.keys(足す値).forEach(function (a) { if (足す値[a] && 足す値[a].消す) delete 足す値[a]; });   /* ★新しい 板に 消す 物は 無い（c0j-a）★ */
+          root.XlsxEdit.板を足す(book, sh.name, 足す値);
+          book.書いた数 = (book.書いた数 || 0) + Object.keys(足す値).length;   /* ★足した 板に 渡した 数も 書いた 数（xlsb と 同じ 数え方）★ */
         });
       });
       sheets.forEach(function (sh) {
@@ -1240,7 +1293,14 @@
           return root.XlsxEdit.setValues(book, sh.name, collectValues(sh));
         });
       });
-      return chain.then(function () { return root.XlsxEdit.save(book); });
+      return chain.then(function () { return root.XlsxEdit.save(book); }).then(function (出) {
+        /* ★本当に 書いた 数と 守りで 書けなかった 数を 添える★（c0j-a S6・前は 直した 数を 書いた 数と 言った） */
+        if (出 && typeof 出 === 'object') {
+          if (typeof book.書いた数 === 'number') 出.書いた数 = book.書いた数;
+          出.消せなかった数 = (book.書けなかった || []).length;
+        }
+        return 出;
+      });
     });
   }
 
@@ -1403,7 +1463,7 @@
     var r = res || {};
     var 書いた = typeof r.書いた数 === 'number' ? r.書いた数 : total;
     var 印 = !!r.印, 句 = [];
-    var 触れず = r.触れなかった数 || 0, 式数 = r.非有限式数 || 0, 値数 = r.書けない値数 || 0;
+    var 触れず = r.触れなかった数 || 0, 式数 = r.非有限式数 || 0, 値数 = r.書けない値数 || 0, 守り数 = r.消せなかった数 || 0;
     if (触れず) 句.push(触れず + 'か所は 形が 違う ので 触って いません（答えが 字の 式）。'
       + (印 ? 'Excel で 開くと 直ります（開いたら 計算する 印を 立てました）' : 'Excel で 開いて Ctrl+Alt+F9 で 計算し直して ください'));
     if (式数) 句.push(印
@@ -1411,9 +1471,11 @@
       : 式数 + 'か所は 式の 答えが Infinity など＝書けず、古い 答えが 残って います。Excel で 開いて Ctrl+Alt+F9 で 計算し直して ください');
     if (値数) 句.push(値数 + 'か所は Infinity など＝書けません（ファイルは 前の 値・空きの まま。'
       + (印 ? 'それを 見る 式は Excel で 開くと 計算し直します）' : 'それを 見る 式の 答えは 古い まま。Excel で Ctrl+Alt+F9）'));
+    /* ★共有の 式の 元・配列の 式の 中は 書かない（Excel が 開けない／Excel 自身も 断る）＝数えて 言う★（c0j-a3） */
+    if (守り数) 句.push(守り数 + 'か所は 共有の式の元・配列の式の中なので 書けません（ファイルは 前の まま）');
     var 頭 = 書いた > 0 ? 書いた + 'か所 直して 書き出しました' : '書き出しました（書けた マスは ありません）';
     return {
-      書いた数: 書いた, 頭: 頭, 句: 句, 書けなかった: 式数 + 値数,
+      書いた数: 書いた, 頭: 頭, 句: 句, 書けなかった: 式数 + 値数 + 守り数,
       文: '<span class="toast-h">' + 頭 + '</span>'
         + '<b>元のファイルは変わっていません</b>。同じ名前で1本 書き出しました。'
         + 句.map(function (x) { return '<span class="toast-n">' + x + '</span>'; }).join('')
