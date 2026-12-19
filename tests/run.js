@@ -367,6 +367,8 @@ const FILES = [
   ['xlsb-jissuu-no-masu.test.mjs', '--self-test'],
   'xlsb-bangou-zure.test.mjs',            // ★.xlsb で 空いた マスと 在る マスを 1回で 直しても 別の マス・行の 頭を 書き換えない（12-19 c0f・前は 番号が ずれて 黙って 上書き）
   ['xlsb-bangou-zure.test.mjs', '--self-test'],
+  'ji-utsushi.test.mjs',                  // ★字の マス（'002'）を Ctrl+D/R・貼り付け・値貼り・置換・フォームで 写しても 字のまま（12-19 c0b-copy・前は 数 2 に なった）
+  ['ji-utsushi.test.mjs', '--self-test'],
   'ayamari-teisuu-keisan.test.mjs',       // ★誤りの 定数（#N/A を 値で 持つ・打った #n/a）は 計算でも 誤り（12-18 b1-keisan・前は =A1+1 43・SUM 54・ISNA FALSE）
   ['ayamari-teisuu-keisan.test.mjs', '--self-test'],
   'hon-no-nakami.test.mjs',               // ★持ち込んだ本に 何が 組まれているかを 数えて 言う（09-21・司さんの ア②）
