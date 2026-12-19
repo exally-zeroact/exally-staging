@@ -90,6 +90,14 @@ jobs:
           node .githooks/pre-push-kinshi.mjs --self-test | tee push-self.out
           sh scripts/ci-yuka.sh push-self.out 16 43
 
+      # ★押す 前の 門を 入れる 道具（scripts/mon-wo-ireru.mjs）の 自己確認★（2026-12-20 KINSHI-LOCAL）
+      #   門の 本体は 在ったが 入れる 道具が 無く 手元で 1回も 走らなかった。作業木を 作った 直後に 門が 走るかを 一時の repo で 数える。
+      - name: 押す前の門を入れる道具の自己確認
+        shell: bash
+        run: |
+          node scripts/mon-wo-ireru.mjs --self-test | tee mon-self.out
+          sh scripts/ci-yuka.sh mon-self.out 9
+
       # ★床の 物差し（scripts/ci-yuka.sh）の 自己確認＝ubuntu の awk で 233・234x 等が 赤に なるか★（2026-10-11）
       - name: 床の物差しの自己確認
         shell: bash
