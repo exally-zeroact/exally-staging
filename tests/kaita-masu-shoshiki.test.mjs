@@ -9,6 +9,9 @@
  *   §3 元の xf を 写して numFmtId だけ 替える（塗り 等は 残す）・同じ 組は 1つ。足した 板も 同じ。
  *   §4 styles が 無い 時は 値を 書いて 数える（帯の 言葉）。
  *   期待は ★手で 書いた 表★（うちの 作りから 作らない）。実Excel で 開けるかは tests/kaita-masu-shoshiki-excel.ps1（作る 時に 1回）。
+ * ★§5 実Excel（作る 時に 1回・記録）2026-12-20 COM で S5.xlsx（アプリの 字 80）と H1.xlsx を 開いた ⇒ 2本 とも 修復 なし・80字 とも NumberFormat が 同じ
+ *   （Excel は 年/月/時 を "年" と 包み直し ¥ の 前に ! を 付ける＝見え方は 同じ）。'a h:mm' だけ Excel で「a 8:30」＝直して '[$-411]AM/PM h:mm'（午前 8:30）で 書く。
+ *   H1: A1 2026/8/1・B1 10%・C1 1,234・D1 和暦 R8.8.1 の まま・F1 黄 の まま・G1 2026/8/1・H1 500円。
  * 使い方: node tests/kaita-masu-shoshiki.test.mjs [--self-test]
  */
 import { createRequire } from 'node:module';
@@ -101,6 +104,19 @@ function 打つ(BO, sh, key, v, numFmt, d) {
   if (numFmt !== undefined) sh.data[key].numFmt = numFmt;
   BO.打った(sh, key);
 }
+
+/* ★§5 アプリが cell.numFmt に 入れる 字の 全部★（作る 所＝book.html の FMT_DATE_TYPES／FMT_TIME_TYPES・釦 % , ¥・toggleDecimal・
+   _桁で書式を作る（0〜30桁 × #,##0／0）・打った 時の 自動（yyyy/m/d yyyy-mm-dd・lib/typed-value.js の #,##0 #,##0.00）・Ctrl+; Ctrl+:・dateFmtForFormula）。
+   ★足したら ここにも 足す★。実Excel（COM）で 開けて NumberFormat が 同じかは tests/kaita-masu-shoshiki-excel.ps1（S5.xlsx）。 */
+/* ★Excel に 無い 字は 直して 書く★（手の 表・実Excel で 測った：'a h:mm' は Excel で「a 8:30」・直した 字は「午前 8:30」） */
+const Excelの字 = { 'a h:mm': '[$-411]AM/PM h:mm' };
+const アプリの字 = (() => {
+  const a = ['m/d', 'mm/dd', 'yyyy/m/d', 'yyyy/mm/dd', 'yyyy-m-d', 'yyyy-mm-dd', 'yyyy年m月d日', 'yyyy年mm月dd日', 'm月d日', 'm月d日(aaa)',
+    'h:mm', 'hh:mm', 'h時mm分', 'hh時mm分', 'h:mm AM/PM', 'a h:mm',
+    '0%', '#,##0', '¥#,##0', '#,##0.0', '#,##0.00', '0', '0.0', '0.00'];
+  for (let k = 0; k <= 30; k++) for (const 頭 of ['#,##0', '0']) a.push(k > 0 ? 頭 + '.' + '0'.repeat(k) : 頭);
+  return [...new Set(a)];
+})();
 
 async function 試す(壊し) {
   const { BookOpen } = 組む(壊し);
@@ -207,6 +223,26 @@ async function 試す(壊し) {
     eq(言.文.includes('2か所は 表示形式を 書けません（値は 書きました）'), true, '文 ' + 言.文);
   });
 
+  await T('H9 アプリが 作る 表示形式の 字を 全部（§5）書いて 読み戻すと 同じ 字（組み込みは 同じ 字の 番号）', async () => {
+    const r = await 開く(await 手本());
+    const sh = r.sheets[0];
+    アプリの字.forEach((fmt, i) => 打つ(BookOpen, sh, (i + 2) + ',0', 46235.5, fmt, 'x'));
+    const res = await BookOpen.saveOpened(r.sheets);
+    置く('S5', res.bytes);
+    if (process.env.SHOSHIKI_DUMP) fs.writeFileSync(path.join(process.env.SHOSHIKI_DUMP, 'S5.json'), JSON.stringify(アプリの字.map((f) => Excelの字[f] || f)));
+    eq(res.書式を書けなかった数, 0, '書けなかった');
+    const o = await 読み戻す(res.bytes);
+    const 表 = XLSX.SSF.get_table();
+    const 違う = [];
+    アプリの字.forEach((fmt, i) => {
+      const g = o.書式('A' + (i + 3));
+      const 書く字 = Excelの字[fmt] || fmt;
+      const ok = typeof g === 'number' ? 表[g] === 書く字 : g === 書く字;
+      if (!ok) 違う.push(fmt + '→' + JSON.stringify(g));
+    });
+    eq(違う.join(' / '), '', '違う 字');
+  });
+
   return 失敗;
 }
 
@@ -220,6 +256,7 @@ if (process.argv.includes('--self-test')) {
     ['§3 styles を 書き戻さない', { xlsxEdit: ['    書式を書き戻す(book);   /* ★c0h v2★ styles.xml は 1回だけ */', ''] }, 'H5'],
     ['§4 言葉を 値だけの まま', { bookOpen: ["var 尾 = 書式数 > 0 ?", "var 尾 = false ?"] }, 'H6'],
     ['§4 styles 無しで 数えない', { xlsxEdit: ["if (!書 || 書.無い || 書.読めない) { 書式の数え(book, addr, sheet, '書式の 部品が 読めない'); return null; }", 'if (!書 || 書.無い || 書.読めない) return null;'] }, 'H8'],
+    ['§5 Excel に 無い 字を 直さない', { xlsxEdit: ['    if (Object.prototype.hasOwnProperty.call(Excelの字, fmt)) fmt = Excelの字[fmt];\n', ''] }, 'H9'],
     ['collectValues が 書式を 渡さない', { bookOpen: ['sp.書式 = c2.numFmt;', 'void 0;'] }, 'H1'],
   ];
   let 悪 = 0;
@@ -233,6 +270,6 @@ if (process.argv.includes('--self-test')) {
   process.exit(悪 ? 1 : 0);
 } else {
   const 落ち = await 試す();
-  console.log('kaita-masu-shoshiki: ' + (8 - 落ち.length) + ' 緑 / ' + 落ち.length + ' 赤');
+  console.log('kaita-masu-shoshiki: ' + (9 - 落ち.length) + ' 緑 / ' + 落ち.length + ' 赤');
   process.exit(落ち.length ? 1 : 0);
 }
