@@ -1133,6 +1133,25 @@
     if (typeof cell.f === 'string' && cell.f.charAt(0) === '=') return false;
     return !!(opened.式の控え || {})[sh.name + '|' + k];
   }
+  /* ★★ファイルに 式の 無かった 所の 式か★★（2026-12-19 c0g §2）＝新しい マス・値の マス・足した 板 に 打った 式。
+       .xlsx の 保存は <f> を 書けない（答えの 値で 入る・<f> を 書くのは c0i）＝黙らずに hairanai が 数えて 言う */
+  function 式が新しいか(sh, k) {
+    var cell = sh && sh.data && sh.data[k];
+    if (!opened || opened.kind === 'xlsb' || !cell || 溢れのマスか(cell)) return false;
+    if (!(typeof cell.f === 'string' && cell.f.charAt(0) === '=')) return false;
+    return !(opened.式の控え || {})[sh.name + '|' + k];
+  }
+  /* ★★客が 打った 箱が その まま 在るか★★（2026-12-20 c0g v5.1 §1・紙 sadame_exally_c0g_v5_2026-12-20）
+       同じ 箱（貼る・埋める・取り消し・やり直しは 箱を 替える／挿入・削除・並べ替えは 箱を 動かす）＋ v・f が 打った 時の まま。
+       控えが 無い・読めない・違う ⇒ false（足さずに 声を 出す 側に 倒す） */
+  function 打った箱か(sh, a1) {
+    try {
+      var map = opened && opened.打った, rec = map && map.get(sh);
+      if (!rec) return false;
+      var p = root.XLSX.utils.decode_cell(String(a1)), k = p.r + ',' + p.c, 控 = rec[k], 箱 = sh.data && sh.data[k];
+      return !!(控 && 箱 && 箱 === 控.obj && 箱.v === 控.v && 箱.f === 控.f);
+    } catch (e) { return false; }
+  }
   function changedCells(sh) {
     var out = {}, base = opened.base || {}, 控字 = opened.字の控え || {};
     var data = sh.data || {}, keys = Object.keys(data);
@@ -1266,7 +1285,10 @@
     /* ★式の 答え・溢れの マスに 印★（c0j-a3）＝共有の 式の 元・配列の 中で 書かなかった 時に 数えない（Excel が 開いた 時に 計算し直す＝客の 打った 物は 失って いない） */
     Object.keys(ch).forEach(function (k) {
       var c1 = sh.data[k], a1 = X.utils.encode_cell({ r: parseInt(k.split(',')[0], 10), c: parseInt(k.split(',')[1], 10) });
-      if (cells[a1] && !cells[a1].消す && c1 && ((typeof c1.f === 'string' && c1.f.charAt(0) === '=') || 溢れのマスか(c1))) cells[a1].答え = true;
+      if (cells[a1] && !cells[a1].消す && c1 && ((typeof c1.f === 'string' && c1.f.charAt(0) === '=') || 溢れのマスか(c1))) {
+        cells[a1].答え = true;
+        if (溢れのマスか(c1)) cells[a1].溢れ = true;   /* ★c0g §3★ ファイルに 無い 溢れ先は 足さない（定数を 置くと Excel で #SPILL!） */
+      }
       /* ★式の 上に 打った 値は 式を 外す★（c0j-b §3・字の 道も 同じ） */
       else if (cells[a1] && !cells[a1].消す && 式の上の値か(sh, k)) cells[a1].式を外す = true;
     });
@@ -1301,7 +1323,8 @@
       sheets.forEach(function (sh) {
         if (opened.sheetNames.indexOf(sh.name) < 0) return;      // 足した 板は 上で 入れた
         chain = chain.then(function () {
-          return root.XlsxEdit.setValues(book, sh.name, collectValues(sh));
+          /* ★c0g v5.1 §1★ ファイルに 無い マスを 足して よいのは 客が 打った 箱が その まま 在る マスだけ（他は 声を 出して 止める） */
+          return root.XlsxEdit.setValues(book, sh.name, collectValues(sh), { 足してよい: function (a1) { return 打った箱か(sh, a1); } });
         });
       });
       return chain.then(function () { return root.XlsxEdit.save(book); }).then(function (出) {
@@ -1510,12 +1533,24 @@
   /* ★lib/hairanai.js は 変わったマス（＝changedCells）しか 受けない★＝同じ 決めを 札で 付けて 渡す（写さない） */
   changedCells.字のマスか = 字のマスか;
   changedCells.非有限か = 非有限か;   /* ★c0a-xlsb で hairanai が 使う（写さない）★ */
+  changedCells.式が新しいか = 式が新しいか;   /* ★c0g §2 hairanai ①の5（写さない）★ */
+  changedCells.溢れのマスか = 溢れのマスか;
 
   root.BookOpen = {
     openFile: openFile, saveOpened: saveOpened,
     isOpened: function () { return !!opened; },
     current: function () { return opened; },
     reset: function () { opened = null; },
+    /* ★c0g v5.1 §1★ 客が 打った 箱を 控える（book.html _打つ だけが 呼ぶ）。板の 物 そのものに 結ぶ＝名前を 変えても 付いて 行く・板が 替われば 消える */
+    打った: function (sh, key) {
+      if (!opened || !sh || !sh.data || typeof WeakMap === 'undefined') return;
+      var 箱 = sh.data[key];
+      if (!箱) return;
+      var map = opened.打った || (opened.打った = new WeakMap());
+      var rec = map.get(sh);
+      if (!rec) { rec = {}; map.set(sh, rec); }
+      rec[key] = { obj: 箱, v: 箱.v, f: 箱.f };
+    },
     detectKind: detectKind, sheetToGrid: sheetToGrid, collectValues: collectValues,
     baselineOf: baselineOf, changedCells: changedCells, valueOf: valueOf, withWeekday: withWeekday,
     anyChanged: anyChanged, normForCompare: normForCompare, rebaseSheet: rebaseSheet,

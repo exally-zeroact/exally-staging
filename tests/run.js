@@ -373,6 +373,8 @@ const FILES = [
   ['mugen-wo-kakanai.test.mjs', '--self-test'],
   'xlsb-jissuu-no-masu.test.mjs',         // ★.xlsb の 空いた マス・足した 板に RK に 入らない 数（0.123・1e10 等）を 打っても 本が 出る＝記録5（12-18 c0e・前は 投げて 1冊も 出なかった）
   ['xlsb-jissuu-no-masu.test.mjs', '--self-test'],
+  'xlsx-masu-tasu.test.mjs',              // ★開いた .xlsx で ファイルに 無い マスに 打っても 本が 出る（12-20 c0g・前は 投げて 1冊も 出なかった）・打った 箱 以外は 声を 出して 止める
+  ['xlsx-masu-tasu.test.mjs', '--self-test'],
   'xlsb-bangou-zure.test.mjs',            // ★.xlsb で 空いた マスと 在る マスを 1回で 直しても 別の マス・行の 頭を 書き換えない（12-19 c0f・前は 番号が ずれて 黙って 上書き）
   ['xlsb-bangou-zure.test.mjs', '--self-test'],
   'ji-utsushi.test.mjs',                  // ★字の マス（'002'）を Ctrl+D/R・貼り付け・値貼り・置換・フォームで 写しても 字のまま（12-19 c0b-copy・前は 数 2 に なった）
@@ -458,6 +460,7 @@ const FILES = [
   ['mado-no-kazu-to-kaita-kazu-webkit.mjs'],  // ★窓に 出る 数と 本当に 書き込まれた 数が 合うか★（1マス→窓3044の 実物・2026-09-25）
   ['naoshite-hozon-webkit.mjs'],  // ★お客さんが 入力値を 直して 書き出せるか★（記録8 で 1冊 出なかった・2026-09-25）
   ['akimasu-ni-utsu-webkit.mjs'],  // ★空いて いる マスに 打って 書き出せるか★（行ごと 無い 所で 1冊も 出なかった・2026-09-26）
+  ['xlsx-akimasu-ni-utsu-webkit.mjs'],  // ★開いた .xlsx の 無い マスに 打って 書き出せる・打つ 道 以外は 帯で 止める★（12-20 c0g T8・前は 1冊も 出なかった）
   ['webkit-hashiru.test.mjs'],  // ★どの webkit の 見張りも CI の どこかで 本当に 走るか★（19本中 15本が どこでも 走って いなかった・2026-10-04）
   ['webkit-hashiru.test.mjs', '--self-test'],  //   ＝★webkit.yml から 名簿の 段を 消すと 赤★
   ['kakareta-ji-webkit.mjs'],  //★画面に 描かれた 字（render の fillText）が 実Excel と 同じか★（書式付きの 0 が 描かれて いなかった・2026-10-04）

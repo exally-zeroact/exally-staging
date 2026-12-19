@@ -2044,7 +2044,7 @@ function autoSum(){
   var data = sheets[activeSheet].data;
   var got = AutoSum.suggest(function(r,c){ return data[r+','+c]; }, selR1, selC1);
   if(!got){ showToast('足す数が見つかりません（すぐ上か すぐ左に数を並べてね）'); return; }
-  setCell(selR1, selC1, got.formula);
+  _打つ(selR1, selC1, got.formula);
   updateBar(); render();
   /* ★上と左の両方に数が並んでいる時は 未測定★（指示役が3回 試して測れなかった）。
      ⇒ ★黙って選ばない★＝どちらを取ったかを出して、違ったら戻せると伝える。 */
@@ -11234,6 +11234,16 @@ function 字で写す(r,c,v,noUndo){
   _字で入れる = true;
   try { setCell(r,c,v,noUndo); } finally { _字で入れる = false; }
 }
+/* ★★打つ 道の 口★★（2026-12-20 c0g v5.1・紙 sadame_exally_c0g_v5_2026-12-20 §1）
+     客が 打った マスだけ 「打った」と 控える＝開いた .xlsx で ファイルに 無い マスを 足して よいのは ここを 通った 物だけ（他の 道は 保存で 声を 出して 止める）。
+     setCell の 前と 後の 箱を 比べ、新しい 箱が 出来た 時だけ 控える（保護・入力の決まりで 断られた 時は 前の 箱の まま＝控えない）。
+     入口＝commitEdit・fkbCommit・_帯を確定・改行・一覧から選ぶ・フォーム・記号・リンクの字・オートサム（見張り tests/xlsx-masu-tasu.test.mjs の 静の 数え） */
+function _打つ(r,c,v){
+  var sh = sheets[activeSheet], key = r+','+c, 前 = sh && sh.data ? sh.data[key] : undefined;
+  setCell(r,c,v);
+  var 後 = sh && sh.data ? sh.data[key] : undefined;
+  if (後 && 後 !== 前 && typeof BookOpen !== 'undefined' && BookOpen.打った) BookOpen.打った(sh, key);
+}
 function setCell(r,c,v,noUndo){
   var _字のまま = typeof _字で入れる!=='undefined' && _字で入れる && typeof v==='string' && v!=='' && v.charAt(0)!=='=' && v.charAt(0)!=='＝';   /* ★頭で 1回だけ 読む★ */
   /* ★シートの保護★（2026-08-29）＝実Excel実測どおり
@@ -13200,7 +13210,7 @@ function hideCtxMenu(){
 /** ★一覧から選んだ物を そのまま入れる★（選んだ物は必ず決まりに合う） */
 function pickValidValue(t){
   hideCtxMenu();
-  setCell(selR1,selC1,t);
+  _打つ(selR1,selC1,t);
   updateBar(); render();
 }
 
@@ -14671,7 +14681,7 @@ function リンクを決める(){
   var k = selR1 + ',' + selC1;
   リンクの箱()[k] = { 先: String(先).trim(), 字: String(字), 説明: String(説明) };
   /* 画面の字を 入れ、★実Excelと 同じ 見た目★に する */
-  if (String(字).trim()) setCell(selR1, selC1, String(字));
+  if (String(字).trim()) _打つ(selR1, selC1, String(字));
   var cell = sheets[activeSheet].data[k];
   if (cell) { cell.color = '#467886'; cell.underline = true; }
   リンクの窓を閉じる();
@@ -15092,7 +15102,7 @@ function フォームを書き込む(){
   if (!直す.length) return 0;
   if (!_フォームの下が同じ(f)) { _フォームを捨てて閉じる(); return -1; }
   for (var j = 0; j < 直す.length; j++) {
-    setCell(f.今の行, 直す[j][0], 直す[j][1]);
+    _打つ(f.今の行, 直す[j][0], 直す[j][1]);
     f.元[直す[j][0]] = 直す[j][1];
   }
   _フォームの写しを撮る(f);                    /* 自分で 書いた 分は 撮り直す */
@@ -18050,7 +18060,7 @@ function 記号を入れる(字){
   if (!字) return 0;
   var cell = sheets[activeSheet].data[selR1 + ',' + selC1];
   var 今 = cell ? String(cell.f !== undefined && cell.f !== '' ? cell.f : (cell.v || '')) : '';
-  setCell(selR1, selC1, 今 + 字);
+  _打つ(selR1, selC1, 今 + 字);
   render(); updateBar();
   notify('「' + 字 + '」を 入れました');
   return 1;
@@ -19165,7 +19175,7 @@ function fkbCommit(){
   /* ★帯の ↵ は 改行の 書き方（input は 改行を 持てない）＝字の「↵」の まま 書かない★（件⑦(6)・_帯を確定 と 同じ 戻し方） */
   var actual=document.getElementById('formula-input').value.replace(/ ↵ /g,'\n');
   if(!validGate(selR1,selC1,actual)) return;
-  setCell(selR1,selC1,actual);
+  _打つ(selR1,selC1,actual);
   _下書きを戻す();
   fkbHide();
   updateBar(); render();
@@ -19206,7 +19216,7 @@ function _帯を確定(){
   if(actual===stored) return true;
   /* 式（= で始まる）は 今は 字で 判じて 必ず 断られる＝答えで 判じる 直しは 別の件・それまでは 前と 同じく 通す */
   if(!(actual.charAt(0)==='='||actual.charAt(0)==='＝') && !validGate(selR1,selC1,actual)){ fi.value=stored.replace(/\n/g,' ↵ '); return false; }   /* 断った＝false（フォームの窓を開く が 開かない 合図に 使う） */
-  setCell(selR1,selC1,actual);
+  _打つ(selR1,selC1,actual);
   return true;
 }
 /* ★別のマスを 押す 前に PC の帯を 確定★＝onMD は 既定を 止めるので 帯の blur は sel の 後に 来る＝
@@ -19228,7 +19238,7 @@ function commitEdit(){
   /* ★入力の決まりは「打った時」だけ止める（実Excelで測った通り）★
      貼り付け・読み込み・並べ替え・置換は 止めない＝setCell 側には入れない */
   if(!validGate(editingCell.r,editingCell.c,el.value)) return;
-  setCell(editingCell.r,editingCell.c,el.value);
+  _打つ(editingCell.r,editingCell.c,el.value);
   el.classList.remove('editing');
   el.value='';
   el.style.width='0'; el.style.height='0';
@@ -19990,7 +20000,7 @@ function insertLineBreak(){
   if(fi){ fi.value=newDisplay; _fiCursorPos=pos+3; }
   // setCellには実際の\nを渡す
   var actualVal=newDisplay.replace(/ ↵ /g,'\n');
-  setCell(selR1,selC1,actualVal);
+  _打つ(selR1,selC1,actualVal);
   render();
 }
 function applyMergeCells() {
