@@ -265,6 +265,17 @@ async function 試す(壊し) {
     eq((await 中身((await 保存(r)).bytes)).マス('A1'), '<c r="A1"/>', 'A1');
   });
 
+  await T('K17 A1 を 11 に ⇒ 共有の 元 B1・配列 C1・溢れ先 C2 の <v> は 新しい 答え（本番前 止め1・前は 古い 答えの まま）・書けなかった 0', async () => {
+    const r = await 開く(await 手本([{ name: 'S', xml: 基本 }]));
+    const d = r.sheets[0].data;
+    d['0,0'] = { v: 11, f: '11', d: '11' }; d['0,1'].d = 22; d['0,2'].d = 33; d['1,2'].d = 99; d['1,2'].v = 99;   /* ★式の 答えは .d（valueOf）★ */
+    const res = await 保存(r), c = await 中身(res.bytes);
+    eq(c.マス('B1'), '<c r="B1"><f t="shared" ref="B1:B3" si="0">A1*2</f><v>22</v></c>', 'B1');
+    eq(/<v>33<\/v>/.test(c.マス('C1')), true, 'C1 ' + c.マス('C1')); eq(/<f t="array" ref="C1:C2">/.test(c.マス('C1')), true, 'C1 の 式は そのまま');
+    eq(/<v>99<\/v>/.test(c.マス('C2')), true, 'C2 ' + c.マス('C2'));
+    eq(BookOpen.保存の言葉(res, 4).書けなかった, 0, '書けなかった');
+  });
+
   return 失敗;
 }
 
@@ -273,7 +284,8 @@ const 壊したち = [
   ['溢れの 控えを 取らない', { bookOpen: ['if (溢れのマスか(sh.data[k])) opened.溢れの控え', 'if (false) opened.溢れの控え'] }, 'K12'],
   ['式の 控えを 取らない', { bookOpen: ["if (ws[a].f !== undefined && ws[a].f !== null && ws[a].f !== '') 式の控え", 'if (false) 式の控え'] }, 'K8b'],
   ['calcChain を 残す', { xlsxEdit: ['if (book.式を消した && book.relsXml)', 'if (false)'] }, 'K6'],
-  ['守りを 外す', { xlsxEdit: ['if (守る(addr)) {', 'if (false) {'] }, 'K7'],
+  ['守りを 外す', { xlsxEdit: ['if (!答えだけ && 守る(addr)) {', 'if (false) {'] }, 'K7'],
+  ['答えも 守りで 飛ばす', { xlsxEdit: ['var 答えだけ = !!(cells[addr] && cells[addr].答え && !cells[addr].消す);', 'var 答えだけ = false;'] }, 'K17'],
 ];
 
 if (process.argv.includes('--self-test')) {
