@@ -460,6 +460,7 @@ const FILES = [
   ['mado-no-kazu-to-kaita-kazu-webkit.mjs'],  // ★窓に 出る 数と 本当に 書き込まれた 数が 合うか★（1マス→窓3044の 実物・2026-09-25）
   ['naoshite-hozon-webkit.mjs'],  // ★お客さんが 入力値を 直して 書き出せるか★（記録8 で 1冊 出なかった・2026-09-25）
   ['akimasu-ni-utsu-webkit.mjs'],  // ★空いて いる マスに 打って 書き出せるか★（行ごと 無い 所で 1冊も 出なかった・2026-09-26）
+  ['obi-shitagaki-hozon-webkit.mjs'],  // ★開いた 本の 最初の 1打ちを 帯で 空の マスに 打っても 書き出しに 入る★（12-20 c0g v5.2・前は 控えに 下書きが 入り 黙って 落ちた）
   ['xlsx-akimasu-ni-utsu-webkit.mjs'],  // ★開いた .xlsx の 無い マスに 打って 書き出せる・打つ 道 以外は 帯で 止める★（12-20 c0g T8・前は 1冊も 出なかった）
   ['webkit-hashiru.test.mjs'],  // ★どの webkit の 見張りも CI の どこかで 本当に 走るか★（19本中 15本が どこでも 走って いなかった・2026-10-04）
   ['webkit-hashiru.test.mjs', '--self-test'],  //   ＝★webkit.yml から 名簿の 段を 消すと 赤★
