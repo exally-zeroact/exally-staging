@@ -1279,8 +1279,29 @@
   }
 
   /** .xlsx 用に A1 形式へ直す。★式のセルは <v>(答え)をうちの計算結果で埋める★ */
-  function collectValues(sh) {
-    var cells = {}, X = root.XLSX, ch = changedCells(sh);
+  /* ══ ★★打った 日付・1,234 を Excel と 同じ 数に する 候補★★（2026-12-20 c0h-D v7・紙 sadame_exally_c0h_D_v7）══
+       前は 開いた .xlsx に 打った 2026/8/1・1,234 が 字で 書かれ、Excel の SUM が 黙って 飛ばした（お金が 抜ける）。
+       ★形は 実Excel COM で 測った 2つだけ★＝日付（通し日 61＝1900/3/1 以上）と 桁区切り（ー ― － を 含まない）。
+       ★数に するかは 書く 側（xlsx-edit.js 数ならを当てる）が ファイルの 本当の 書式で 決める★＝ここは 候補を 渡すだけ。
+       返す 物：null＝候補で ない／{失敗:true}＝道具が 無い・投げた（数えて 帯で 言う）／{n, 形, 書式} */
+  function 数ならの値(v) {
+    var s = String(v);
+    if (!/[0-9０-９]/.test(s) || !/[\/\-,，]/.test(s)) return null;   /* ★日付・桁区切りの 形で ない 字は 見ない★ */
+    try {
+      var G = root.GridXlsx, T = root.TypedValue;
+      if (!G || !T || typeof G.asValue !== 'function' || typeof G.dateFmtFor !== 'function' || typeof T.parseTyped !== 'function') return { 失敗: true };
+      var df = G.dateFmtFor(s);
+      if (df) {
+        var n = G.asValue(s);
+        return (typeof n === 'number' && isFinite(n) && n >= 61) ? { n: n, 形: 'date', 書式: df } : null;   /* ★1900/2/29 以前は 字（D2）★ */
+      }
+      if (/[ー―－]/.test(s)) return null;   /* ★ー１２３ は Excel では 字（m9）★ */
+      var tv = T.parseTyped(s);
+      return (tv && tv.grouped && typeof tv.num === 'number' && isFinite(tv.num)) ? { n: tv.num, 形: 'grouped', 書式: tv.numFmt || '#,##0' } : null;
+    } catch (e) { return { 失敗: true }; }
+  }
+  function collectValues(sh, opts) {
+    var cells = {}, X = root.XLSX, ch = changedCells(sh), 元の板 = !!(opts && opts.元の板);
     Object.keys(ch).forEach(function (k) {
       var p = k.split(','), val = ch[k];
       /* ★消した マス（''）は 一番 先★（c0j-a S-B）＝字の 道で {v:'',t:'s'} に しない */
@@ -1302,8 +1323,19 @@
         var c0 = sh.data[k] || {}, 式 = typeof c0.f === 'string' && c0.f.charAt(0) === '=';
         if ((式 && !c0.d字) || typeof val === 'number') 誤り = '#NUM!';
       }
-      cells[X.utils.encode_cell({ r: parseInt(p[0], 10), c: parseInt(p[1], 10) })] =
-        誤り ? { v: 誤り, t: 'e' } : (num !== null ? { v: num, t: 'n' } : { v: String(val), t: 's' });
+      var sp0 = 誤り ? { v: 誤り, t: 'e' } : (num !== null ? { v: num, t: 'n' } : { v: String(val), t: 's' });
+      /* ★c0h-D W2★ 字に なる 物だけ・元の 板だけ（足した 板は 今日の まま）・式／溢れで ない。
+           ★画面の 書式では 絞らない★（v7.1・12-20 席37）＝空いた マスに 打つと 画面が 自動で yyyy/m/d・#,##0 を 付ける（WebKit 実測 gd/run.txt 0,3）
+           ので 絞ると 一番 多い 道が 黙って 字の まま。ファイルの 書式・画面の 書式の 食い違いは 書く 側（数ならを当てる）が 見て 数える */
+      if (元の板 && sp0.t === 's') {
+        var c3 = sh.data[k] || {};
+        var 式3 = typeof c3.f === 'string' && c3.f.charAt(0) === '=';
+        if (!式3 && !溢れのマスか(c3)) {
+          var 候補 = 数ならの値(val);
+          if (候補) sp0.数なら = 候補;
+        }
+      }
+      cells[X.utils.encode_cell({ r: parseInt(p[0], 10), c: parseInt(p[1], 10) })] = sp0;
     });
     /* ★c0h v2★ 画面の 表示形式を 添える（書くのは ファイルの 書式が 標準の マスだけ＝xlsx-edit.js 書式のs） */
     Object.keys(cells).forEach(function (a1) {
@@ -1355,7 +1387,7 @@
         if (opened.sheetNames.indexOf(sh.name) < 0) return;      // 足した 板は 上で 入れた
         chain = chain.then(function () {
           /* ★c0g v5.1 §1★ ファイルに 無い マスを 足して よいのは 客が 打った 箱が その まま 在る マスだけ（他は 声を 出して 止める） */
-          return root.XlsxEdit.setValues(book, sh.name, collectValues(sh), { 足してよい: function (a1) { return 打った箱か(sh, a1); } });
+          return root.XlsxEdit.setValues(book, sh.name, collectValues(sh, { 元の板: true }), { 足してよい: function (a1) { return 打った箱か(sh, a1); } });
         });
       });
       return chain.then(function () { return root.XlsxEdit.save(book); }).then(function (出) {
@@ -1365,6 +1397,7 @@
           出.消せなかった数 = (book.書けなかった || []).length;
           出.書式を書いた数 = book.書式を書いた数 || 0;   /* ★c0h v2 §4★ 別の 欄（消せなかった 数に 混ぜない） */
           出.書式を書けなかった数 = (book.書式を書けなかった || []).length;
+          出.型を直せなかった数 = (book.型を直せなかった || []).length;   /* ★c0h-D W5★ 日付・1,234 を 数に 直せず 字で 書いた 数 */
           書式の数えを添える(出, sheets, { kind: 'xlsx',
             書いた所: 組にする(book.書式を書いた所, function (x) { return x; }),
             書けなかった所: 組にする(book.書式を書けなかった, function (x) { return x.sheet + '|' + x.addr; }) });
@@ -1686,12 +1719,16 @@
     /* ★c0h-L §7★ c0h の 文は 置き換えた（書けなかった 表示形式は A か B に 入る・二重に 言わない） */
     var 書式句 = 書式の句(r);
     句 = 句.concat(書式句);
+    /* ★c0h-D W5★ 日付・1,234 を 数に 直せず 字で 書いた（Excel の 合計に 入らない）＝黙らない */
+    var 型数 = r.型を直せなかった数 || 0;
+    if (型数) 句.push(型数 + 'か所は 数・日付に 直せず 字で 書きました（Excel で 打ち直して下さい）');
     var 尾 = 書式数 > 0 ? '値と 表示形式（' + 書式数 + 'か所）を 書き換えました。' : '値だけ書き換えました。';
     var 頭 = 書いた > 0 ? 書いた + 'か所 直して 書き出しました' : '書き出しました（書けた マスは ありません）';
     return {
       書いた数: 書いた, 頭: 頭, 句: 句, 書けなかった: 式数 + 値数 + 守り数 + 式上, 書式を書いた数: 書式数, 書式を書けなかった数: 書式不可,
       書式が入らない数: r.書式が入らない数 || 0, 表示形式を書けない数: r.表示形式を書けない数 || 0, 書式を数えられなかった: !!r.書式を数えられなかった,
-      種: 書式句.length ? 'warn' : '',
+      型を直せなかった数: 型数,
+      種: (書式句.length || 型数) ? 'warn' : '',
       文: '<span class="toast-h">' + 頭 + '</span>'
         + '<b>元のファイルは変わっていません</b>。同じ名前で1本 書き出しました。'
         + 句.map(function (x) { return '<span class="toast-n">' + x + '</span>'; }).join('')

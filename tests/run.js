@@ -374,6 +374,8 @@ const FILES = [
   ['kaita-masu-shoshiki.test.mjs', '--self-test'],
   'kaku-shirase.test.mjs',                      // ★開いた ファイルの 保存で 入らない 書式の 変更（太字・色・罫線・xlsb の 日付の 表示形式）を 数えて 窓・帯で 言う（c0h-L・2026-12-20）
   ['kaku-shirase.test.mjs', '--self-test'],
+  'kata-de-kaku.test.mjs',                       // ★開いた .xlsx の 標準の マスに 打った 日付・1,234 を 数で 書く・ファイルの 書式・1904・styles 無し 等は 字＋数えて 帯で 言う（c0h-D・2026-12-20・前は 字で 書かれ Excel の SUM が 黙って 飛ばした）
+  ['kata-de-kaku.test.mjs', '--self-test'],
   'shiki-no-ue.test.mjs',                       // ★開いた .xlsx で 式の マスに 値を 打つと 保存で 式を 外す・calcChain を 外す・共有の式の元/配列は 書かず 数える（12-19 c0j-b・前は <f> が 残り Excel が 計算し直して 打った 値が 消えた）
   ['shiki-no-ue.test.mjs', '--self-test'],
   ['mugen-wo-kakanai.test.mjs', '--self-test'],
@@ -468,6 +470,7 @@ const FILES = [
   ['akimasu-ni-utsu-webkit.mjs'],  // ★空いて いる マスに 打って 書き出せるか★（行ごと 無い 所で 1冊も 出なかった・2026-09-26）
   ['obi-shitagaki-hozon-webkit.mjs'],  // ★開いた 本の 最初の 1打ちを 帯で 空の マスに 打っても 書き出しに 入る★（12-20 c0g v5.2・前は 控えに 下書きが 入り 黙って 落ちた）
   ['xlsx-akimasu-ni-utsu-webkit.mjs'],  // ★開いた .xlsx の 無い マスに 打って 書き出せる・打つ 道 以外は 帯で 止める★（12-20 c0g T8・前は 1冊も 出なかった）
+  ['kata-de-kaku-webkit.mjs'],  // ★開いた .xlsx に 打った 日付・1,234 を Excel と 同じ 数で 書く・書けない 所は 帯で 言う（12-20 c0h-D・前は 字で 書かれ SUM が 飛ばした）
   ['webkit-hashiru.test.mjs'],  // ★どの webkit の 見張りも CI の どこかで 本当に 走るか★（19本中 15本が どこでも 走って いなかった・2026-10-04）
   ['webkit-hashiru.test.mjs', '--self-test'],  //   ＝★webkit.yml から 名簿の 段を 消すと 赤★
   ['kakareta-ji-webkit.mjs'],  //★画面に 描かれた 字（render の fillText）が 実Excel と 同じか★（書式付きの 0 が 描かれて いなかった・2026-10-04）
