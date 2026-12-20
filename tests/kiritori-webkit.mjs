@@ -108,9 +108,14 @@ function 道具(page, T) {
     return { x: b.left + colX(c) + cW(c) / 2, y: b.top + rowY(r) + rH(r) / 2 };
   }, [r, c]);
   const 押す = async (r, c) => {
-    const p = await 位置(r, c); await page.mouse.click(p.x, p.y); await page.waitForTimeout(120);
-    const s = await page.evaluate(() => [selR1, selC1]);
-    if (s[0] !== r || s[1] !== c) T('押した マス ' + r + ',' + c, false, '選ばれたのは ' + s);
+    /* ★CI の 遅い 機械では 本を 開いた 直後の 1回目が 外れる 事が ある（12-21 P7）＝待って 押し直す・3回 外れたら 赤★ */
+    let s = null;
+    for (let k = 0; k < 3; k++) {
+      const p = await 位置(r, c); await page.mouse.click(p.x, p.y); await page.waitForTimeout(120 + k * 400);
+      s = await page.evaluate(() => [selR1, selC1]);
+      if (s[0] === r && s[1] === c) return;
+    }
+    T('押した マス ' + r + ',' + c, false, '選ばれたのは ' + s);
   };
   const 選ぶ = async (r1, c1, r2, c2) => { await 押す(r1, c1); await page.evaluate(([r2, c2]) => { selR2 = r2; selC2 = c2; render(); }, [r2, c2]); };
   const 鍵 = async (k) => { await page.keyboard.press(k); await page.waitForTimeout(200); };
@@ -216,7 +221,8 @@ const 場面 = [
     await d.押す(0, 0); await d.鍵('Control+x'); await d.断る('R4', 3, 3);
   }],
   ['R5 名前（シート名なし）', async (page, d, T) => {
-    await d.入れる(0, 0, '5'); await page.evaluate(() => 名前の箱.足す('nm2', '$A$1', null));
+    /* ★名は 番地の 形に しない（nm2＝NM列2行 は 名前の箱 も 実Excel も 断る＝名前が 入らず 試験が 空振りした・12-21）★ */
+    await d.入れる(0, 0, '5'); T('R5 名前が 入った', await page.evaluate(() => 名前の箱.足す('nmb', '$A$1', null).ok === true), '');
     await d.押す(0, 0); await d.鍵('Control+x'); await d.断る('R5', 3, 3);
   }],
   ['R6 条件付き書式', async (page, d, T) => {
