@@ -519,7 +519,9 @@
            が起きる（実物14シート・2万セルで実際に起きた 2026-08-09）。 */
         base: base,
         字の控え: 字の控え,
-        控えの板: 控えの板, 式の控え: 式の控え, 溢れの控え: 溢れの控え,   /* ★c0j-a★ */        /* ★'板|行,列' ⇒ 控えが 字の マス（c2）★ */
+        控えの板: 控えの板, 式の控え: 式の控え, 溢れの控え: 溢れの控え,   /* ★c0j-a★ */
+        /* ★c0h-L §1★ 開いた 時の 書式の 印（'板|行,列'）。rebaseSheet では 取り直さない。取れなければ null＝数える 時に「数えられません」（0と 言わない・O-d） */
+        書式の控え: 書式の控えを取る(out),        /* ★'板|行,列' ⇒ 控えが 字の マス（c2）★ */
         tableRefs: trStats,       // ★何本 直したか（見張りと報告が読む。画面には出さない）
         /* ★★`.xlsb` の 板を どちらで 当てたか★★（2026-09-21）
              '名前' ＝ `workbook.bin` の 並び ⇒ rId ⇒ rels ⇒ 部品名 を ★引いた★
@@ -1363,6 +1365,9 @@
           出.消せなかった数 = (book.書けなかった || []).length;
           出.書式を書いた数 = book.書式を書いた数 || 0;   /* ★c0h v2 §4★ 別の 欄（消せなかった 数に 混ぜない） */
           出.書式を書けなかった数 = (book.書式を書けなかった || []).length;
+          書式の数えを添える(出, sheets, { kind: 'xlsx',
+            書いた所: 組にする(book.書式を書いた所, function (x) { return x; }),
+            書けなかった所: 組にする(book.書式を書けなかった, function (x) { return x.sheet + '|' + x.addr; }) });
         }
         return 出;
       });
@@ -1482,6 +1487,7 @@
           出.触れなかった数 = 触れなかった数;
           出.非有限式数 = 非有限式数; 出.書けない値数 = 書けない値数; 出.書いた数 = 書いた数; 出.印 = 印;
           出.飛ばした数 = 飛ばした数; 出.式の上数 = 式の上数; 出.変えた = touched.length > 0;   /* ★c0j-c1 v2 S1★ 帯の 言葉は 数で 決める */
+          書式の数えを添える(出, sheets, { kind: 'xlsb' });   /* ★c0h-L★ xlsb は 書式を 書かない */
         }
         return 出;
       }
@@ -1534,6 +1540,127 @@
   /* ══ ★★書き出した 後の 帯の 言葉★★ ══（2026-12-19 c0a-xlsb）＝book.html が 使う（ここで 試験 できる 様に 純な 関数）
        書いた数＝xlsb は 本当に 書いた 数（res.書いた数）・他は 直した 数（total）
        言う 事は ★印が 本当に 立ったか★ で 分ける */
+  /* ══ ★c0h-L★ 書式の 変更が ファイルに 入らない 数（紙 sadame_exally_c0h_L_v2_2026-12-20）══
+       FMT_KEYS＝book.html fillFromEdge と 同じ 1つの 一覧（§2）。書式の外の鍵＝書式のキー（book.html）にだけ 在る 物も 印に 入れる */
+  var FMT_KEYS = ['numFmt', 'bold', 'italic', 'underline', 'strike', 'align', 'color', 'bgColor', 'wrap', 'indent', 'fontSize', 'border', 'fontName', '向き'];
+  var 書式の外の鍵 = ['bg', 'valign', 'borderTop', 'borderBottom', 'borderLeft', 'borderRight'];
+  function 線が無いか(x) {
+    if (x === undefined || x === null || x === '' || x === 0 || x === false || x === 'none' || x === '0') return true;
+    if (typeof x === 'object') { var st = x.style; return Object.keys(x).length === 0 || st === 0 || st === 'none' || st === '' || st === undefined && x.color === undefined; }
+    return false;
+  }
+  /** §3 正規化した 書式（物）。無ければ {} */
+  function 書式の形(cell, 板) {
+    var o = {};
+    if (!cell || typeof cell !== 'object') return o;
+    var 鍵 = FMT_KEYS.concat(書式の外の鍵);
+    for (var i = 0; i < 鍵.length; i++) {
+      var k = 鍵[i], x = cell[k];
+      if (x === undefined || x === null || x === false || x === '') continue;
+      if (k === 'numFmt') { if (String(x).toLowerCase() === 'general' || cell._自動書式 === true) continue; }
+      if (k === 'border' || /^border[A-Z]/.test(k)) {
+        if (typeof x === 'object') {
+          var b = {};
+          Object.keys(x).sort().forEach(function (sd) { if (!線が無いか(x[sd])) b[sd] = x[sd]; });
+          if (!Object.keys(b).length) continue;
+          x = b;
+        } else if (線が無いか(x)) continue;
+      }
+      if (k === 'color' || k === 'bgColor' || k === 'bg') x = String(x).toLowerCase();
+      if (k === 'fontSize' && +x === +((板 && 板.既定の字大) || 11)) continue;
+      if (k === 'fontName' && 板 && 板.既定の字体名 && x === 板.既定の字体名) continue;
+      o[k] = x;
+    }
+    return o;
+  }
+  function 並べた字(x) {
+    if (x === null || typeof x !== 'object') return JSON.stringify(x);
+    return '{' + Object.keys(x).sort().map(function (k) { return JSON.stringify(k) + ':' + 並べた字(x[k]); }).join(',') + '}';
+  }
+  function 書式の印(cell, 板) { var o = 書式の形(cell, 板); return Object.keys(o).length ? 並べた字(o) : ''; }
+  function 書式の控えを取る(grids) {
+    try {
+      var 控 = {};
+      (grids || []).forEach(function (g) {
+        var 板控 = 控[g.name] = {};
+        Object.keys((g && g.data) || {}).forEach(function (k) { var s = 書式の印(g.data[k], g); if (s) 板控[k] = s; });
+      });
+      return 控;
+    } catch (e) { return null; }
+  }
+  /** ★§5 §6★ A＝書式の 変更で ファイルに 入らない マス／B＝打った 時に 自動で 付いた 表示形式を 書けない マス
+      opt.kind 'xlsx'|'xlsb'／opt.前＝保存の 前（窓）＝表示形式だけの 違いは 書けるかも＝数えない（xlsb は 書けないので 数える）
+      opt.書いた所・書けなかった所＝'板|A1' の 物。★投げる 時は 投げる★（呼ぶ 側が「数えられません」と 言う・0に しない） */
+  function 書式の変更を数える(sheets, opt) {
+    opt = opt || {};
+    if (!opened || !opened.書式の控え) throw new Error('書式の 控えが ありません');
+    var 控 = opened.書式の控え, X = root.XLSX, A = 0, B = 0;
+    var 書いた所 = opt.書いた所 || {}, 書けなかった所 = opt.書けなかった所 || {}, xlsb = opt.kind === 'xlsb';
+    (sheets || []).forEach(function (sh) {
+      var 板控 = 控[sh.name] || {}, data = sh.data || {}, 見た = {};
+      var 鍵 = Object.keys(data).concat(Object.keys(板控));
+      for (var i = 0; i < 鍵.length; i++) {
+        var k = 鍵[i];
+        if (見た[k]) continue; 見た[k] = true;
+        var 今 = 書式の印(data[k], sh), 前 = 板控[k] || '';
+        if (今 === 前) continue;
+        var 今o = 書式の形(data[k], sh), 前o = 前 ? JSON.parse(前) : {};
+        delete 今o.numFmt; delete 前o.numFmt;
+        if (並べた字(今o) === 並べた字(前o)) {   /* 表示形式だけの 違い */
+          if (opt.前 && !xlsb) continue;
+          var p = k.split(','), a1 = X.utils.encode_cell({ r: +p[0], c: +p[1] });
+          if (書いた所[sh.name + '|' + a1]) continue;
+        }
+        A++;
+      }
+      if (opt.前) return;
+      var ch = changedCells(sh);
+      Object.keys(ch).forEach(function (k) {
+        var c = data[k];
+        if (ch[k] === '' || !c || c._自動書式 !== true || !c.numFmt || String(c.numFmt).toLowerCase() === 'general') return;
+        if (xlsb) { B++; return; }
+        var p = k.split(','), a1 = X.utils.encode_cell({ r: +p[0], c: +p[1] });
+        if (書けなかった所[sh.name + '|' + a1]) B++;
+      });
+    });
+    return { A: A, B: B };
+  }
+  /** 保存の 答えに A・B を 添える（★数えが 投げたら 書式を数えられなかった＝true★・保存は 続ける §10） */
+  function 書式の数えを添える(出, sheets, opt) {
+    if (!出 || typeof 出 !== 'object') return 出;
+    try {
+      var n = 書式の変更を数える(sheets, opt);
+      出.書式が入らない数 = n.A; 出.表示形式を書けない数 = n.B;
+    } catch (e) { 出.書式を数えられなかった = true; }
+    return 出;
+  }
+  function 組にする(list, f) { var o = {}; (list || []).forEach(function (x) { o[f(x)] = true; }); return o; }
+  /** §7 言葉は ここ 1か所（帯・何も変えない 時・窓） */
+  function 書式の句(r) {
+    r = r || {};
+    var 句 = [];
+    if (r.書式を数えられなかった) { 句.push('書式の 変更を 数えられませんでした（保存されて いない かも しれません）'); return 句; }
+    if (r.書式が入らない数 > 0) 句.push(r.書式が入らない数 + 'か所の 書式（表示形式・太字・色・罫線など）の 変更は この ファイルに 保存できません');
+    if (r.表示形式を書けない数 > 0) 句.push(r.表示形式を書けない数 + 'か所は 打った 日付・%などの 表示形式を 書けません（Excel では ファイルの 表示形式で 出ます）');
+    return 句;
+  }
+  /** §8 窓の 1行（保存の 前）。数えが 投げたら その 旨（黙って 落とさない） */
+  function 書式の窓の行(sheets) {
+    var n;
+    try { n = 書式の変更を数える(sheets, { kind: opened && opened.kind, 前: true }); }
+    catch (e) { return '書式の 変更を 数えられませんでした'; }
+    return n.A > 0 ? n.A + 'か所の 書式（太字・色・罫線など）の 変更は 入りません' : '';
+  }
+  /** §9 何も 変えない 道の 言葉 */
+  function 変えない時の言葉(r) {
+    var 句 = 書式の句(r);
+    if (!句.length) return { 文: '<span class="toast-h">変える所はありません</span>元のまま書き出しました（1バイトも変えていません）', ms: 4000, 種: '', 書式: false };
+    var 文 = r.書式を数えられなかった
+      ? '<span class="toast-h">変える 値は ありません</span>元のまま 書き出しました。<span class="toast-n">' + 句[0] + '</span>'
+      : '<span class="toast-h">変える 値は ありません</span>元のまま 書き出しました。<span class="toast-n">' + r.書式が入らない数 + 'か所の 書式の 変更は この ファイルに 保存できません</span>';
+    return { 文: 文, ms: 5000 + 3000 * 句.length, 種: 'warn', 書式: true };
+  }
+
   function 保存の言葉(res, total) {
     var r = res || {};
     var 書いた = typeof r.書いた数 === 'number' ? r.書いた数 : total;
@@ -1556,11 +1683,15 @@
     if (守り数) 句.push(守り数 + 'か所は 共有の式の元・配列の式の中なので 書けません（ファイルは 前の まま）');
     /* ★c0h v2 §4★ 表示形式 */
     var 書式数 = r.書式を書いた数 || 0, 書式不可 = r.書式を書けなかった数 || 0;
-    if (書式不可) 句.push(書式不可 + 'か所は 表示形式を 書けません（値は 書きました）');
+    /* ★c0h-L §7★ c0h の 文は 置き換えた（書けなかった 表示形式は A か B に 入る・二重に 言わない） */
+    var 書式句 = 書式の句(r);
+    句 = 句.concat(書式句);
     var 尾 = 書式数 > 0 ? '値と 表示形式（' + 書式数 + 'か所）を 書き換えました。' : '値だけ書き換えました。';
     var 頭 = 書いた > 0 ? 書いた + 'か所 直して 書き出しました' : '書き出しました（書けた マスは ありません）';
     return {
       書いた数: 書いた, 頭: 頭, 句: 句, 書けなかった: 式数 + 値数 + 守り数 + 式上, 書式を書いた数: 書式数, 書式を書けなかった数: 書式不可,
+      書式が入らない数: r.書式が入らない数 || 0, 表示形式を書けない数: r.表示形式を書けない数 || 0, 書式を数えられなかった: !!r.書式を数えられなかった,
+      種: 書式句.length ? 'warn' : '',
       文: '<span class="toast-h">' + 頭 + '</span>'
         + '<b>元のファイルは変わっていません</b>。同じ名前で1本 書き出しました。'
         + 句.map(function (x) { return '<span class="toast-n">' + x + '</span>'; }).join('')
@@ -1576,7 +1707,8 @@
     /* ★1つも変わっていないなら、元のバイト列をそのまま返す★
        作り直さないのが いちばん安全（1バイトも動かない）。 */
     if (!anyChanged(sheets)) {
-      return Promise.resolve({ bytes: opened.bytes, log: { compressed: 0, stored: 0, why: '', noChange: true } });
+      /* ★c0h-L §9★ 値は 変えない＝バイトは 元の まま。書式の 変更が 在れば 数えて 添える */
+      return Promise.resolve(書式の数えを添える({ bytes: opened.bytes, log: { compressed: 0, stored: 0, why: '', noChange: true } }, sheets, { kind: opened.kind }));
     }
     return (opened.kind === 'xlsb' ? saveXlsb(sheets) : saveXlsxLike(sheets));
   }
@@ -1607,6 +1739,9 @@
     baselineOf: baselineOf, changedCells: changedCells, valueOf: valueOf, withWeekday: withWeekday,
     anyChanged: anyChanged, normForCompare: normForCompare, rebaseSheet: rebaseSheet,
     字のマスか: 字のマスか, 保存の言葉: 保存の言葉,
+    /* ★c0h-L★ */
+    書式の鍵: FMT_KEYS, 書式の外の鍵: 書式の外の鍵, 書式の印: 書式の印, 書式の変更を数える: 書式の変更を数える,
+    書式の句: 書式の句, 書式の窓の行: 書式の窓の行, 変えない時の言葉: 変えない時の言葉,
     MSG_XLS: MSG_XLS,
     MSG_VBA: MSG_VBA,
   };

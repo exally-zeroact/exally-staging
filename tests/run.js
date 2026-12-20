@@ -372,6 +372,8 @@ const FILES = [
   ['xlsb-shiki-no-ue-oto.test.mjs', '--self-test'],
   'kaita-masu-shoshiki.test.mjs',               // ★開いた .xlsx で 書いた マスの 画面の 表示形式（日付・%・桁）を 保存で 書く・ファイルの 書式が 標準の マスだけ・書けない 数は 言う（12-20 c0h・前は 2026/8/1 が 46235 で 保存された）
   ['kaita-masu-shoshiki.test.mjs', '--self-test'],
+  'kaku-shirase.test.mjs',                      // ★開いた ファイルの 保存で 入らない 書式の 変更（太字・色・罫線・xlsb の 日付の 表示形式）を 数えて 窓・帯で 言う（c0h-L・2026-12-20）
+  ['kaku-shirase.test.mjs', '--self-test'],
   'shiki-no-ue.test.mjs',                       // ★開いた .xlsx で 式の マスに 値を 打つと 保存で 式を 外す・calcChain を 外す・共有の式の元/配列は 書かず 数える（12-19 c0j-b・前は <f> が 残り Excel が 計算し直して 打った 値が 消えた）
   ['shiki-no-ue.test.mjs', '--self-test'],
   ['mugen-wo-kakanai.test.mjs', '--self-test'],
