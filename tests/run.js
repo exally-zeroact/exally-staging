@@ -195,6 +195,8 @@ const FILES = [
   ['mobile-labels.test.mjs', '--self-test'],
   'grid-sort.test.mjs',                   // ★並べ替え(実Excelを COM で動かして測った並び順・見出し判定・式の運ばれ方)
   ['grid-sort.test.mjs', '--self-test'],
+  'shift-formula-book.test.mjs',           // ★式を写す・埋める・貼る・並べ替えの 参照のずれ＝実Excel の COM 真値（12-21 KIERU-2b-1・前は =LOG10(A1)→=LOH11(B2)・='Q1'!→'R2'! で 本番も）
+  ['shift-formula-book.test.mjs', '--self-test'],
   'grid-filter.test.mjs',                 // ★絞り込み(実Excelで実測: 行は消えず隠れるだけ・★合計は変わらない★)
   ['grid-filter.test.mjs', '--self-test'],
   'grid-freeze.test.mjs',                 // ★ウィンドウ枠の固定(実Excelで実測)＋描き方を触った後に 前からある物が壊れていないか

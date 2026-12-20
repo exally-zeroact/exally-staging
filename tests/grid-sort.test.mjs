@@ -209,7 +209,7 @@ if (SELF) {
        ★壊す 先も 一緒に 移す★（古いままだと ★素通り★＝見張りが 眠る） */
     ['lib/ctx-menu.js', '右クリックの 昇順を消す',
       (s) => s.split("画面: 'sortRange'").join("画面: 'ctxCopy'")],
-    ['book.html', '★式を移った先の行に読み替えない★（相対参照が壊れる）', (s) => s.replace('next.f = shiftFormula(src.f, ずれ, 0);', 'next.f = src.f;')],
+    ['book.html', '★式を移った先の行に読み替えない★（相対参照が壊れる）', (s) => s.replace('next.f = shiftFormula(src.f, ずれ, 0, {シート名つきは動かさない:true});', 'next.f = src.f;')],
     ['book.html', '見出しを いつも動かす', (s) => s.replace('var 先頭 = rng.r1 + (見出し ? 1 : 0);', 'var 先頭 = rng.r1;')],
     ['book.html', '表を広げず 1セルだけ並べ替える', (s) => s.replace('rng = GridSort.region(中身がある, selR1, selC1, ROWS-1, COLS-1);', 'rng = { r1:selR1, c1:selC1, r2:selR1, c2:selC1 };')],
     ['book.html', '取り消しの控えを取らない', (s) => s.replace('  _pushRowColUndo();                       /* ★1回の取り消しで丸ごと戻せる★ */', '')],
