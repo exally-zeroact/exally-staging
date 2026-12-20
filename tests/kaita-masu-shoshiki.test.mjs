@@ -89,7 +89,7 @@ async function 読み戻す(bytes) {
   const st = z.has('xl/styles.xml') ? await z.text('xl/styles.xml') : '';
   const xfs = (st.match(/<cellXfs\b[^>]*>([\s\S]*?)<\/cellXfs>/) || ['', ''])[1].match(/<xf\b[^>]*?(?:\/>|>[\s\S]*?<\/xf>)/g) || [];
   const 自前 = {};
-  (st.match(/<numFmt\b[^>]*\/>/g) || []).forEach((n) => { 自前[n.match(/numFmtId="(\d+)"/)[1]] = n.match(/formatCode="([^"]*)"/)[1].replace(/&quot;/g, '"').replace(/&amp;/g, '&'); });
+  (((st.match(/<numFmts\b[^>]*>([\s\S]*?)<\/numFmts>/) || ['', ''])[1]).match(/<numFmt\b[^>]*\/>/g) || []).forEach((n) => { 自前[n.match(/numFmtId="(\d+)"/)[1]] = n.match(/formatCode="([^"]*)"/)[1].replace(/&quot;/g, '"').replace(/&amp;/g, '&'); });
   const s番 = (xml, a) => { const m = xml.match(new RegExp('<c\\b[^>]*?\\br="' + a + '"[^>]*?(?:/>|>)')); if (!m) return null; const s = m[0].match(/\ss="(\d+)"/); return s ? +s[1] : 0; };
   const 書式 = (xml, a) => { const s = s番(xml, a); if (s === null) return null; const x = xfs[s] || ''; const id = +((x.match(/numFmtId="(\d+)"/) || [])[1] || 0); return id >= 164 ? 自前[id] : id; };
   return { z, 板, st, xfs, 自前, s: (a) => s番(板, a), 書式: (a) => 書式(板, a), 書式に: (xml, a) => 書式(xml, a),
@@ -243,6 +243,20 @@ async function 試す(壊し) {
     eq(違う.join(' / '), '', '違う 字');
   });
 
+  await T('H10 条件付き書式（dxf）の 表示形式の 番号は 使い回さない（本番前 taiketsu 止め・実Excel の dxf は 19 に yyyy/m/d）', async () => {
+    const 板 = STYLES.replace('<cellStyles', '<dxfs count="1"><dxf><numFmt numFmtId="19" formatCode="yyyy/m/d"/></dxf></dxfs><cellStyles')
+      .replace('</cellStyles>', '</cellStyles>');
+    const 元 = ZipSurgeon.read(await 手本());
+    元.replaceText('xl/styles.xml', 板);
+    const r = await 開く((await 元.build()).bytes);
+    打つ(BookOpen, r.sheets[0], '0,0', 46235, 'yyyy/m/d', '2026/8/1');
+    const res = await BookOpen.saveOpened(r.sheets);
+    const o = await 読み戻す(res.bytes);
+    eq(o.書式('A1'), 'yyyy/m/d', 'A1 は 自前の yyyy/m/d（19 で ない）');
+    eq(Object.keys(o.自前).sort().join(','), '176,177', '自前は 177 を 足す');
+    eq(/<dxf><numFmt numFmtId="19" formatCode="yyyy\/m\/d"\/><\/dxf>/.test(o.st), true, 'dxf は そのまま');
+  });
+
   return 失敗;
 }
 
@@ -257,6 +271,7 @@ if (process.argv.includes('--self-test')) {
     ['§4 言葉を 値だけの まま', { bookOpen: ["var 尾 = 書式数 > 0 ?", "var 尾 = false ?"] }, 'H6'],
     ['§4 styles 無しで 数えない', { xlsxEdit: ["if (!書 || 書.無い || 書.読めない) { 書式の数え(book, addr, sheet, '書式の 部品が 読めない'); return null; }", 'if (!書 || 書.無い || 書.読めない) return null;'] }, 'H8'],
     ['§5 Excel に 無い 字を 直さない', { xlsxEdit: ['    if (Object.prototype.hasOwnProperty.call(Excelの字, fmt)) fmt = Excelの字[fmt];\n', ''] }, 'H9'],
+    ['dxf の 番号を 使い回す', { xlsxEdit: ['re = /<numFmt\\b[^>]*\\/>/g;\n      while ((m = re.exec(中))) {', 're = /<numFmt\\b[^>]*\\/>/g;\n      while ((m = re.exec(xml))) {'] }, 'H10'],
     ['collectValues が 書式を 渡さない', { bookOpen: ['sp.書式 = c2.numFmt;', 'void 0;'] }, 'H1'],
   ];
   let 悪 = 0;
@@ -270,6 +285,6 @@ if (process.argv.includes('--self-test')) {
   process.exit(悪 ? 1 : 0);
 } else {
   const 落ち = await 試す();
-  console.log('kaita-masu-shoshiki: ' + (9 - 落ち.length) + ' 緑 / ' + 落ち.length + ' 赤');
+  console.log('kaita-masu-shoshiki: ' + (10 - 落ち.length) + ' 緑 / ' + 落ち.length + ' 赤');
   process.exit(落ち.length ? 1 : 0);
 }
