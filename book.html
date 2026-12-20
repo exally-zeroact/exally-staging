@@ -13309,6 +13309,7 @@ function _切り取りを貼る(){
   var 切=copyBuffer.切り取り;
   hideCtxMenu();
   if(切.済み) return;
+  if(切.離れた){ copyBuffer=null; notify('窓を 離れたので 切り取りを やめました。もう一度 切り取って 下さい（何も 書いていません）'); return; }   /* ★S-A★ */
   var b=copyBuffer, h=b.r2-b.r1+1, w=b.c2-b.c1+1;
   /* ① 死んだ 印（板が 無い・後で 直した）＝何も せず 済み */
   if(sheets.indexOf(切.板)<0 || undoStack.length!==切.番 || undoStack[undoStack.length-1]!==切.頂 ||
@@ -22419,8 +22420,9 @@ function _閉じた後の的を戻す(){
   }
   if (奪ってよい) ci.focus();
 }
-/* ★CUT-1★ 窓を 離れたら 切り取りを 捨てる（生きていても 済みでも）＝戻って Ctrl+V は OS の 貼り付け（外で 写した 物）。元は 消していないので 失う 物は 無い */
-window.addEventListener('blur', function(){ if (copyBuffer && copyBuffer.切り取り) copyBuffer = null; });
+/* ★CUT-1★ 窓を 離れたら：済みは 捨てる／生きた 切り取りは 印（離れた）だけ＝戻って 次の 貼り付けは 断って 知らせる（何も 書かない）。
+   ★捨てると 戻った Ctrl+V が OS の 古い 字（前に 外で 写した 物）を 貼り先に 書く★（12-21 本番前 taiketsu S-A）。断った 後の Ctrl+V は OS の 貼り付け */
+window.addEventListener('blur', function(){ if (copyBuffer && copyBuffer.切り取り) { if (copyBuffer.切り取り.済み) copyBuffer = null; else copyBuffer.切り取り.離れた = true; } });
 /* 一覧を 開いたかも しれない SELECT（押した・Alt+↓↑・F4・空白）。選んだ・離れた・Esc を 1回 見送った で 倒す */
 var _一覧が開いたかも = null;
 (function(){

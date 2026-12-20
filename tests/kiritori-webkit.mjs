@@ -35,7 +35,9 @@ const 壊す = [
   ['B15 失敗で 戻さない', [["if(控) _rowcolを戻す(控);", ""]], []],
   ['B16 開く 前に 印を 消す', [["  _読み直した回数 = 0;\n  return _ensureXlsx()", "  _読み直した回数 = 0; _部品の本 = null;\n  return _ensureXlsx()"]], []],
   ['B17 前置きの 無い 網', [], [["<(\\w+:)?(conditionalFormatting", "<(conditionalFormatting"]]],
-  ['B18 生きた 切り取りを 離れても 残す', [["if (copyBuffer && copyBuffer.切り取り) copyBuffer = null;", "if (copyBuffer && copyBuffer.切り取り && copyBuffer.切り取り.済み) copyBuffer = null;"]], []],
+  ['B18 離れた 印を 付けない', [["else copyBuffer.切り取り.離れた = true;", ""]], []],
+  ['B18b 離れた 後も 動かす', [["  if(切.離れた){ copyBuffer=null;", "  if(false){ copyBuffer=null;"]], []],
+  ['B18c 離れたら 生きた 切り取りも 捨てる', [["else copyBuffer.切り取り.離れた = true;", "else copyBuffer = null;"]], []],
   ['B19 シート名を 切った 時に 読む', [["{切り取り:{板:板, 番:", "{切り取り:{板:板, 名:板.name, 番:"], ["var 元シート名=sh.name;", "var 元シート名=切.名;"]], []],
   ['B21 元を data から 直に 消す', [["setCell(r3,c3,'',true);", "delete sh.data[r3+','+c3];"]], []],
 ];
@@ -115,8 +117,13 @@ function 道具(page, T) {
       s = await page.evaluate(() => [selR1, selC1]);
       if (s[0] === r && s[1] === c) return;
     }
-    T('押した マス ' + r + ',' + c, false, '選ばれたのは ' + s);
+    const 上 = await page.evaluate(([r, c]) => { const b = document.getElementById('grid-canvas').getBoundingClientRect();
+      const e = document.elementFromPoint(b.left + colX(c) + cW(c) / 2, b.top + rowY(r) + rH(r) / 2);
+      return e ? e.tagName + '#' + e.id + '.' + String(e.className).slice(0, 60) : 'なし'; }, [r, c]);
+    T('押した マス ' + r + ',' + c, false, '選ばれたのは ' + s + ' ／ 上に 在る 物 ' + 上);
   };
+  /* ★置く★＝選びを 直に 置く（クリックを 見ない 場面だけ。CI の WebKit で 開いた 直後の クリックが 外れる＝12-21 P7） */
+  const 置く = (r, c) => page.evaluate(([r, c]) => { sel(r, c, r, c); render(); }, [r, c]);
   const 選ぶ = async (r1, c1, r2, c2) => { await 押す(r1, c1); await page.evaluate(([r2, c2]) => { selR2 = r2; selC2 = c2; render(); }, [r2, c2]); };
   const 鍵 = async (k) => { await page.keyboard.press(k); await page.waitForTimeout(200); };
   /* ★打つ 道の 口（_打つ）で 入れる★＝客が 打つのと 同じ 所を 通る */
@@ -137,7 +144,7 @@ function 道具(page, T) {
     T(名 + ' 何も 変わらない', 前 === 後, 後);
     T(名 + ' 帯で 言う', 言.indexOf('何も 書いていません') >= 0, 言);
   };
-  return { 押す, 選ぶ, 鍵, 入れる, 物, 字, 見た目, 盤, 帯, 帯を消す, 断る };
+  return { 押す, 置く, 選ぶ, 鍵, 入れる, 物, 字, 見た目, 盤, 帯, 帯を消す, 断る };
 }
 
 async function 本を開く(page, bytes, 名) {
@@ -260,12 +267,14 @@ const 場面 = [
     const 前 = await d.盤(); await d.押す(3, 3); await d.鍵('Control+v');
     T('R12 何も 変わらない', 前 === await d.盤(), '');
   }],
-  ['R13 窓を 離れたら 捨てる（生きた 切り取り・済み）', async (page, d, T) => {
+  ['R13 窓を 離れたら 次の 貼り付けは 断る（生きた 切り取り）・済みは 捨てる', async (page, d, T) => {
     await d.入れる(0, 0, '5'); await d.入れる(0, 1, '7');
     await d.押す(0, 1); await d.鍵('Control+x');
     await page.evaluate(() => window.dispatchEvent(new Event('blur')));
-    T('R13 生きた 切り取りは 捨てる', await page.evaluate(() => copyBuffer === null), '');
-    await d.押す(3, 3); await d.鍵('Control+v');
+    T('R13 生きた 切り取りは 印だけ（捨てない）', await page.evaluate(() => !!(copyBuffer && copyBuffer.切り取り && copyBuffer.切り取り.離れた)), '');
+    await d.断る('R13', 3, 3);
+    T('R13 Ctrl+V を 止めた（OS の 古い 字を 貼らない・S-A）', await page.evaluate(() => window.__止めた === true), '');
+    T('R13 断った 後は 捨てる', await page.evaluate(() => copyBuffer === null), '');
     T('R13 B1 は 残る', await d.字('0,1') === '7', '');
     T('R13 D4 は 空', await d.字('3,3') === '', '');
     await d.押す(0, 0); await d.鍵('Control+x'); await d.押す(5, 5); await d.鍵('Control+v');
@@ -306,6 +315,8 @@ const 本の場面 = [
     await 本を開く(page, 材料.きれい); await d.押す(0, 0); await d.鍵('Control+x'); await d.押す(2, 2); await d.鍵('Control+v');
     T('P2 C3 ＝ 5', await d.字('2,2') === '5', JSON.stringify(await d.物('2,2')));
     T('P2 A1 空', await d.字('0,0') === '', JSON.stringify(await d.物('0,0')));
+    /* ★B21★ 開いた 本の A1 は 打っていない＝空けた 印は setCell を 通った 時だけ 付く（付かないと 保存で 前の 値が 戻る）。S1 の 確かめは B1 を 打った 時に 印が 付くので 空振りだった（12-21） */
+    T('P2 空けた A1 に 打った 印（B21）', await page.evaluate(() => !!_editedCells[sheets[activeSheet].name + '|0,0']), '');
   }],
   ['P3 extLst の 本は 断る', async (page, d, T) => { await 本を開く(page, 材料.extLst); await d.押す(0, 0); await d.鍵('Control+x'); await d.断る('P3', 3, 3); }],
   ['P4 x14 だけの 本は 断る', async (page, d, T) => { await 本を開く(page, 材料.x14だけ); await d.押す(0, 0); await d.鍵('Control+x'); await d.断る('P4', 3, 3); }],
@@ -316,7 +327,7 @@ const 本の場面 = [
     await d.押す(0, 0); await d.鍵('Control+x'); await d.断る('P5', 3, 3);
   }],
   ['P6 開いた 式が 指す', async (page, d, T) => { await 本を開く(page, 材料.開いた式); await d.押す(0, 0); await d.鍵('Control+x'); await d.断る('P6', 3, 3); }],
-  ['P7 先に ファイルの 式', async (page, d, T) => { await 本を開く(page, 材料.D5に式); await d.押す(0, 1); await d.鍵('Control+x'); await d.断る('P7', 4, 3); }],
+  ['P7 先に ファイルの 式', async (page, d, T) => { await 本を開く(page, 材料.D5に式); await d.置く(0, 1); await d.鍵('Control+x'); await d.断る('P7', 4, 3); }],
 ];
 
 async function 走らせる(browser, 本, 開く字, 名) {
