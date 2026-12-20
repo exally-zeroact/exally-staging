@@ -2,7 +2,7 @@
 //   正解は 実Excel 16.0 を COM で押して測った真値（tests/cond-format.test.mjs:212-230 と同じ 2026-11-03 の測り）。
 //   前の book.html の shiftFormula（字の置き換え）は =LOG10(A1)→=LOH11(B2)・='Q1'!A1→='R2'!B2 等で 赤。
 //   ★推した真値（COM で押していない）は「推し」と書く★：複数セルの端・3D/外の本/_xlfn. の並べ替え。
-//   --self-test … book.html を temp でわざと壊して 赤くなるかを数える（repo は読むだけ）
+//   --self-test：book.html を temp でわざと壊して 赤くなるかを数える（repo は読むだけ）
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -137,14 +137,14 @@ T('V1 式でない物・ずれ0 は そのまま', () => {
 });
 
 /* V2 本物のキー */
-T('V2 Ctrl+D … =LOG10(A1) を下へ → =LOG10(A2)（前は =LOG11(A2) で #NAME?）', () => {
+T('V2 Ctrl+D：=LOG10(A1) を下へ → =LOG10(A2)（前は =LOG11(A2) で #NAME?）', () => {
   reset();
   win.setCell(0, 1, '=LOG10(A1)');
   win.sel(0, 1, 1, 1);
   key('d', { ctrl: true });
   eq(F(1, 1), '=LOG10(A2)');
 });
-T("V2 Ctrl+R … ='Q1'!A1 を右へ → ='Q1'!B1（前は 'R1' の別シート）", () => {
+T("V2 Ctrl+R：='Q1'!A1 を右へ → ='Q1'!B1（前は 'R1' の別シート）", () => {
   reset();
   win.setCell(0, 0, "='Q1'!A1");
   win.sel(0, 0, 0, 1);
