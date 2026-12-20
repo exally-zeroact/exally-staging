@@ -22698,7 +22698,7 @@ function _askBeforeWrite(plan, fileName){
     }
     /* ★c0h-L §8★ 書式の 変更が 入らない 数も 同じ 黄の 枠で（数えられない 時も 言う・黙って 落とさない） */
     /* 数える 口が 無い 時も 黙らない（数えられません と 言う §10） */
-    var 書式行 = (typeof BookOpen.書式の窓の行 === 'function') ? BookOpen.書式の窓の行(sheets) : '書式の 変更を 数えられませんでした';
+    var 書式行 = (typeof BookOpen !== 'undefined' && typeof BookOpen.書式の窓の行 === 'function') ? BookOpen.書式の窓の行(sheets) : '書式の 変更を 数えられませんでした';
     if (入らない.件 || 書式行) {
       body.innerHTML = '<div class="hairanai">'
         + (入らない.件 ? _esc(Hairanai.言葉(入らない)).replace(/\n/g, '<br>') : '')
@@ -23041,6 +23041,7 @@ var OPTIONAL_FNS = {
   'HyperFormula.getRegisteredFunctionNames': '版によって無い。関数一覧を出せないだけで、計算は動く',
   'hf.isCellPartOfArray': '版によって無い。配列の式かどうかの判定が落ちるだけ（警告が出ないだけ）',
   'BookOpen.current': '後から 読み込む（_loadScript）ので 開いた直後は 未着。無い時は 履歴を「ぜんぶ」で出し、画面にそう書く',
+  'BookOpen.書式の窓の行': '後から 読み込む（_loadScript）。無い時は 保存前の 窓に「書式の 変更を 数えられませんでした」と 出す（黙らない・c0h-L §10）',
   'document.hasFocus': '古い端末・試験の作り物（jsdom）で 無い事がある。無い時は 窓に 居ると 見て 帯の打ちかけを 確定する（前と 同じ 道）',
   'RecipeStore.覚えた物': '読み込みに 失敗した時は 状態を「読めない」にして AIを使う前に 止め、釦を出す（黙って 通さない・12-16 RECIPE）',
   'sb.auth.onAuthStateChange': '無い時は console に 出す。ログインし直しの後の 読み直しは［もう一度 読む］で 出来る（12-16 RECIPE）'
