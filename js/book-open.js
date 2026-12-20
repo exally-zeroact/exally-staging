@@ -345,7 +345,19 @@
           });
         });
       }
-      return pre.then(function () { return finish(bytes, kind, wb, file, trFixes, trStats, hasVba, マクロ, tr断り, 字体表, 飾り表, 図形表, 図形の並び, 図形の当て方, ゼロ表, 全部計算の印, 既定行高表, 書いていない表); });
+      /* ★★CUT-1 部品の印（2026-12-21・紙 sadame_exally_cut1_buhin）★★＝マスに 付いて 動く 部品（名前・条件付き書式・入力の決まり・
+           スパークライン・リンク・図・表・ピボット・外の参照・extLst）が ファイルに 在るか。在れば 切り取り→貼り付けを 断る（付いて 動かすのは CUT-2）。
+           うちは ファイルの それらを 読まず 保存は そのまま 残す＝動かすと 空いた マスを 指したまま Excel で 黙って 違う 数に なる。
+           ★読めない・分からない 時は 在る（true）★。印は book.html の sheets= と 同じ 所で だけ 付ける（開くのが 落ちたら 前の 本の 印の まま） */
+      var 部品が付いて動く = true;
+      pre = pre.then(function () {
+        return 部品を探す(kind, _zip).then(function (x) { 部品が付いて動く = x; }, function () { 部品が付いて動く = true; });
+      });
+      return pre.then(function () {
+        var res = finish(bytes, kind, wb, file, trFixes, trStats, hasVba, マクロ, tr断り, 字体表, 飾り表, 図形表, 図形の並び, 図形の当て方, ゼロ表, 全部計算の印, 既定行高表, 書いていない表);
+        res.部品が付いて動く = 部品が付いて動く;
+        return res;
+      });
       });
     });
   }
@@ -460,6 +472,23 @@
     }
     訳.要る = !!(訳.日で変わる || 訳.答えが無い || 全部計算の印 !== false);
     return 訳;
+  }
+
+  /* ★CUT-1 部品を 探す★（上の 注）。csv＝無い／xls・xlsb＝在る（中を 読まない）／xlsx・xlsm＝名で 探す。読めない＝在る */
+  var 部品の道 = /^xl\/(drawings|charts|pivotTables|pivotCache|tables|externalLinks)\//i;
+  var 部品の印 = /<(\w+:)?(conditionalFormatting|dataValidations?|sparklineGroups?|hyperlinks?)\b|<extLst\b/;
+  function 部品を探す(kind, zip) {
+    if (kind === 'csv') return Promise.resolve(false);
+    if (kind !== 'xlsx' && kind !== 'xlsm') return Promise.resolve(true);
+    if (!zip || typeof zip.names !== 'function' || typeof zip.text !== 'function') return Promise.resolve(true);
+    var 名 = zip.names();
+    for (var i = 0; i < 名.length; i++) if (部品の道.test(名[i]) || /^xl\/pivot/i.test(名[i])) return Promise.resolve(true);
+    var 板 = 名.filter(function (n) { return /^xl\/worksheets\/[^/]+\.xml$/i.test(n); });
+    var 鎖 = zip.text('xl/workbook.xml').then(function (wx) { return /<(\w+:)?definedName\b/.test(wx); });
+    板.forEach(function (n) {
+      鎖 = 鎖.then(function (在る) { return 在る || zip.text(n).then(function (x) { return 部品の印.test(x); }); });
+    });
+    return 鎖;
   }
 
   function finish(bytes, kind, wb, file, trFixes, trStats, hasVba, マクロ, tr断り, 字体表, 飾り表, 図形表, 図形の並び, 図形の当て方, ゼロ表, 全部計算の印, 既定行高表, 書いていない表) {

@@ -196,6 +196,8 @@ const FILES = [
   'grid-sort.test.mjs',                   // ★並べ替え(実Excelを COM で動かして測った並び順・見出し判定・式の運ばれ方)
   ['grid-sort.test.mjs', '--self-test'],
   'shift-formula-book.test.mjs',           // ★式を写す・埋める・貼る・並べ替えの 参照のずれ＝実Excel の COM 真値（12-21 KIERU-2b-1・前は =LOG10(A1)→=LOH11(B2)・='Q1'!→'R2'! で 本番も）
+  'kiritori-sanshou.test.mjs',            // ★切り取り→貼り付けの 参照の 動き＝実Excel COM 真値（12-21 CUT-1・前は 全部 ずらし 元を 切った 時に 消した・本番も）
+  ['kiritori-sanshou.test.mjs', '--self-test'],  //   ＝★cond-format の 動かす を 壊すと 赤・置き場の 改名で 赤★
   ['shift-formula-book.test.mjs', '--self-test'],
   'grid-filter.test.mjs',                 // ★絞り込み(実Excelで実測: 行は消えず隠れるだけ・★合計は変わらない★)
   ['grid-filter.test.mjs', '--self-test'],
@@ -477,6 +479,8 @@ const FILES = [
   ['kieru-hensyu-webkit.mjs', '--self-test'],  //   ＝★直した 所を 1か所ずつ 壊して 10本 とも 赤★
   ['kieru-utsusu-webkit.mjs'],  // ★開いた 本の 0・式・TRUE・溢れを 引いて 埋める・Ctrl+D/R・貼る・切り取る・記号 で 写しても 消えない（12-20 KIERU-2a・前は v||'' で 0 と 式が 消えた・本番も）
   ['kieru-utsusu-webkit.mjs', '--self-test'],  //   ＝★直した 所を 1か所ずつ 壊して 11本 とも 赤★
+  ['kiritori-webkit.mjs'],  // ★切り取り→貼り付けは 同じ シートで 動かす・付いて 動く 物が 在れば 何も 書かずに 断る（12-21 CUT-1・前は 切った 時に 消し 式を 全部 ずらした・本番も）
+  ['kiritori-webkit.mjs', '--self-test'],  //   ＝★直した 所を 1か所ずつ 壊して 16本 とも 赤★
   ['webkit-hashiru.test.mjs'],  // ★どの webkit の 見張りも CI の どこかで 本当に 走るか★（19本中 15本が どこでも 走って いなかった・2026-10-04）
   ['webkit-hashiru.test.mjs', '--self-test'],  //   ＝★webkit.yml から 名簿の 段を 消すと 赤★
   ['kakareta-ji-webkit.mjs'],  //★画面に 描かれた 字（render の fillText）が 実Excel と 同じか★（書式付きの 0 が 描かれて いなかった・2026-10-04）

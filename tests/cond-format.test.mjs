@@ -275,8 +275,8 @@ if (SELF) {
     ['★セルを書き換える★', (s) => s.replace('  function 当たるか(cell, ルール, 文脈) {', '  function 当たるか(cell, ルール, 文脈) {\n    if (cell) cell.v = 0;')],
     ['★既定の色を 変える★', (s) => s.replace("塗り: '#FFC7CE'", "塗り: '#FF0000'")],
     /* ★式をずらす（2026-11-03）★ */
-    ['★後ろが ( の 名前（LOG10）を 番地として ずらす★', (s) => s.replace('(?![A-Za-z0-9_(\\[.\\u0080-\\uFFFF])/.exec(残り);\n        if (m) {', '/.exec(残り);\n        if (m) {')],
-    ['★シート名（給与R7!）の 中の 字を ずらす★', (s) => s.replace('if (sh) { 出 += sh[0]; i += sh[0].length; 直前がシート = true; continue; }', '')],
+    ['★後ろが ( の 名前（LOG10）を 番地として ずらす★', (s) => s.replace('(?![A-Za-z0-9_(\\[.\\u0080-\\uFFFF])/.exec(残り);\n        if (m && 動', '/.exec(残り);\n        if (m && 動')],
+    ['★シート名（給与R7!）の 中の 字を ずらす★', (s) => s.replace('直前のシート = sh[0].slice(0, -1);\n          出 += sh[0]; i += sh[0].length; 直前がシート = true; continue;', '直前のシート = sh[0].slice(0, -1);')],
     ['★範囲の 片方だけ #REF! にする★', (s) => s.replace("出 += 片 ? '#REF!' : (m[1] + c1 + m[3] + r1 + 二);", "出 += (c1 === null || r1 === null ? '#REF!' : m[1] + c1 + m[3] + r1) + 二;")],
     ['★並べ替えでも シート名つきを ずらす★', (s) => s.replace('var シートは止める = !!(opt && opt.シート名つきは動かさない);', 'var シートは止める = false;')],
     ['★構造化参照の [ ] の中を ずらす★', (s) => s.replace("      if (ch === '[') {\n", "      if (false) {\n")],
