@@ -1984,6 +1984,8 @@ function fillFromEdge(dir){
   var srcC = (dir==='right') ? (single ? c1-1 : c1) : -1;
   if(dir==='down'  && srcR<0) return;
   if(dir==='right' && srcC<0) return;
+  /* ★KIERU-2a★ 元の 行（列）に 写せない 物が あれば 何も 書かずに 断る（溢れ先は v が 無く '' で 上書きした） */
+  if(dir==='down' ? 範囲に写せない物(srcR,c1,srcR,c2) : 範囲に写せない物(r1,srcC,r2,srcC)){ notify(埋められない知らせ); return; }
   var startR = (dir==='down')  ? (single ? r1 : r1+1) : r1;
   var startC = (dir==='right') ? (single ? c1 : c1+1) : c1;
   var changed = 0;
@@ -11228,6 +11230,54 @@ function 編集の字(cell){
   var v=cell.v;
   return v==null ? '' : v===true ? 'TRUE' : v===false ? 'FALSE' : String(v);
 }
+/* ★★写せない マスか★★（2026-12-20 KIERU-2a・紙 sadame_exally_kieru2 v6）＝開いた 式・TRUE/FALSE・溢れた 先。
+   ここを 写すと 式は '' に・TRUE は 字に・溢れ先は '' に なって 貼り先を 消した（本番も）。式を 写すのは KIERU-2b。
+   ★断る 時は 何も 書かない★。打った 式（v===f）は 今まで 通り 写す。見張り tests/kieru-utsusu-webkit.mjs */
+function 写せないか(cell){
+  if(!cell) return false;
+  if(typeof cell.f==='string' && (cell.f.charAt(0)==='='||cell.f.charAt(0)==='＝') && cell.v!==cell.f) return true;   /* 開いた 式 */
+  if(typeof cell.v==='boolean') return true;   /* 開いた TRUE/FALSE */
+  if(Object.prototype.hasOwnProperty.call(cell, '_溢れ元')) return true;   /* 溢れた 先（台の 溢れも 同じ 印を 付ける） */
+  return false;
+}
+function 範囲に写せない物(r1,c1,r2,c2){
+  var data=sheets[activeSheet].data;
+  for(var r=r1;r<=r2;r++) for(var c=c1;c<=c2;c++){ if(写せないか(data[r+','+c])) return true; }
+  return false;
+}
+var 埋められない知らせ='式・TRUE/FALSE・溢れた 所が 入っているので 引いて 埋められません（何も 書いていません）';
+var 貼れない知らせ='式・TRUE/FALSE・溢れた 所が 入っているので 貼れません（何も 書いていません）';
+var 切り取れない知らせ='式・TRUE/FALSE・溢れた 所が 入っているので 切り取れません（何も 消していません）';
+/* ★引いて 埋める 本体は ここ 1本★（マウス・タッチの 両方が 呼ぶ）。元は 編集の字 で 読む（前は v||'' で 0 が ''）。
+   縦か 横の 一方に だけ 伸びる（fillPreview）。断ったら 何も 書かず 選びも 広げない */
+function _引いて埋める(oR2,oC2,tR2,tC2){
+  if(範囲に写せない物(selR1,selC1,oR2,oC2)){ notify(埋められない知らせ); return false; }
+  if(tR2>oR2){
+    // 下方向フィル：列ごとにパターン検出 → 値生成（数式なら相対シフト）
+    for(var fc=selC1;fc<=oC2;fc++){
+      var src=[];
+      for(var sr=selR1;sr<=oR2;sr++) src.push(編集の字(getCell(sr,fc)));
+      var gen = _fillHasFormula(src)
+        ? fillWithFormula(src, tR2-oR2, selR1, oR2+1, 'row')
+        : generateFillValues(src, tR2-oR2);
+      for(var gi=0;gi<gen.length;gi++) setCell(oR2+1+gi, fc, gen[gi]);
+    }
+    selR2=tR2;
+  }
+  if(tC2>oC2){
+    // 右方向フィル：行ごとにパターン検出 → 値生成（数式なら相対シフト）
+    for(var fr2=selR1;fr2<=selR2;fr2++){
+      var src2=[];
+      for(var sc2=selC1;sc2<=oC2;sc2++) src2.push(編集の字(getCell(fr2,sc2)));
+      var gen2 = _fillHasFormula(src2)
+        ? fillWithFormula(src2, tC2-oC2, selC1, oC2+1, 'col')
+        : generateFillValues(src2, tC2-oC2);
+      for(var gi2=0;gi2<gen2.length;gi2++) setCell(fr2, oC2+1+gi2, gen2[gi2]);
+    }
+    selC2=tC2;
+  }
+  return true;
+}
 /* 帯（数式バー）に マスの 字を 入れる 口は ここ 1本＝入れた 時の 字と マスの 物を 控える。
    ★変わって いないか は 物と 字の 両方で 見る★：setCell は 書くと 必ず 物を 作り直すので、書いた 後は 控えが 外れて 今の 字と 比べる。
    字は 入れた 時の まま 比べる（input は \r などを 落とすので 計算し直すと 違って 見え、触らない 字を 書いた） */
@@ -12016,32 +12066,7 @@ function bindEvents(){
     // フィルハンドルドラッグ終了: fillPreview を確定して値コピー
     if(touchState.type==='handle'){
       if(fillPreview){
-        var oR2=touchState.origR2, oC2=touchState.origC2;
-        var tR2=fillPreview.r2, tC2=fillPreview.c2;
-        if(tR2>oR2){
-          // 下方向フィル：列ごとにパターン検出 → 値生成（数式なら相対シフト）
-          for(var fc=selC1;fc<=oC2;fc++){
-            var src=[];
-            for(var sr=selR1;sr<=oR2;sr++) src.push(getCell(sr,fc).v||'');
-            var gen = _fillHasFormula(src)
-              ? fillWithFormula(src, tR2-oR2, selR1, oR2+1, 'row')
-              : generateFillValues(src, tR2-oR2);
-            for(var gi=0;gi<gen.length;gi++) setCell(oR2+1+gi, fc, gen[gi]);
-          }
-          selR2=tR2;
-        }
-        if(tC2>oC2){
-          // 右方向フィル：行ごとにパターン検出 → 値生成（数式なら相対シフト）
-          for(var fr2=selR1;fr2<=selR2;fr2++){
-            var src2=[];
-            for(var sc2=selC1;sc2<=oC2;sc2++) src2.push(getCell(fr2,sc2).v||'');
-            var gen2 = _fillHasFormula(src2)
-              ? fillWithFormula(src2, tC2-oC2, selC1, oC2+1, 'col')
-              : generateFillValues(src2, tC2-oC2);
-            for(var gi2=0;gi2<gen2.length;gi2++) setCell(fr2, oC2+1+gi2, gen2[gi2]);
-          }
-          selC2=tC2;
-        }
+        _引いて埋める(touchState.origR2, touchState.origC2, fillPreview.r2, fillPreview.c2);   /* ★本体は 1本（KIERU-2a）★ */
         fillPreview=null; updateBar();
       }
       canvas.style.cursor='default'; touchState=null; render(); return;
@@ -12830,32 +12855,7 @@ function onTE(e){
   // フィルハンドルドラッグ終了: fillPreview の範囲へフィル（値コピー）
   if(touchState && touchState.type==='handle'){
     if(fillPreview){
-      var oR2=touchState.origR2, oC2=touchState.origC2;
-      var tR2=fillPreview.r2, tC2=fillPreview.c2;
-      if(tR2>oR2){
-        // 下方向フィル：列ごとにパターン検出（数式なら相対シフト）
-        for(var fc=selC1;fc<=oC2;fc++){
-          var src=[];
-          for(var sr=selR1;sr<=oR2;sr++) src.push(getCell(sr,fc).v||'');
-          var gen = _fillHasFormula(src)
-            ? fillWithFormula(src, tR2-oR2, selR1, oR2+1, 'row')
-            : generateFillValues(src, tR2-oR2);
-          for(var gi=0;gi<gen.length;gi++) setCell(oR2+1+gi, fc, gen[gi]);
-        }
-        selR2=tR2;
-      }
-      if(tC2>oC2){
-        // 右方向フィル：行ごとにパターン検出（数式なら相対シフト）
-        for(var fr2=selR1;fr2<=selR2;fr2++){
-          var src2=[];
-          for(var sc2=selC1;sc2<=oC2;sc2++) src2.push(getCell(fr2,sc2).v||'');
-          var gen2 = _fillHasFormula(src2)
-            ? fillWithFormula(src2, tC2-oC2, selC1, oC2+1, 'col')
-            : generateFillValues(src2, tC2-oC2);
-          for(var gi2=0;gi2<gen2.length;gi2++) setCell(fr2, oC2+1+gi2, gen2[gi2]);
-        }
-        selC2=tC2;
-      }
+      _引いて埋める(touchState.origR2, touchState.origC2, fillPreview.r2, fillPreview.c2);   /* ★本体は 1本（KIERU-2a）★ */
       fillPreview=null; updateBar();
     }
     render(); touchState=null; return;
@@ -13246,14 +13246,15 @@ function pickValidValue(t){
 
 function ctxCopy(){
   // 選択範囲の値（f=数式含む）と表示値をコピー
-  var rows=[], fRows=[], dRows=[], 字s=[], 割れる=false;
+  var rows=[], fRows=[], dRows=[], 字s=[], 割れる=false, 写せない=false;
   for(var r=selR1;r<=selR2;r++){
     var row=[], fRow=[], dRow=[], 字Row=[];
     for(var c=selC1;c<=selC2;c++){
       var cell=getCell(r,c);
       字Row.push(写せる字か(cell));
+      if(写せないか(cell)) 写せない=true;   /* ★KIERU-2a★ 貼る・切り取る 時に 断る */
       if(/[\t\n\r]/.test(String(cell.v||''))) 割れる=true;   /* ★割り直すと 位置が ずれる＝字の 印は 使わない★ */
-      row.push(cell.v||'');
+      row.push(編集の字(cell));   /* ★KIERU-2a★ 前は v||'' で 開いた 0 が '' に なり 貼り先を 消した */
       fRow.push(cell.v||'');
       dRow.push(cell.d!==undefined?cell.d:(cell.v||''));
     }
@@ -13263,7 +13264,7 @@ function ctxCopy(){
     字s.push(字Row);
   }
   var text=rows.join('\n');
-  copyBuffer={r1:selR1,c1:selC1,r2:selR2,c2:selC2,text:text,formulas:fRows,displays:dRows,字s:(割れる?null:字s)};
+  copyBuffer={r1:selR1,c1:selC1,r2:selR2,c2:selC2,text:text,formulas:fRows,displays:dRows,字s:(割れる?null:字s),写せない:写せない};
   /* ★クリップボード（ホーム）に 覚えておく★＝前に コピーした物からも 貼れる（実Excelと 同じ 24個） */
   if(typeof クリップに足す === 'function') クリップに足す(copyBuffer);
   hideCtxMenu();
@@ -13271,6 +13272,7 @@ function ctxCopy(){
 // 切り取り：コピーしてから削除
 function ctxCut(){
   ctxCopy();
+  if(copyBuffer && copyBuffer.写せない){ notify(切り取れない知らせ); return; }   /* ★KIERU-2a★ 元を 消してから 断ると 式が 戻らない */
   ctxDelete();
 }
 // 値のみ貼り付け（計算結果で貼る、数式シフトなし）
@@ -13304,6 +13306,7 @@ function ctxFormat(){
 
 function ctxPaste(){
   if(!copyBuffer) return;
+  if(copyBuffer.写せない){ notify(貼れない知らせ); hideCtxMenu(); return; }   /* ★KIERU-2a★ 何も 書かない */
   var rows = copyBuffer.text.split('\n').map(function(r){ return r.split('\t'); });
   var copyRows = rows.length;
   var copyCols = rows[0].length;
@@ -18091,7 +18094,7 @@ function 記号のボタン(字, 題){
 function 記号を入れる(字){
   if (!字) return 0;
   var cell = sheets[activeSheet].data[selR1 + ',' + selC1];
-  var 今 = cell ? String(cell.f !== undefined && cell.f !== '' ? cell.f : (cell.v || '')) : '';
+  var 今 = 編集の字(cell);   /* ★KIERU-2a★ 前は v||'' で 開いた 0 に 記号を 入れると 0 が 消えた */
   _打つ(selR1, selC1, 今 + 字);
   render(); updateBar();
   notify('「' + 字 + '」を 入れました');
