@@ -38,14 +38,16 @@ function 立てる(root) {
 }
 
 const FX = path.join(ROOT, 'tests/fixtures/kata-de-kaku');
-const 選ぶ = (page, r, c) => page.evaluate(([r, c]) => { selR1 = selR2 = r; selC1 = selC2 = c; updateBar(); render(); }, [r, c]);
+/* ★人が マスを 押すのと 同じ（onMD＝commitEdit してから sel）★＝Enter の 後は 次の マスで 編集が 開いた まま（editingCell）。
+   selR1 を 替えるだけでは 2打ち目から その 開いた マスに 入る（12-20 CI 実測＝A14 の 日付が A3 に 入った） */
+const 選ぶ = (page, r, c) => page.evaluate(([r, c]) => { commitEdit(); sel(r, c, r, c); }, [r, c]);
 
 const 道 = [
   { 名: '⑴ 標準の マス（general）', 材料: 'general.xlsx', 打つ: [[0, 0, '2026/8/1'], [1, 0, '1,234'], [13, 0, '2026/8/1']],
     見る: (ws, 帯) => {
       T('⑴ A1 2026/8/1 ＝ 数 46235', ws.A1 && ws.A1.t === 'n' && ws.A1.v === 46235, JSON.stringify(ws.A1));
       T('⑴ A2 1,234 ＝ 数 1234（#,##0）', ws.A2 && ws.A2.t === 'n' && ws.A2.v === 1234 && ws.A2.z === '#,##0', JSON.stringify(ws.A2));
-      T('⑴ 空き A14 ＝ 数 46235（日付の 形）', ws.A14 && ws.A14.t === 'n' && ws.A14.v === 46235 && XLSX.SSF.is_date(ws.A14.z), JSON.stringify(ws.A14));
+      T('⑴ 空き A14 ＝ 数 46235（日付の 形）', ws.A14 && ws.A14.t === 'n' && ws.A14.v === 46235 && XLSX.SSF.is_date(ws.A14.z), 'A14=' + JSON.stringify(ws.A14) + ' ref=' + ws['!ref'] + ' A列=' + JSON.stringify(Object.keys(ws).filter((k) => /^A\d+$/.test(k)).map((k) => k + ':' + ws[k].t + ':' + ws[k].v)));
       T('⑴ 帯に 句 無し', !/直せず 字で 書きました/.test(帯), 帯.slice(0, 200));
     } },
   { 名: '⑵ #,##0 の マス（fmts）', 材料: 'fmts.xlsx', 打つ: [[0, 0, '1,234']],
