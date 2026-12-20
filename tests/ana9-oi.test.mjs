@@ -154,6 +154,12 @@ await T('★窓の 間に 隠れた セルの 欄へ 字・Enter・貼り付け�
   選ぶ(2, 0);
   ci.value = 'x'; 事(ci, 'input'); eq(win.editingCell, null, 'editingCell');
   ci.value = ''; キー(ci, 'Enter'); eq(win.editingCell, null, 'Enter で 打ち始めない');
+  /* ★選びも 動かない★＝KIERU-1 で 触らない マスを 書かなくなり、上の 2つだけでは 守りを 抜いても 緑だった（開いて 閉じて 下へ 動く） */
+  eq(win.eval('selR1+","+selC1'), '2,0', 'Enter で 選びが 動かない');
+  /* 打ちかけの 間に 窓が 開いた＝Enter・Tab で 確定しない */
+  win.startEdit(2, 0); ci.value = 'y';
+  try { キー(ci, 'Enter'); キー(ci, 'Tab'); eq(値('2,0'), undefined, '打ちかけを Enter・Tab で 確定しない'); eq(win.eval('selR1+","+selC1'), '2,0', '選び'); }
+  finally { win.cancelEdit(); }
   貼る(ci, '貼った'); eq(値('2,0'), undefined, 'A3');
 });
 await T('★窓の 間に 帯へ F4・字が 来ても 動かない★', () => {

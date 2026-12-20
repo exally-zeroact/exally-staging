@@ -471,6 +471,8 @@ const FILES = [
   ['obi-shitagaki-hozon-webkit.mjs'],  // ★開いた 本の 最初の 1打ちを 帯で 空の マスに 打っても 書き出しに 入る★（12-20 c0g v5.2・前は 控えに 下書きが 入り 黙って 落ちた）
   ['xlsx-akimasu-ni-utsu-webkit.mjs'],  // ★開いた .xlsx の 無い マスに 打って 書き出せる・打つ 道 以外は 帯で 止める★（12-20 c0g T8・前は 1冊も 出なかった）
   ['kata-de-kaku-webkit.mjs'],  // ★開いた .xlsx に 打った 日付・1,234 を Excel と 同じ 数で 書く・書けない 所は 帯で 言う（12-20 c0h-D・前は 字で 書かれ SUM が 飛ばした）
+  ['kieru-hensyu-webkit.mjs'],  // ★開いた 本の マスを F2・帯で 触っても 0・値・式が 消えない・Enter/Tab は 1回（12-20 KIERU-1・前は 0 と 式が 空に 見えて Enter で 消えた・本番も）
+  ['kieru-hensyu-webkit.mjs', '--self-test'],  //   ＝★直した 所を 1か所ずつ 壊して 10本 とも 赤★
   ['webkit-hashiru.test.mjs'],  // ★どの webkit の 見張りも CI の どこかで 本当に 走るか★（19本中 15本が どこでも 走って いなかった・2026-10-04）
   ['webkit-hashiru.test.mjs', '--self-test'],  //   ＝★webkit.yml から 名簿の 段を 消すと 赤★
   ['kakareta-ji-webkit.mjs'],  //★画面に 描かれた 字（render の fillText）が 実Excel と 同じか★（書式付きの 0 が 描かれて いなかった・2026-10-04）

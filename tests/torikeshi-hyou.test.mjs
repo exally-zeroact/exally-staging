@@ -87,7 +87,7 @@ const 守り = {
   '改行の欄': () => 抜く('フォームを描く', "/[\\r\\n]/.test(v) ? 'textarea' : 'input'", "'input'"),
   '打ちかけの確定': () => 抜く('フォームの窓を開く', 'if (editingCell) { commitEdit(); if (editingCell) return 0; }', ''),
   '帯の打ちかけ': () => 抜く('フォームの窓を開く', 'if (帯 && document.activeElement === 帯 &&', 'if (false &&'),
-  '帯を揃える': () => 抜く('フォームの窓を開く', "帯.value = (getCell(selR1, selC1).f || '').replace(/\\n/g, ' ↵ ');", ''),
+  '帯を揃える': () => 抜く('フォームの窓を開く', "帯に入れる(帯, getCell(selR1, selC1), selR1, selC1);", ''),   // KIERU-1 で 帯に入れる に 替えた
   '帯の断り':() => 抜く('フォームの窓を開く', 'if (!帯が通った) return 0;', ''),
   '足す先の確かめ':() => 抜く('フォームで足す', 'if (断り) {', 'if (false) {'),
   'はみ出す表': () => 抜く('_フォームで足せない訳', '(h.c1 < f.c1 || h.c2 > f.c2)', 'false'),

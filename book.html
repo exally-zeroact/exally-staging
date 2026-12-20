@@ -3955,8 +3955,8 @@ function updateBar(){
   var scaleStr = scale!==1 ? ' ×'+Math.round(scale*10)/10 : '';
   document.getElementById('cell-addr').value = addr+scaleStr;
   var cell=getCell(selR1,selC1);
-  document.getElementById('formula-input').value=(cell.f||'').replace(/\n/g,' ↵ ');
-  updateFormulaDisplay(cell.f||'');
+  帯に入れる(document.getElementById('formula-input'),cell,selR1,selC1);
+  updateFormulaDisplay(編集の字(cell));
   updateFormatBar(cell);
   updateActionBtn();
   updateStatusBar();
@@ -11219,6 +11219,28 @@ function resize() {
 
 // ===== データ =====
 function getCell(r,c){ return sheets[activeSheet].data[r+','+c] || {v:'',f:'',d:''}; }
+/* ★編集に 出す 字は ここ 1本★（2026-12-20 KIERU-1）＝開いた 本の マスは 値が {v:0,f:''}・式が {v:'',f:'=..'} で 持つ。
+   前は F2 が v||''・帯が f||'' を 見て 0 や 式が 空に 見え、そのまま Enter で 消えた（本番も）。式 → 字 → 値 の 順に 見る。
+   見張り tests/kieru-hensyu-webkit.mjs */
+function 編集の字(cell){
+  if(!cell) return '';
+  if(typeof cell.f==='string' && cell.f!=='') return cell.f;
+  var v=cell.v;
+  return v==null ? '' : v===true ? 'TRUE' : v===false ? 'FALSE' : String(v);
+}
+/* 帯（数式バー）に マスの 字を 入れる 口は ここ 1本＝入れた 時の 字と マスの 物を 控える。
+   ★変わって いないか は 物と 字の 両方で 見る★：setCell は 書くと 必ず 物を 作り直すので、書いた 後は 控えが 外れて 今の 字と 比べる。
+   字は 入れた 時の まま 比べる（input は \r などを 落とすので 計算し直すと 違って 見え、触らない 字を 書いた） */
+function 帯に入れる(fi,cell,r,c){
+  if(!fi) return;
+  fi.value=編集の字(cell).replace(/\n/g,' ↵ ');
+  var data=sheets[activeSheet].data, key=r+','+c;
+  fi.__始め={data:data,key:key,物:data[key],字:fi.value};
+}
+function 帯は変わってないか(fi){
+  var b=fi && fi.__始め;
+  return !!(b && b.data===sheets[activeSheet].data && b.key===selR1+','+selC1 && b.data[b.key]===b.物 && fi.value===b.字);
+}
 var undoStack = [], redoStack = [];
 /* ★字の マスを 写しても 字のまま★（2026-12-19 c0b-copy・実Excel 実測 truth3/4＝FillDown・貼り付け・値貼り・Ctrl+R・置換（General）は 字 '002' のまま）
    前は 写す 道が 字を setCell に そのまま 渡し '002' が 数 2 に なった（d字 が 落ちた）。
@@ -12170,8 +12192,8 @@ function bindEvents(){
     }
     // 編集モード中
     if(e.key==='F4'){ e.preventDefault(); toggleAbsRef(); return; }   /* $ の付け方を1つ進める */
-    if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();refMode=false;refStartR=-1;commitEdit();moveSel(1,0);}
-    else if(e.key==='Tab'){e.preventDefault();refMode=false;refStartR=-1;commitEdit();moveSel(0,1);}
+    if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();e.__セル入れ済み=true;refMode=false;refStartR=-1;commitEdit();moveSel(1,0);}
+    else if(e.key==='Tab'){e.preventDefault();if(!e.shiftKey) e.__セル入れ済み=true;refMode=false;refStartR=-1;commitEdit();moveSel(0,1);}   /* 印＝onKD で もう一度 効かない（Enter が 編集を 開き直し・Tab が 2つ 動いた・KIERU-1）。Shift+Tab は 今のまま（1b） */
     else if(e.key==='Escape'){refMode=false;refStartR=-1;cancelEdit();}
   });
   ci.addEventListener('input',function(){
@@ -12210,7 +12232,7 @@ function bindEvents(){
       }
       // 数式バーにも同期表示（読み取り専用的に）
       if(fi && document.activeElement!==fi){
-        fi.value=v.replace(/\n/g,' ↵ ');   /* input は 改行を 消す＝帯は ↵ の 書き方で 見せる（updateBar と 同じ・件⑦(6)） */
+        fi.value=v.replace(/\n/g,' ↵ '); fi.__始め=null;   /* 打ちかけを 写した 帯は 控え無し（KIERU-1）＊input は 改行を 消す＝帯は ↵ の 書き方で 見せる（updateBar と 同じ・件⑦(6)） */
       }
       // トースト：初回のみ（数式は cell/formula 両方OK）
       if(v==='='||v==='＝'){
@@ -12901,6 +12923,7 @@ function onTE(e){
 
 // キー
 function onKD(e){
+  if(e.__セル入れ済み) return;   /* マスの 入力欄が もう 済ませた Enter/Tab（KIERU-1） */
   if(editingCell) return;
   /* ★フォームを 開いている間は 板の 短縮キーを 通さない★（2026-11-14・穴4 の叩き直しの止め）＝前は フォームの 入力欄で
      Ctrl+PageDown を 押すと 板が 移り、閉じる時に 字を 別の板へ 書いた（Ctrl+D なども 入力欄から 板を 書き換えた）。
@@ -15009,7 +15032,7 @@ function フォームの窓を開く(){
     render();
     if (!帯が通った) return 0;
     /* 帯の 字を マスの 式に 揃える＝setCell は 全角を 半角に 直すので、揃えないと 開いた 後の blur が もう一度 書き 空の 控えを 積んだ（叩き直しの 任意1） */
-    帯.value = (getCell(selR1, selC1).f || '').replace(/\n/g, ' ↵ ');
+    帯に入れる(帯, getCell(selR1, selC1), selR1, selC1);   /* f||'' だと 開いた 本の 値の マスで 帯が 空に なり、窓へ 移る blur が 空を 書いた（KIERU-1） */
   }
   var t = 今いる表();
   var 場所, 見出し;
@@ -19094,7 +19117,8 @@ function startEdit(r,c){
   el.style.left=x+'px'; el.style.top=y+'px';
   el.style.width=Math.max(w,80)+'px'; el.style.height=h+'px';
   el.classList.add('editing');
-  el.value=(getCell(r,c).v||'');
+  el.value=編集の字(getCell(r,c));   /* v||'' だと 0 と 式が 空に 見えて Enter で 消えた（KIERU-1） */
+  editingCell.始め=el.value;   /* 控えは editingCell の 上だけ＝打つ 道は 新しい editingCell を 作るので 古い 控えが 残らない */
   el.focus();
   el.setSelectionRange(el.value.length,el.value.length);
 }
@@ -19186,7 +19210,9 @@ function fkbDelete(){
 }
 function fkbCommit(){
   /* ★帯の ↵ は 改行の 書き方（input は 改行を 持てない）＝字の「↵」の まま 書かない★（件⑦(6)・_帯を確定 と 同じ 戻し方） */
-  var actual=document.getElementById('formula-input').value.replace(/ ↵ /g,'\n');
+  var fi=document.getElementById('formula-input');
+  if(帯は変わってないか(fi)){ _下書きを戻す(); fkbHide(); updateBar(); render(); return; }   /* 触って いない＝書かない（KIERU-1） */
+  var actual=fi.value.replace(/ ↵ /g,'\n');
   if(!validGate(selR1,selC1,actual)) return;
   _打つ(selR1,selC1,actual);
   _下書きを戻す();
@@ -19196,8 +19222,9 @@ function fkbCommit(){
 // 数式バー × ボタン：削除済み（Esc キーに一本化）
 function fkbCancel(){
   _下書きを戻す();
-  var stored=(getCell(selR1,selC1).f||'').replace(/\n/g,' ↵ ');   /* 改行は ↵ で 見せる＝そのまま 入れると input が 改行を 消し、抜けた時に 改行の 無い 字で 確定した（件⑦(6)） */
-  document.getElementById('formula-input').value=stored;
+  var fiC=document.getElementById('formula-input');
+  帯に入れる(fiC,getCell(selR1,selC1),selR1,selC1);
+  var stored=fiC.value;   /* 改行は ↵ で 見せる＝そのまま 入れると input が 改行を 消し、抜けた時に 改行の 無い 字で 確定した（件⑦(6)） */
   _fiCursorPos=stored.length;
   fkbHide();
   render();
@@ -19224,11 +19251,12 @@ function _下書きを戻す(){
    断ったら 知らせて 打ちかけを 捨てる（帯の字も マスの 式へ・下書きは 呼んだ 側の _下書きを戻す が 戻す＝実Excel の「中止」） */
 function _帯を確定(){
   var fi=document.getElementById('formula-input');
-  var stored=getCell(selR1,selC1).f||'';
+  if(帯は変わってないか(fi)) return true;   /* 触って いない＝書かない（KIERU-1） */
+  var stored=編集の字(getCell(selR1,selC1));
   var actual=fi.value.replace(/ ↵ /g,'\n');
   if(actual===stored) return true;
   /* 式（= で始まる）は 今は 字で 判じて 必ず 断られる＝答えで 判じる 直しは 別の件・それまでは 前と 同じく 通す */
-  if(!(actual.charAt(0)==='='||actual.charAt(0)==='＝') && !validGate(selR1,selC1,actual)){ fi.value=stored.replace(/\n/g,' ↵ '); return false; }   /* 断った＝false（フォームの窓を開く が 開かない 合図に 使う） */
+  if(!(actual.charAt(0)==='='||actual.charAt(0)==='＝') && !validGate(selR1,selC1,actual)){ 帯に入れる(fi,getCell(selR1,selC1),selR1,selC1); return false; }   /* 断った＝false（フォームの窓を開く が 開かない 合図に 使う） */
   _打つ(selR1,selC1,actual);
   return true;
 }
@@ -19248,6 +19276,7 @@ function _帯を先に確定(){
 function commitEdit(){
   if(!editingCell) return;
   var el=document.getElementById('cell-input');
+  if(typeof editingCell.始め==='string' && el.value===editingCell.始め){ cancelEdit(); return; }   /* F2 で 開いて 触って いない＝書かない（undo・打った・帯の数も 動かさない・KIERU-1） */
   /* ★入力の決まりは「打った時」だけ止める（実Excelで測った通り）★
      貼り付け・読み込み・並べ替え・置換は 止めない＝setCell 側には入れない */
   if(!validGate(editingCell.r,editingCell.c,el.value)) return;
@@ -19270,6 +19299,7 @@ function cancelEdit(){
   el.value='';
   el.style.width='0'; el.style.height='0';
   editingCell=null; refMode=false;
+  updateBar();   /* 帯に 写った 打ちかけを 今の マスへ 戻す＝残ると 帯の blur が それを 書いた（KIERU-1） */
   render();
   setTimeout(function(){
     el.style.left=colX(selC1)+'px'; el.style.top=rowY(selR1)+'px';
