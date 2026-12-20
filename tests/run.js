@@ -221,6 +221,8 @@ const FILES = [
   ['shift-mado.test.mjs', '--self-test'],
   'cond-format.test.mjs',                 // ★条件付き書式の当たり判定(実Excelの真値と突き合わせ)
   ['cond-format.test.mjs', '--self-test'],
+  'insref-shiki.test.mjs',                 // ★行・列の 丸ごと 挿入／削除で 式が 実Excel と 同じに 書き換わる（INS-REF-1a0・COM 72通り）
+  ['insref-shiki.test.mjs', '--self-test'],
   'cond-format-ui.test.mjs',              // ★本物の画面で 実際に押す(部品が緑=画面で使える ではない)
   ['cond-format-ui.test.mjs', '--self-test'],
   'ref-graph-forms.test.mjs',             // ★Excelの仕様の側から形を1つずつ（41形＋重い形3つ）

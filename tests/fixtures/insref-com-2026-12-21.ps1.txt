@@ -1,0 +1,166 @@
+### ins.ps1
+$ErrorActionPreference='Stop'
+$x=New-Object -ComObject Excel.Application; $x.Visible=$false; $x.DisplayAlerts=$false
+try {
+function M($name,$cell,$f,$act){
+  $wb=$x.Workbooks.Add(); while($wb.Worksheets.Count -lt 3){[void]$wb.Worksheets.Add([Type]::Missing,$wb.Worksheets.Item($wb.Worksheets.Count))}
+  $a=$wb.Worksheets.Item(1); $b=$wb.Worksheets.Item(2)
+  1..9|%{$a.Range("A$_").Value2=$_; $a.Range("B$_").Value2=10*$_; $a.Range("D$_").Value2=100*$_}
+  $sh=$a; if($cell -like 'S2!*'){$sh=$b; $cell=$cell.Substring(3)}
+  $sh.Range($cell).Formula=$f
+  & $act $a
+  $o=''; try { $o=$sh.Range($cell).Formula } catch { $o='ERR' }
+  "$name $f :: "+$o; $wb.Close($false); $a=$null; $b=$null; $sh=$null; $wb=$null
+}
+$IR3={param($a) [void]$a.Range('3:3').EntireRow.Insert()}
+$IR35={param($a) [void]$a.Range('3:5').EntireRow.Insert()}
+$DR3={param($a) [void]$a.Range('3:3').EntireRow.Delete()}
+$DR35={param($a) [void]$a.Range('3:5').EntireRow.Delete()}
+$ICB={param($a) [void]$a.Range('B:B').EntireColumn.Insert()}
+$DCB={param($a) [void]$a.Range('B:B').EntireColumn.Delete()}
+M I1 'F1' '=A6*2' $IR3
+M I2 'F1' '=SUM(A1:A8)' $IR3
+M I3 'F1' '=SUM(A3:A8)' $IR3
+M I4 'F1' '=SUM(A1:A2)' $IR3
+M I4b 'F1' '=SUM(A2:A3)' $IR3
+M I5 'F1' '=$A$6+A$6+$A6' $IR3
+M I6 'S2!F1' '=Sheet1!A6' $IR3
+M I7 'F1' '=SUM(A:A)' $IR3
+M I7b 'F1' '=SUM(5:5)' $IR3
+M I7c 'F1' '=SUM(1:5)' $IR3
+M I8 'S2!F1' '=A6' $IR3
+M I9 'F1' '=A6' $IR35
+M I10 'F1' '=A1048576' $IR3
+M I10b 'F1' '=SUM(A5:A1048576)' $IR3
+M I11 'F12' '=A11' $IR3
+M I12 'F1' '=INDIRECT("A6")+OFFSET(A1,5,0)' $IR3
+M I13 'S2!F1' '=SUM(Sheet1:Sheet3!A6)' $IR3
+M I14 'F1' '=A6:A7' $IR3
+M I15 'F1' '="A6"&A6' $IR3
+M D1 'F1' '=A6' $DR3
+M D2 'F1' '=A3' $DR3
+M D3 'F1' '=SUM(A1:A8)' $DR3
+M D4 'F1' '=SUM(A3:A3)' $DR3
+M D5 'F1' '=SUM(A3:A5)' $DR3
+M D6 'F1' '=SUM(A2:A3)' $DR3
+M D7 'F1' '=SUM(A4:A6)' $DR35
+M D8 'F1' '=A3+A6' $DR35
+M D9 'S2!F1' '=Sheet1!A3+Sheet1!A6' $DR3
+M D10 'F1' '=SUM(3:3)' $DR3
+M D11 'F1' '=SUM(A:A)' $DR3
+M D12 'F9' '=A8' $DR3
+M D13 'S2!F1' '=SUM(Sheet1:Sheet3!A6)' $DR3
+M C1 'F1' '=D1+1' $ICB
+M C2 'F1' '=SUM(A1:D1)' $ICB
+M C3 'F1' '=A1' $ICB
+M C4 'F1' '=SUM(B:B)' $ICB
+M C5 'F1' '=D1' $DCB
+M C6 'F1' '=B1' $DCB
+M C7 'F1' '=SUM(A1:D1)' $DCB
+M C8 'F1' '=SUM(B1:B3)' $DCB
+$wb=$x.Workbooks.Add(); $a=$wb.Worksheets.Item(1); [void]$wb.Names.Add('Foo','=Sheet1!$A$6'); [void]$wb.Names.Add('Bar','=Sheet1!$A$1:$A$8'); [void]$wb.Names.Add('Baz','=Sheet1!$A$3')
+[void]$a.Range('3:3').EntireRow.Insert(); "N1 ins Foo="+$wb.Names.Item('Foo').RefersTo+" Bar="+$wb.Names.Item('Bar').RefersTo
+[void]$a.Range('3:3').EntireRow.Delete(); [void]$a.Range('3:3').EntireRow.Delete(); "N2 del Foo="+$wb.Names.Item('Foo').RefersTo+" Bar="+$wb.Names.Item('Bar').RefersTo+" Baz="+$wb.Names.Item('Baz').RefersTo; $wb.Close($false); $a=$null; $wb=$null
+$wb=$x.Workbooks.Add(); $a=$wb.Worksheets.Item(1); $fc=$a.Range('B6').FormatConditions.Add(2,0,'=$A$6>0'); $fc=$null; $v=$a.Range('C6').Validation; $v.Add(3,1,1,'=$A$6:$A$8'); $v=$null
+[void]$a.Range('3:3').EntireRow.Insert(); "V1 cf B7="+$a.Range('B7').FormatConditions.Item(1).Formula1+" val C7="+$a.Range('C7').Validation.Formula1; $wb.Close($false); $a=$null; $wb=$null
+} finally { $x.Quit(); $x=$null }
+### ins2.ps1
+$ErrorActionPreference='Stop'
+$x=New-Object -ComObject Excel.Application; $x.Visible=$false; $x.DisplayAlerts=$false
+try {
+function M($name,$cell,$f,$act,$rd){
+  $wb=$x.Workbooks.Add(); $a=$wb.Worksheets.Item(1)
+  1..9|%{$a.Range("A$_").Value2=$_; $a.Range("B$_").Value2=10*$_; $a.Range("D$_").Value2=100*$_}
+  $a.Range($cell).Formula=$f; & $act $a
+  "$name $f @$cell -> $rd :: "+$a.Range($rd).Formula; $wb.Close($false); $a=$null; $wb=$null
+}
+$IR3={param($a) [void]$a.Range('3:3').EntireRow.Insert()}
+$DR3={param($a) [void]$a.Range('3:3').EntireRow.Delete()}
+$ICB={param($a) [void]$a.Range('B:B').EntireColumn.Insert()}
+$DCB={param($a) [void]$a.Range('B:B').EntireColumn.Delete()}
+M I11 'F12' '=A11' $IR3 'F13'
+M D12 'F9' '=A8' $DR3 'F8'
+M C1 'F1' '=D1+1' $ICB 'G1'
+M C2 'F1' '=SUM(A1:D1)' $ICB 'G1'
+M C3 'F1' '=A1' $ICB 'G1'
+M C4 'F1' '=SUM(B:B)' $ICB 'G1'
+M C4b 'F1' '=SUM(A1:B1)' $ICB 'G1'
+M C5 'F1' '=D1' $DCB 'E1'
+M C6 'F1' '=B1' $DCB 'E1'
+M C7 'F1' '=SUM(A1:D1)' $DCB 'E1'
+M C8 'F1' '=SUM(B1:B3)' $DCB 'E1'
+M C9 'F1' '=XFD1' $ICB 'G1'
+} finally { $x.Quit(); $x=$null }
+### ins3.ps1
+$ErrorActionPreference='Stop'
+$x=New-Object -ComObject Excel.Application; $x.Visible=$false; $x.DisplayAlerts=$false
+try {
+function M($name,$f,$act,$rd){
+  $wb=$x.Workbooks.Add(); $a=$wb.Worksheets.Item(1); $a.Name='My Sheet'; $b=$wb.Worksheets.Add([Type]::Missing,$a)
+  $b.Range('F1').Formula=$f; $ok='ok'; try { & $act $a } catch { $ok='REFUSED:'+$_.Exception.Message.Substring(0,[Math]::Min(60,$_.Exception.Message.Length)) }
+  "$name $f :: "+$b.Range('F1').Formula+" ($ok)"; $wb.Close($false); $a=$null; $b=$null; $wb=$null
+}
+$IR3={param($a) [void]$a.Range('3:3').EntireRow.Insert()}
+$IR3x3={param($a) [void]$a.Range('3:5').EntireRow.Insert()}
+$DR3={param($a) [void]$a.Range('3:3').EntireRow.Delete()}
+$DR35={param($a) [void]$a.Range('3:5').EntireRow.Delete()}
+$DR1={param($a) [void]$a.Range('1:1').EntireRow.Delete()}
+$ICB={param($a) [void]$a.Range('B:B').EntireColumn.Insert()}
+M E1 "=SUM('My Sheet'!A5:A1048575)" $IR3
+M E2 "=SUM('My Sheet'!A5:A1048575)" $IR3x3
+M E3 "=SUM('My Sheet'!A1048575)" $IR3x3
+M E4 "=SUM('My Sheet'!1:5)" $DR3
+M E5 "=SUM('My Sheet'!3:5)" $DR35
+M E6 "=SUM('My Sheet'!1:5)" $DR35
+M E7 "='My Sheet'!A3" $DR3
+M E8 "=SUM('My Sheet'!A:XFD)" $ICB
+M E9 "=SUM('My Sheet'!A1:XFC1)" $ICB
+M E10 "=SUM('My Sheet'!1048575:1048576)" $IR3
+M E11 "=SUM('My Sheet'!A:C)" $ICB
+# relative CF + relative name
+$wb=$x.Workbooks.Add(); $a=$wb.Worksheets.Item(1); 1..9|%{$a.Range("A$_").Value2=$_}
+$fc=$a.Range('B3:B8').FormatConditions.Add(2,0,'=A3>5'); $fc=$null
+$a.Range('A1').Select(); [void]$wb.Names.Add('Rel','=Sheet1!A6'); [void]$wb.Names.Add('Abs','=Sheet1!$A$6')
+[void]$a.Range('1:1').EntireRow.Delete()
+$c=$a.Range('B2').FormatConditions.Item(1); "R1 del row1: CF applies="+$c.AppliesTo.Address()+" f@B2="+$c.Formula1; $c=$null
+"R2 del row1: Rel="+$wb.Names.Item('Rel').RefersTo+" Abs="+$wb.Names.Item('Abs').RefersTo
+[void]$a.Range('2:2').EntireRow.Delete()
+$c=$a.Range('B2').FormatConditions.Item(1); "R3 then del row2 (CF top row): CF applies="+$c.AppliesTo.Address()+" f@B2="+$c.Formula1; $c=$null
+[void]$a.Range('3:3').EntireRow.Insert()
+$c=$a.Range('B2').FormatConditions.Item(1); "R4 then ins row3: CF applies="+$c.AppliesTo.Address()+" f@B2="+$c.Formula1; $c=$null
+"R5 Rel="+$wb.Names.Item('Rel').RefersTo
+$wb.Close($false); $a=$null; $wb=$null
+} finally { $x.Quit(); $x=$null }
+### ins4.ps1
+$ErrorActionPreference='Stop'
+$x=New-Object -ComObject Excel.Application; $x.Visible=$false; $x.DisplayAlerts=$false
+try {
+function C($name,$rng,$f,$act){
+  $wb=$x.Workbooks.Add(); $a=$wb.Worksheets.Item(1); 1..9|%{$a.Range("A$_").Value2=$_}
+  $fc=$a.Range($rng).FormatConditions.Add(2,0,$f); $fc=$null
+  & $act $a
+  $o='none'; if($a.Cells.FormatConditions.Count -gt 0){ $c=$a.Cells.FormatConditions.Item(1); $tl=$c.AppliesTo.Cells.Item(1,1); $o="applies="+$c.AppliesTo.Address()+" f@"+$tl.Address($false,$false)+"="+$c.Formula1; $c=$null; $tl=$null }
+  "$name $rng $f :: $o"; $wb.Close($false); $a=$null; $wb=$null
+}
+C F1 'B1:B8' '=A6>5' {param($a) [void]$a.Range('3:3').EntireRow.Insert()}
+C F2 'B1:B8' '=A3>5' {param($a) [void]$a.Range('3:3').EntireRow.Delete()}
+C F3 'B1:B8' '=$A$6>5' {param($a) [void]$a.Range('3:3').EntireRow.Insert()}
+C F4 'B1:B8' '=$A6>5' {param($a) [void]$a.Range('3:3').EntireRow.Insert()}
+C F5 'B4:B8' '=A1>5' {param($a) [void]$a.Range('2:2').EntireRow.Delete()}
+C F6 'B4:B8' '=A4>5' {param($a) [void]$a.Range('4:4').EntireRow.Delete()}
+C F7 'B4:B8' '=A4>5' {param($a) [void]$a.Range('2:2').EntireRow.Insert()}
+C F8 'B1:B8' '=A1+A9>5' {param($a) [void]$a.Range('9:9').EntireRow.Delete()}
+} finally { $x.Quit(); $x=$null }
+### ins7.ps1
+$ErrorActionPreference='Stop'
+$x=New-Object -ComObject Excel.Application; $x.Visible=$false; $x.DisplayAlerts=$false
+try {
+function M($name,$f,$act){
+  $wb=$x.Workbooks.Add(); while($wb.Worksheets.Count -lt 3){[void]$wb.Worksheets.Add([Type]::Missing,$wb.Worksheets.Item($wb.Worksheets.Count))}
+  $a=$wb.Worksheets.Item(1); $a.Range('F1').Formula=$f; & $act $a
+  "$name $f :: "+$a.Range('F1').Formula; $wb.Close($false); $a=$null; $wb=$null
+}
+M K1 '=Sheet2!A6+A6' {param($a) [void]$a.Range('3:3').EntireRow.Insert()}
+M K2 '=Sheet2!A3+A3' {param($a) [void]$a.Range('3:3').EntireRow.Delete()}
+M K3 '=SUM(Sheet3!B:B)+SUM(B:B)' {param($a) [void]$a.Range('B:B').EntireColumn.Insert()}
+} finally { $x.Quit(); $x=$null }
