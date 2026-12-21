@@ -37,14 +37,14 @@
 # ★材料★	lib/formula-yosoku.js	4a9b28e27b73421d
 # ★材料★	lib/shiki-afure.js	bdd4210548da3ff1
 # ★材料★	lib/shiki-basho.js	afb79dc7708a5ab9
-# ★材料★	lib/shiki-hyou.js	c4955a050fa33cfe
+# ★材料★	lib/shiki-hyou.js	805eae218110d269
 # ★材料★	lib/shiki-kansuu.js	057674255f593a6e
 # ★材料★	lib/shiki-katachi.js	33bf96afc0c80f2a
 # ★材料★	lib/shiki-keisan.js	6d1100a401e9744e
 # ★材料★	lib/shiki-kiru.js	482b469a588727c9
 # ★材料★	lib/shiki-sansho.js	3aecc5db32732d8d
 # ★材料★	lib/shiki-tsunagi.js	f96258370d02c605
-# ★材料★	lib/shoshiki.js	9e23395b6da57105
+# ★材料★	lib/shoshiki.js	9cf6eae059b29dd6
 # ★材料★	lib/tanni-hyou.js	25c4010a081e1bc6
 関数	式または引数の組	★出どころ★	道	出た字	実 Excel の 答え	判	紙
 ACCRINT	=ACCRINT(DATE(2008,3,1),DATE(2008,8,31),DATE(2008,5,1),0.1,1000,2,0)	★実 Excel★	エンジン	16.666666666666664	16.666666666666664	合う	golden-kane-2026-09-07.tsv

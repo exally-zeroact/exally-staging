@@ -92,7 +92,7 @@ try {
       for (const k of Object.keys(window.sheets[1].data)) delete window.sheets[1].data[k];
       window.setCell(2, 0, '=SUM(Uriage1[b])', true);
       window.setCell(2, 1, '=SUM(あ!Uriage1[b])', true);   /* ★板名付きは 名替えの 前から #ERROR（別件）＝字だけ 見る★ */
-      window.setCell(2, 2, "=SUM(Uriage1[b])+LEN('い'!A1)", true);
+      window.setCell(2, 2, "=SUM(Uriage1[b])+LEN('い'!A1)", true);   /* ★ZENKAKU-ALL★ 打った 'い'! は Excel と 同じ い! で 残る（COM 実測 tests/fixtures/zenkaku-all/out8.tsv =ｶﾅ!A1）・計算側へは quoteSheetRefs で 囲んで 渡す */
       window.switchSheet(0);
       window._表の式を流し直す();
       window.undoStack.length = 0; window.redoStack.length = 0;
@@ -124,7 +124,7 @@ try {
   /* A T1→T9 */
   const rA = await 名を決める('Uriage9');
   T('A★名前が Uriage9 に替わる★', rA.戻り === 1 && (await 表名()) === 'Uriage9,Shiire,Uriagex', JSON.stringify(rA) + ' ' + (await 表名()));
-  T('A★全板の 字が Uriage9 へ（板名付き・指定子・大小違いも）★', (await 新の字()) === "=SUM(Uriage9[b]) | =SUM(Uriage9[[#データ],[b]]) | =SUM(Uriage9[b]) | =SUM(あ!Uriage9[b]) | =SUM(Uriage9[b])+LEN('い'!A1)", await 新の字());
+  T('A★全板の 字が Uriage9 へ（板名付き・指定子・大小違いも）★', (await 新の字()) === "=SUM(Uriage9[b]) | =SUM(Uriage9[[#データ],[b]]) | =SUM(Uriage9[b]) | =SUM(あ!Uriage9[b]) | =SUM(Uriage9[b])+LEN(い!A1)", await 新の字());
   T('A★答えは 全部 60 のまま（前は #REF!）★', await 答え60(), await 答え());
   T('A★文字列・T2・Uriagex は 替わらない★', (await 字(0, 6, 2)) === '="Uriage1[b]"' && (await 字(0, 6, 3)) === '=SUM(Shiire[b])' && (await 字(0, 6, 4)) === '=SUM(Uriagex[b])' && (await 字(0, 6, 5)) === '=LEN("Uriage1[b]")&Uriage9[[#見出し],[b]]' && (await 読む(0, 6, 4)) === '300',
     [await 字(0, 6, 2), await 字(0, 6, 3), await 字(0, 6, 4), await 字(0, 6, 5)].join(' | '));

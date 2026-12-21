@@ -157,6 +157,11 @@ T('★★setCell を実際に動かす（打つたびに例外が出ないこと
        ＝★偽物を 置かずに 本物を 取り出します★（置くと 消えた 日に 気づけない） */
   const names = ['dateSerial', 'parseDateStr', 'parseDate', 'dateFmtForFormula', '_typedNumFmt', 'toHFVal', '_計算を始める', '_人の操作の前', '_表の式を流し直す', '_見出しのマスの字', '_見出しのマスは式か', '_見出しの名を決める', '_列名を全板で替える', '_列名の対応', '_見出しのマスを置く', '_見出しの改名', 'setCell'];
   const body = names.map(n => grab(n)).join('\n');
+  /* ★ZENKAKU-ALL（2026-12-22）★ setCell は 打った 字を _全角を決める に 通す＝その 部品の かたまり（var _全角の印 〜 _全角を決める）を そのまま 足す。
+       見つからなければ 赤（名前が 変わった 日に 黙って 空振りしない） */
+  const 全角の頭 = src.indexOf('var _全角の印 = '), 全角の尾 = src.indexOf('function _全角を決める(');
+  if (全角の頭 < 0 || 全角の尾 < 0) throw new Error('book.html から 全角の 部品を 取り出せない（名前が 変わった？）');
+  const 全角 = src.slice(全角の頭, 全角の尾) + grab('_全角を決める');
   // setCell が触る外の物だけを最小限そろえる（HFやcanvasは使わない）
   const harness = `
     var sheets=[{name:'S',data:{},colW:{},rowH:{}}], activeSheet=0;
@@ -174,6 +179,7 @@ T('★★setCell を実際に動かす（打つたびに例外が出ないこと
     function parseTime(){ return null; }
     function _warnExcelCompat(){}
     function _scheduleRecalc(){}
+    ${全角}
     ${body}
     return { setCell: setCell, sheets: sheets };
   `;
