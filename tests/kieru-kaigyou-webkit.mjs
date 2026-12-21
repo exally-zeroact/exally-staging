@@ -182,9 +182,11 @@ async function 走らせる(browser, 本, 名) {
       await d.押す(23, 9);
       const p = await page.evaluate(() => { const b = document.getElementById('grid-canvas').getBoundingClientRect(); return { x: b.left + colX(9) + cW(9) / 2, y: b.top + rowY(23) + rH(23) / 2 }; });
       await page.mouse.click(p.x, p.y, { button: 'right' }); await page.waitForTimeout(300);
-      const 釦 = page.locator('#ctx-menu').getByText(/^\S+\s貼り付け$/).first();
-      if (await 釦.count()) { await 釦.click(); await page.waitForTimeout(400); }
-      T('U8 メニューに［貼り付け］', (await 釦.count()) > 0 || (await d.字('23,9')) === 'a\nb');
+      /* ★釦の 字は「📌 貼り付け」＋鍵の 字「Ctrl+V」＝字で 合わせず、描いた 時の 印 data-ctx で 探す（12-21 CI で 字が 合わず 赤） */
+      const 釦 = page.locator('#ctx-menu .ctx-item[data-ctx="ctxPaste"]').first();
+      const 在る = (await 釦.count()) > 0 && await 釦.isVisible();
+      T('U8 メニューに［貼り付け］が 見える', 在る);
+      if (在る) { await 釦.click(); await page.waitForTimeout(400); }
       T('U8 J24 ＝ a⏎b', await d.字('23,9') === 'a\nb', JSON.stringify(await d.物('23,9')));
       T('U8 J25 残る', await d.字('24,9') === 'keepJ25', JSON.stringify(await d.物('24,9')));
 
