@@ -82,6 +82,10 @@ on:
 jobs:
   webkit:
     runs-on: ubuntu-24.04
+    # ★PW-CONTAINER（2026-12-21）★ Playwright の 入れ物で 回す＝WebKit と 部品が 最初から 入っている＝apt（--with-deps）を 打たない。
+    #   前は apt の 403 で 脚が 落ちた（12-21 webkit(2)）。★入れ物の 版は 下の playwright@ と 同じ 1.62.1★（版を 上げる時は 両方）。
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble
     # ★★6本の 脚に 割る★★（CI-WARI 2026-12-21）前は 1本で 48分（kiritori の 自己確認 1本で 25分）。
     #   名簿の 段は EXALLY_SHARD で 一部だけ（scripts/shard.cjs）。下の 1本ずつの 段は 脚1 だけで 回す（2回 回さない）。
     strategy:
@@ -96,6 +100,9 @@ jobs:
       EXALLY_SHARD: ${{ matrix.shard }}/${{ strategy.job-total }}
     steps:
       - uses: actions/checkout@v4
+      # 入れ物の 中は 持ち主が 違う＝git が dubious ownership で 止まる
+      - name: git safe.directory
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
@@ -116,9 +123,9 @@ jobs:
       #     ★実際に 入っている 版★（package.json は "^1.62.1"）＝★借り元に 合わせる★
       - name: Install playwright 1.62.1 (この 回の 中だけ・package.json は 汚さない)
         run: npm i --no-save playwright@1.62.1
-      # ★webkit だけ★ 入れる（chromium/firefox は 要らない＝そのぶん 速い）
+      # ★webkit だけ★（入れ物に 同じ版が 入っている＝ここは 何もしない。版が ずれた時だけ CDN から 落とす・apt は 打たない）
       - name: Install WebKit
-        run: npx playwright install --with-deps webkit
+        run: npx playwright install webkit
       - name: ★借り物が 出どころと 同じか（写した後に ずれていないか）
         if: matrix.shard == 1
         run: node tests/karimono.test.mjs
