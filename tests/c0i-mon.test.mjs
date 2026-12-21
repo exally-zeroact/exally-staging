@@ -10,7 +10,7 @@
  *   Ref の 位置 == {0..n-1} \ pos.tsv・pos.tsv に 無い 名に Ref 無し・MIN_VER 無し。
  *
  * 使い方: node tests/c0i-mon.test.mjs [--self-test]
- *         node tests/c0i-mon.test.mjs --make-com <出す所>   … 門 ok の 行の ファイルと want.tsv を 書く
+ *         node tests/c0i-mon.test.mjs --make-com <出す所>   ＝ 門 ok の 行の ファイルと want.tsv を 書く
  *         powershell -File tests/fixtures/c0i/run-com.ps1 <出す所> tests/fixtures/c0i/com.jsonl
  */
 import { createRequire } from 'node:module';

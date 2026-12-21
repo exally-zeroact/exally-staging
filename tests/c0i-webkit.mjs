@@ -26,7 +26,7 @@ const 落とし先 = fs.mkdtempSync(path.join(os.tmpdir(), 'exally-c0i-'));
 const 打つ = [
   { 番地: 'E1', r: 0, c: 4, 字: '=SUM(A1:A3)', 書く: true, v: 6, f: 'SUM(A1:A3)' },
   { 番地: 'D1', r: 0, c: 3, 字: '=A1*2', 書く: true, v: 2, f: 'A1*2' },
-  { 番地: 'E2', r: 1, c: 4, 字: '=S2!A1+1', 書く: true, v: 8, f: 'S2!A1+1' },
+  { 番地: 'E2', r: 1, c: 4, 字: '=S2!A1+1', 書く: true, v: 8, f: "'S2'!A1+1" }   /* 書き手は シート名を 引用符で 書く（Excel も 同じに 読む） */,
   { 番地: 'E3', r: 2, c: 4, 字: '=XLOOKUP(2,A1:A3,B1:B3)', 書く: false, v: 5 },
   { 番地: 'E4', r: 3, c: 4, 字: '=SUM(A1:A3*B1:B3)', 書く: false, v: 32 },
 ];
@@ -149,7 +149,7 @@ async function 走らせる(browser, 換え, 名) {
       await 開く(p2, 配信, 出た);
       for (const 一 of 打つ.filter((x) => x.書く)) {
         const o = await 画面の物(p2, 一.r, 一.c);
-        T('開き直し ' + 一.番地 + ' ＝ 式 ' + 一.字, !!o && o.f === 一.字, JSON.stringify(o));
+        T('開き直し ' + 一.番地 + ' ＝ 式 =' + 一.f, !!o && o.f === '=' + 一.f, JSON.stringify(o));
       }
     } finally { await p2.close().catch(() => {}); }
   } finally { await page.close().catch(() => {}); 配信.閉じる(); }

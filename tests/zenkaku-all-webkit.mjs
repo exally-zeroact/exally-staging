@@ -39,7 +39,7 @@ const 答え = {
   Z1: { t: 's', v: 'ＡＢＣ商事' },
   Z2: { t: 'n', v: 123 },
   Z3: { t: 's', v: 'ＡＢｃ', 式: (f) => f.indexOf('"ＡＢ"') >= 0 && f.indexOf('"ｃ"') >= 0 },
-  Z4: { t: 'n', v: 7, 式: (f) => /^'?ＳＨ'?!A1$/.test(f.replace(/^=/, '')) },
+  Z4: { t: 'n', v: 7, 答えだけ: true, 式: (f) => /^'?ＳＨ'?!A1$/.test(f.replace(/^=/, '')) },
 };
 
 const 壊す = [
@@ -134,8 +134,8 @@ async function 走らせる(browser, 本, 名) {
     const ws = wb.Sheets[wb.SheetNames[0]];
     for (const 一 of 打つ) {
       const c = ws[一.番地], a = 答え[一.番地];
-      const ok = !!c && c.t === a.t && String(c.v) === String(a.v) && (a.式 ? typeof c.f === 'string' && a.式('=' + c.f) : !c.f);   /* c0i：新しい マスの 式は <f> も 書く */
-      T('出た 本 ' + 一.番地 + ' ＝ ' + a.t + ' ' + a.v + (a.式 ? '・式' : ''), ok, JSON.stringify(c ? { t: c.t, v: c.v, f: c.f } : null));
+      const ok = !!c && c.t === a.t && String(c.v) === String(a.v) && (a.式 && !a.答えだけ ? typeof c.f === 'string' && a.式('=' + c.f) : !c.f);   /* c0i：新しい マスの 式は <f> も 書く・Z4 は 引用符の 無い 日本語の シート名＝門が 断る（G3）＝答えだけ */
+      T('出た 本 ' + 一.番地 + ' ＝ ' + a.t + ' ' + a.v + (a.式 && !a.答えだけ ? '・式' : ''), ok, JSON.stringify(c ? { t: c.t, v: c.v, f: c.f } : null));
     }
     T('出た 本 A1 ＝ x（元の マスは そのまま）', ws.A1 && ws.A1.v === 'x', JSON.stringify(ws.A1));
     const sh = wb.Sheets['ＳＨ'];
@@ -149,7 +149,7 @@ async function 走らせる(browser, 本, 名) {
       await 開く(p2, 配信, 出た);
       for (const 一 of 打つ) {
         const o = await 画面の物(p2, 一.r, 25), a = 答え[一.番地];
-        T('開き直し ' + 一.番地 + ' ＝ ' + (a.式 ? '式' : a.v), !!o && (a.式 ? typeof o.f === 'string' && a.式(o.f) : String(o.v) === String(a.v)), JSON.stringify(o));
+        T('開き直し ' + 一.番地 + ' ＝ ' + (a.式 && !a.答えだけ ? '式' : a.v), !!o && (a.式 && !a.答えだけ ? typeof o.f === 'string' && a.式(o.f) : String(o.v) === String(a.v)), JSON.stringify(o));
       }
     } finally { await p2.close().catch(() => {}); }
   } finally { await page.close().catch(() => {}); 配信.閉じる(); }

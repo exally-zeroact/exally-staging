@@ -282,7 +282,7 @@ async function 試す(壊し) {
 const 壊したち = [
   ['控えの 板を 歩かない', { bookOpen: ["Object.keys(板控).forEach(function (k) { if (!Object.prototype.hasOwnProperty.call(data, k)) keys.push(k); });", ''] }, 'K2'],
   ['溢れの 控えを 取らない', { bookOpen: ['if (溢れのマスか(sh.data[k])) opened.溢れの控え', 'if (false) opened.溢れの控え'] }, 'K12'],
-  ['式の 控えを 取らない', { bookOpen: ["if (ws[a].f !== undefined && ws[a].f !== null && ws[a].f !== '') 式の控え", 'if (false) 式の控え'] }, 'K8b'],
+  ['式の 控えを 取らない', { bookOpen: ["if (ws[a].f !== undefined && ws[a].f !== null && ws[a].f !== '') { 式の控え", 'if (false) { 式の控え'] }, 'K8b'],
   ['calcChain を 残す', { xlsxEdit: ['if (book.式を消した && book.relsXml)', 'if (false)'] }, 'K6'],
   ['守りを 外す', { xlsxEdit: ['if (!答えだけ && 守る(addr)) {', 'if (false) {'] }, 'K7'],
   ['答えも 守りで 飛ばす', { xlsxEdit: ['var 答えだけ = !!(cells[addr] && cells[addr].答え && !cells[addr].消す);', 'var 答えだけ = false;'] }, 'K17'],
