@@ -4367,6 +4367,17 @@ function fmtForDisplay(raw, fmt, 枠) {
     }
     var out = applyNumFmt(raw, fmt);
     if (String(out) !== String(raw)) return out;   // うちが知っている書式だった
+    /* NEW-FMT-EN (2026-12-21): a new book has no XLSX.SSF (it loads only when a file is opened),
+       so #,##0"円" fell through and the screen showed 1234.4 (Excel: 1,234円).
+       Numbers with a non-date format go to the same format table as TEXT() (lib/shoshiki.js, 15-digit rounding).
+       Dates/times stay with applyNumFmt. If the table cannot draw it, keep the old path (forDisplay).
+       Test: tests/atarashii-hon-shoshiki.test.mjs */
+    if ((typeof raw === 'number' ? isFinite(raw) : /^-?\d+(\.\d+)?$/.test(String(raw)))
+        && typeof Shoshiki !== 'undefined' && Shoshiki.当てる && Shoshiki.日付の書式か
+        && !Shoshiki.日付の書式か(fmt)) {
+      var 台 = Shoshiki.当てる(+raw, fmt);
+      if (台 && 台.出せる) return 台.字;
+    }
   }
   return forDisplay(raw, 枠);
 }

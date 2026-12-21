@@ -66,6 +66,8 @@
   "kakushi-shirushi.test.mjs": 0.1,
   "kakushi-shirushi.test.mjs --self-test": 0.1,
   "kumikomi-shoshiki.test.mjs": 0.3,
+  "atarashii-hon-shoshiki.test.mjs": 0.3,
+  "atarashii-hon-shoshiki.test.mjs --self-test": 0.5,
   "moji-no-kotae.test.mjs": 0.5,
   "hashira-haba.test.mjs": 0.9,
   "filter-shape.test.mjs --self-test": 0.3,

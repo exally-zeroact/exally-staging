@@ -72,6 +72,8 @@ const FILES = [
   ['kakushi-shirushi.test.mjs'],               // ★隠した行・列の並びの覚え＝{1,4}→{2,3} でも古い並びを使わない（2026-11-07）★
   ['kakushi-shirushi.test.mjs', '--self-test'], // ★前の数と和の印に戻すと赤★
   ['kumikomi-shoshiki.test.mjs'],              // ★国で 変わる 書式番号38／15桁に 丸めてから 出す（実物で 見つけた）★
+  ['atarashii-hon-shoshiki.test.mjs'],         // NEW-FMT-EN: new book #,##0"円" shows 1,234円 (not 1234.4)
+  ['atarashii-hon-shoshiki.test.mjs', '--self-test'], // fallback / date guard removed -> red
   ['moji-no-kotae.test.mjs'],                  // ★文字を 返す 式が 数に 化けない（2026-09-11 実Excel 14本 一致）★
   ['hashira-haba.test.mjs'],                   // ★列の 幅を 実Excel と 同じに する（2026-09-11 実測 8列 差0.00）★
   ['filter-shape.test.mjs', '--self-test'],    // ★FILTERの形／_xlws.の印／範囲の鎖（実物52+10本が これで合う）★
