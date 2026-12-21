@@ -4,7 +4,7 @@
  *    Z1 ＡＢＣ商事 ⇒ 字の まま ／ Z2 １２３ ⇒ 数 123 ／ Z3 ＝"ＡＢ"＆"ｃ" ⇒ 式・字の 中は そのまま・答え ＡＢｃ
  *    Z4 ＝ｓｈ！Ａ１ ⇒ 本当の シート名 ＳＨ を 指す 式・答え 7
  *    ⇒ 書き出す ⇒ 借り物（SheetJS）で 読む ⇒ 同じ ⇒ 書き出した 物を 画面で 開き直す ⇒ 同じ
- *    ★式は 画面で 式の 字を 見る★。開いた .xlsx の 新しい マスに 打った 式は 今は 答えだけ 書く（別件 c0i・ZENKAKU-ALL の 外）＝書き出し・開き直しは 答えを 見る
+ *    ★式は 画面で 式の 字を 見る★。開いた .xlsx の 新しい マスに 打った 式は c0i（12-22）から <f> も 書く＝書き出しは 答えと 式・開き直しは 式を 見る
  *  ★材料★ その場で 作る（Sheet1 A1='x'・ＳＨ A1=7）＝本物の 字を 置かない・★向き先★ 倉庫に 触らない
  *  ★--self-test★ 直しを 1か所ずつ 壊し（3本）どれも 赤か
  */
@@ -134,8 +134,8 @@ async function 走らせる(browser, 本, 名) {
     const ws = wb.Sheets[wb.SheetNames[0]];
     for (const 一 of 打つ) {
       const c = ws[一.番地], a = 答え[一.番地];
-      const ok = !!c && c.t === a.t && String(c.v) === String(a.v);   /* 式は c0i（答えだけ 書く） */
-      T('出た 本 ' + 一.番地 + ' ＝ ' + a.t + ' ' + a.v, ok, JSON.stringify(c ? { t: c.t, v: c.v, f: c.f } : null));
+      const ok = !!c && c.t === a.t && String(c.v) === String(a.v) && (a.式 ? typeof c.f === 'string' && a.式('=' + c.f) : !c.f);   /* c0i：新しい マスの 式は <f> も 書く */
+      T('出た 本 ' + 一.番地 + ' ＝ ' + a.t + ' ' + a.v + (a.式 ? '・式' : ''), ok, JSON.stringify(c ? { t: c.t, v: c.v, f: c.f } : null));
     }
     T('出た 本 A1 ＝ x（元の マスは そのまま）', ws.A1 && ws.A1.v === 'x', JSON.stringify(ws.A1));
     const sh = wb.Sheets['ＳＨ'];
@@ -149,7 +149,7 @@ async function 走らせる(browser, 本, 名) {
       await 開く(p2, 配信, 出た);
       for (const 一 of 打つ) {
         const o = await 画面の物(p2, 一.r, 25), a = 答え[一.番地];
-        T('開き直し ' + 一.番地 + ' ＝ ' + a.v, !!o && String(o.v) === String(a.v), JSON.stringify(o));
+        T('開き直し ' + 一.番地 + ' ＝ ' + (a.式 ? '式' : a.v), !!o && (a.式 ? typeof o.f === 'string' && a.式(o.f) : String(o.v) === String(a.v)), JSON.stringify(o));
       }
     } finally { await p2.close().catch(() => {}); }
   } finally { await page.close().catch(() => {}); 配信.閉じる(); }

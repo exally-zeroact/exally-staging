@@ -393,6 +393,10 @@ const FILES = [
   ['xlsb-jissuu-no-masu.test.mjs', '--self-test'],
   'xlsx-masu-tasu.test.mjs',              // ★開いた .xlsx で ファイルに 無い マスに 打っても 本が 出る（12-20 c0g・前は 投げて 1冊も 出なかった）・打った 箱 以外は 声を 出して 止める
   ['xlsx-masu-tasu.test.mjs', '--self-test'],
+  'c0i-mon.test.mjs',                    // ★c0i 門の 正しさ＝実Excel（COM の 記し tests/fixtures/c0i/com.jsonl・取り直し run-com.ps1）と 275行 突き合わせ★
+  ['c0i-mon.test.mjs', '--self-test'],
+  'c0i-hozon.test.mjs',                  // ★c0i 書き手の 道（足すだけ・ファイルの 式は 同じ バイト・守り）★
+  ['c0i-hozon.test.mjs', '--self-test'],
   'xlsb-bangou-zure.test.mjs',            // ★.xlsb で 空いた マスと 在る マスを 1回で 直しても 別の マス・行の 頭を 書き換えない（12-19 c0f・前は 番号が ずれて 黙って 上書き）
   ['xlsb-bangou-zure.test.mjs', '--self-test'],
   'ji-utsushi.test.mjs',                  // ★字の マス（'002'）を Ctrl+D/R・貼り付け・値貼り・置換・フォームで 写しても 字のまま（12-19 c0b-copy・前は 数 2 に なった）
@@ -498,6 +502,8 @@ const FILES = [
   ['kieru-kaigyou-webkit.mjs', '--self-test'],  //   ＝★直した 所を 1か所ずつ 壊して 3本 とも 赤★
   ['zenkaku-all-webkit.mjs'],  // ★全角で 打った 字（ＡＢＣ商事・１２３・式の 字の 中・シート ＳＨ）が Excel と 同じに 残り、書き出して 開き直しても 同じ（12-22 ZENKAKU-ALL・前は 全部 半角へ 直した）
   ['zenkaku-all-webkit.mjs', '--self-test'],  //   ＝★直した 所を 1か所ずつ 壊して 3本 とも 赤★
+  ['c0i-webkit.mjs'],  // ★開いた .xlsx に 打った 式が <f> で 書かれ 開き直すと 式で 戻る・W の 外は 窓の ①の5（12-22 c0i）★
+  ['c0i-webkit.mjs', '--self-test'],  //   ＝★書き手・帯・知らせを 1か所ずつ 壊して 3本 とも 赤★
   ['kiritori-webkit.mjs'],  // ★切り取り→貼り付けは 同じ シートで 動かす・付いて 動く 物が 在れば 何も 書かずに 断る（12-21 CUT-1・前は 切った 時に 消し 式を 全部 ずらした・本番も）
   ['kiritori-webkit.mjs', '--self-test', '--part=1/4'],  //   ＝★直した 所を 1か所ずつ 壊して 18本 とも 赤★（CI-WARI 12-21＝4組に 割る・1本で 25分）
   ['kiritori-webkit.mjs', '--self-test', '--part=2/4'],
