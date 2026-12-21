@@ -1,0 +1,25 @@
+{"id":"angst","opened":false,"repaired":false,"n":0,"last":null,"err":"Workbooks クラスの Open プロパティを取得できません。"}
+{"id":"capSS","opened":false,"repaired":false,"n":0,"last":null,"err":"Workbooks クラスの Open プロパティを取得できません。"}
+{"id":"capSS2","opened":false,"repaired":false,"n":0,"last":null,"err":"Workbooks クラスの Open プロパティを取得できません。"}
+{"id":"choon","opened":true,"repaired":false,"n":3,"last":"45","err":null}
+{"id":"dotI","opened":false,"repaired":false,"n":0,"last":null,"err":"Workbooks クラスの Open プロパティを取得できません。"}
+{"id":"dzC","opened":false,"repaired":false,"n":0,"last":null,"err":"Workbooks クラスの Open プロパティを取得できません。"}
+{"id":"dzL","opened":false,"repaired":false,"n":0,"last":null,"err":"Workbooks クラスの Open プロパティを取得できません。"}
+{"id":"dzT","opened":false,"repaired":false,"n":0,"last":null,"err":"Workbooks クラスの Open プロパティを取得できません。"}
+{"id":"eth","opened":true,"repaired":false,"n":3,"last":"100","err":null}
+{"id":"ff","opened":false,"repaired":false,"n":0,"last":null,"err":"Workbooks クラスの Open プロパティを取得できません。"}
+{"id":"fsigma","opened":false,"repaired":false,"n":0,"last":null,"err":"Workbooks クラスの Open プロパティを取得できません。"}
+{"id":"hira_kata","opened":true,"repaired":false,"n":3,"last":"12460","err":null}
+{"id":"hwdaku","opened":true,"repaired":false,"n":3,"last":"12459,12441","err":null}
+{"id":"ij","opened":false,"repaired":false,"n":0,"last":null,"err":"Workbooks クラスの Open プロパティを取得できません。"}
+{"id":"iota","opened":true,"repaired":false,"n":3,"last":"953","err":null}
+{"id":"kelvin","opened":false,"repaired":false,"n":0,"last":null,"err":"Workbooks クラスの Open プロパティを取得できません。"}
+{"id":"lj","opened":false,"repaired":false,"n":0,"last":null,"err":"Workbooks クラスの Open プロパティを取得できません。"}
+{"id":"longS","opened":true,"repaired":false,"n":3,"last":"115","err":null}
+{"id":"micro","opened":true,"repaired":false,"n":3,"last":"956","err":null}
+{"id":"oe","opened":false,"repaired":false,"n":0,"last":null,"err":"Workbooks クラスの Open プロパティを取得できません。"}
+{"id":"ohm","opened":false,"repaired":false,"n":0,"last":null,"err":"Workbooks クラスの Open プロパティを取得できません。"}
+{"id":"ostroke","opened":true,"repaired":false,"n":3,"last":"111","err":null}
+{"id":"sup2","opened":true,"repaired":false,"n":3,"last":"50","err":null}
+{"id":"thorn","opened":false,"repaired":false,"n":0,"last":null,"err":"Workbooks クラスの Open プロパティを取得できません。"}
+{"id":"tm","opened":true,"repaired":false,"n":3,"last":"84,77","err":null}

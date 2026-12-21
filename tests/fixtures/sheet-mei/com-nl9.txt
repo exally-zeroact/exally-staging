@@ -1,0 +1,10 @@
+{"id":"s_fwBack1","opened":false,"repaired":false,"n":0,"last":null,"err":"Workbooks クラスの Open プロパティを取得できません。"}
+{"id":"s_fwBang","opened":true,"repaired":false,"n":2,"last":"97,65281,98","err":null}
+{"id":"s_fwBrkL","opened":false,"repaired":false,"n":0,"last":null,"err":"Workbooks クラスの Open プロパティを取得できません。"}
+{"id":"s_fwBrkR","opened":false,"repaired":false,"n":0,"last":null,"err":"Workbooks クラスの Open プロパティを取得できません。"}
+{"id":"s_fwColon1","opened":false,"repaired":false,"n":0,"last":null,"err":"Workbooks クラスの Open プロパティを取得できません。"}
+{"id":"s_fwHash","opened":true,"repaired":false,"n":2,"last":"97,65283,98","err":null}
+{"id":"s_fwQ1","opened":false,"repaired":false,"n":0,"last":null,"err":"Workbooks クラスの Open プロパティを取得できません。"}
+{"id":"s_fwSlash1","opened":false,"repaired":false,"n":0,"last":null,"err":"Workbooks クラスの Open プロパティを取得できません。"}
+{"id":"s_fwStar1","opened":false,"repaired":false,"n":0,"last":null,"err":"Workbooks クラスの Open プロパティを取得できません。"}
+{"id":"s_ok","opened":true,"repaired":false,"n":2,"last":"97,98","err":null}

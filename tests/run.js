@@ -296,7 +296,8 @@ const FILES = [
   'mado-esc.test.mjs',                    // ★Esc で 一番上の 窓を 閉じる・閉じたら 的を セルの 欄へ（実Excel と 同じ・2026-11-15）
   ['mado-esc.test.mjs', '--self-test'],   // ★守りを 1本ずつ 抜いて 赤に なるか
   'hf-ita-soroe.test.mjs',                // ★計算の板（HF）と 画面の板の 名を 揃える（名替え・足す・切り出し・つなげて出す・2026-11-13）
-  ['hf-ita-soroe.test.mjs', '--self-test'],// ★直しを 1つずつ 壊すと 赤に なるか（6通り）
+  ['hf-ita-soroe.test.mjs', '--self-test', '--part=1/2'],// ★直しを 1つずつ 壊すと 赤に なるか（13通り・2組に 割る 12-22）
+  ['hf-ita-soroe.test.mjs', '--self-test', '--part=2/2'],
   'hf-val-narabekae.test.mjs',            // ★並べ替えで 流し直しても 打った 値は 計算側で 数のまま（=SORT の 先頭が 字に 化けた・2026-11-13）
   ['hf-val-narabekae.test.mjs', '--self-test'],// ★直しを 1つずつ 壊すと 赤に なるか（3通り）
   'ji-no-masu-zero.test.mjs',             // ★字の マス '007 の 頭の 0 を 落とさない（台・HF の 3口・手打ちの ' は 答えに 入らない・2026-11-19）
@@ -515,6 +516,8 @@ const FILES = [
   ['betsu-mado-webkit.mjs', '--self-test'],  //   ＝★直した 所を 1か所ずつ 壊して 3本 とも 赤★
   ['clip-text.test.mjs'],  // ★写した 時に OS へ 書く 字が 実Excel（COM 17通り）と 1字も 違わないか（12-21 KIERU-2b-2x-b1・画面の字・使った 範囲・隠れた 行列・" で 包む・\r\n）
   ['clip-text.test.mjs', '--self-test'],  //   ＝★lib を わざと 壊して 赤★
+  ['sheet-mei.test.mjs'],  // ★アプリが 作る シート名を 実Excel が 開けるか（COM の 記録＝組 68・1枚 39・意地悪な 73）・同じ名と 見る 組を 全部 同じと 見るか（12-22 NAME-LEGAL A・前は 全角 ／：［］ が 残り 本が 開けない）
+  ['sheet-mei.test.mjs', '--self-test'],  //   ＝★lib を 1か所ずつ 壊して 全部 赤★
   ['clip-os-write.mjs'],  // ★写すと OS に 実Excel と 同じ 画面の字＋窓の 印を 1回だけ 書く（12-21 KIERU-2b-2x-b1H W・前は 何も 書かず Excel・別の 窓に 古い 字が 貼られた）＝webkit は 同じ 窓の 写し・切り取りが 今まで 通り
   ['clip-os-write.mjs', '--chromium'],  //   ＝chromium の 2つの ページで 本物の Ctrl+C／X／V（COM の 字・別の 窓は 断る・欄は ブラウザ・書けない 時は 何も 書かない）
   ['clip-os-write.mjs', '--self-test', '--chromium'],  //   ＝★直した 所を 1か所ずつ 壊して 6本 とも 赤★

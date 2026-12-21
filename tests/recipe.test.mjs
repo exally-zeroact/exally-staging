@@ -17,6 +17,7 @@ const SELF = process.argv.includes('--self-test');
 const OVERRIDE = process.env.EXALLY_RECIPE_OVERRIDE ? JSON.parse(process.env.EXALLY_RECIPE_OVERRIDE) : {};
 const require_ = createRequire(pathToFileURL(path.join(ROOT, 'package.json')));
 const Recipe = require_(OVERRIDE['lib/recipe.js'] || path.join(ROOT, 'lib/recipe.js'));
+const SheetMei = require_(path.join(ROOT, 'lib/sheet-mei.js'));
 
 let pass = 0, fail = 0;
 const T = (n, fn) => { try { fn(); pass++; console.log('  ok   ' + n); } catch (e) { fail++; console.log('  NG   ' + n + '\n       ' + (e && e.message)); } };
@@ -586,10 +587,11 @@ T('★シートの名前で 期間が 分かる（1日からと10日からを �
   eq(a.name, '見本一四 1月分');
   eq(b.name, '見本一四 1月分（10日から）');
 });
-T('★シート名に 使えない字を 入れない★', () => {
+T('★シート名は 生のまま 返し、部品（lib/sheet-mei.js）が 使えない字を ・ に 替える★', () => {
   const o = Recipe.切り出す(給料表を作る(['見本一四'], 46023, 40), { 人: '見本一四', 月: '2026-01', 出す先: 'a/b' + String.fromCharCode(92) + 'c?d*e[f]g:h' });
-  eq(o.name, 'abcdefgh');
-  ok(o.name.length <= 31);
+  eq(o.name, 'a/b' + String.fromCharCode(92) + 'c?d*e[f]g:h', '★ここでは 字を 触らない（決める所は 1か所）★');
+  eq(SheetMei.シート名を作る(o.name, []), 'a・b・c・d・e・f・g・h');
+  ok(SheetMei.シート名を作る(o.name, []).length <= 31);
 });
 
 /* ══ ★境界（実物で踏む所）★ ══ */

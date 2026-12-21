@@ -1,0 +1,11 @@
+{"id":"ae","opened":false,"repaired":false,"n":0,"last":null,"err":"Workbooks クラスの Open プロパティを取得できません。"}
+{"id":"AvsFwA","opened":true,"repaired":false,"n":7,"last":"65313","err":null}
+{"id":"ctrl","opened":false,"repaired":false,"n":0,"last":null,"err":"Workbooks クラスの Open プロパティを取得できません。"}
+{"id":"cyr","opened":false,"repaired":false,"n":0,"last":null,"err":"Workbooks クラスの Open プロパティを取得できません。"}
+{"id":"fwund","opened":true,"repaired":false,"n":7,"last":"90","err":null}
+{"id":"hira","opened":true,"repaired":false,"n":7,"last":"12450","err":null}
+{"id":"Idot","opened":true,"repaired":false,"n":7,"last":"105","err":null}
+{"id":"kana","opened":true,"repaired":false,"n":7,"last":"12450","err":null}
+{"id":"sigma","opened":false,"repaired":false,"n":0,"last":null,"err":"Workbooks クラスの Open プロパティを取得できません。"}
+{"id":"ssvsS","opened":false,"repaired":false,"n":0,"last":null,"err":"Workbooks クラスの Open プロパティを取得できません。"}
+{"id":"ssvsss","opened":false,"repaired":false,"n":0,"last":null,"err":"Workbooks クラスの Open プロパティを取得できません。"}

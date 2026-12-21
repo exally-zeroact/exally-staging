@@ -1,0 +1,18 @@
+{"id":"p_aA","opened":false,"repaired":false,"n":0,"last":null,"err":"Workbooks クラスの Open プロパティを取得できません。"}
+{"id":"p_AE2","opened":false,"repaired":false,"n":0,"last":null,"err":"Workbooks クラスの Open プロパティを取得できません。"}
+{"id":"p_AvsFwA","opened":true,"repaired":false,"n":3,"last":"65313","err":null}
+{"id":"p_cyr","opened":false,"repaired":false,"n":0,"last":null,"err":"Workbooks クラスの Open プロパティを取得できません。"}
+{"id":"p_hira","opened":true,"repaired":false,"n":3,"last":"12450","err":null}
+{"id":"p_hwkana","opened":true,"repaired":false,"n":3,"last":"12450","err":null}
+{"id":"p_Idot","opened":true,"repaired":false,"n":3,"last":"105","err":null}
+{"id":"p_sigma","opened":false,"repaired":false,"n":0,"last":null,"err":"Workbooks クラスの Open プロパティを取得できません。"}
+{"id":"p_ssvsS","opened":false,"repaired":false,"n":0,"last":null,"err":"Workbooks クラスの Open プロパティを取得できません。"}
+{"id":"p_ssvsss","opened":false,"repaired":false,"n":0,"last":null,"err":"Workbooks クラスの Open プロパティを取得できません。"}
+{"id":"s_circ","opened":true,"repaired":false,"n":2,"last":"9312,22770,19978","err":null}
+{"id":"s_fwBrk","opened":false,"repaired":false,"n":0,"last":null,"err":"Workbooks クラスの Open プロパティを取得できません。"}
+{"id":"s_fwColon","opened":false,"repaired":false,"n":0,"last":null,"err":"Workbooks クラスの Open プロパティを取得できません。"}
+{"id":"s_fwQ","opened":false,"repaired":false,"n":0,"last":null,"err":"Workbooks クラスの Open プロパティを取得できません。"}
+{"id":"s_fwSlash","opened":false,"repaired":false,"n":0,"last":null,"err":"Workbooks クラスの Open プロパティを取得できません。"}
+{"id":"s_fwStar","opened":false,"repaired":false,"n":0,"last":null,"err":"Workbooks クラスの Open プロパティを取得できません。"}
+{"id":"s_hwGas","opened":true,"repaired":false,"n":2,"last":"65398,65438,65405,20195","err":null}
+{"id":"s_kabu","opened":true,"repaired":false,"n":2,"last":"12849,23665,30000,32,49,26376,20998,65288,49,49,26085,12363,12425,65289","err":null}

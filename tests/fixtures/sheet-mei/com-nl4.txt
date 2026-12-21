@@ -1,0 +1,13 @@
+{"id":"AE","opened":false,"repaired":false,"n":0,"last":null,"err":"Workbooks クラスの Open プロパティを取得できません。"}
+{"id":"circ1","opened":true,"repaired":false,"n":7,"last":"49","err":null}
+{"id":"dataNFD","opened":false,"repaired":false,"n":0,"last":null,"err":"Workbooks クラスの Open プロパティを取得できません。"}
+{"id":"dotlessI","opened":true,"repaired":false,"n":7,"last":"73","err":null}
+{"id":"eAcute","opened":false,"repaired":false,"n":0,"last":null,"err":"Workbooks クラスの Open プロパティを取得できません。"}
+{"id":"fi","opened":false,"repaired":false,"n":0,"last":null,"err":"Workbooks クラスの Open プロパティを取得できません。"}
+{"id":"fwSp","opened":true,"repaired":false,"n":7,"last":"97,12288,98","err":null}
+{"id":"hwKana","opened":true,"repaired":false,"n":7,"last":"12460","err":null}
+{"id":"kanaNFD","opened":false,"repaired":false,"n":0,"last":null,"err":"Workbooks クラスの Open プロパティを取得できません。"}
+{"id":"nbsp","opened":true,"repaired":false,"n":7,"last":"97,160,98","err":null}
+{"id":"shy","opened":false,"repaired":false,"n":0,"last":null,"err":"Workbooks クラスの Open プロパティを取得できません。"}
+{"id":"zwj","opened":false,"repaired":false,"n":0,"last":null,"err":"Workbooks クラスの Open プロパティを取得できません。"}
+{"id":"zwsp","opened":true,"repaired":false,"n":7,"last":"97,8203","err":null}

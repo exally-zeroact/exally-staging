@@ -24,6 +24,7 @@ const require_ = createRequire(pathToFileURL(path.join(ROOT, 'package.json')));
 const Recipe = require_(OVERRIDE['lib/recipe.js'] || path.join(ROOT, 'lib/recipe.js'));
 const DiffPreview = require_(path.join(ROOT, 'lib/diff-preview.js'));
 const Kikan = require_(path.join(ROOT, 'lib/kikan.js'));
+const SheetMei = require_(path.join(ROOT, 'lib/sheet-mei.js'));
 
 let pass = 0, fail = 0;
 const T = (n, fn) => { try { fn(); pass++; console.log('  ok   ' + n); } catch (e) { fail++; console.log('  NG   ' + n + '\n       ' + (e && e.message)); } };
@@ -79,6 +80,8 @@ function 台(opt) {
     板を揃える: () => { 記録.揃えた = (記録.揃えた || 0) + 1; 記録.揃えた時の名.push((opt.sheets || []).map((s) => s.name)); },   // ★計算側の板と 画面の板を 揃える（件B'・2026-11-13）＝呼ばれた時に 画面に在った 板の名を 残す
     loadSheetIntoEngine: () => {},
     Kikan: Kikan,
+    SheetMei: opt.名の部品なし ? undefined : SheetMei,   // ★NAME-LEGAL A★
+    notify: (h) => 記録.知らせ.push(String(h)),
     showToast: (h) => 記録.知らせ.push(String(h)),
     履歴に残す: (種類, 見出し, 中身, f, credit) => 記録.履歴.push({ 種類, 見出し, credit }),
     addAIChatMsg: (t, x) => 記録.言った.push({ どこ: 'panel', 字: String(x) }),
@@ -297,6 +300,37 @@ T('★同じ名前のシートを 2枚 作らない★', () => {
   const { api } = 台({ sheets: t });
   eq(api.使えるシート名('給料表'), '給料表(2)');
   eq(api.使えるシート名('新しい名前'), '新しい名前');
+});
+T('★下見で 見せた 名 ＝ 出来る 名（在る名と 重なる 時も）★', () => {
+  const t = 給料表(['見本一四'], 46023, 60);
+  t.push({ name: '見本一四 1月分', data: {} });
+  const { api, w } = 台({ sheets: t });
+  api.覚えた([切り出しレシピ(t, '見本一四の1月分を出して')]);
+  api.先に手順で当てる('見本一四の1月分を出して');
+  ok(w.document.getElementById('rcList').textContent.indexOf('「見本一四 1月分(2)」') >= 0, '★下見の 名が 出来る 名と 違う★ ' + w.document.getElementById('rcList').textContent);
+  api.手順を書く();
+  eq(t[2].name, '見本一四 1月分(2)');
+});
+T('★下見の 後に シートが 変わったら 何も 書かずに 知らせる★', () => {
+  const t = 給料表(['見本一四'], 46023, 60);
+  const { api, 記録 } = 台({ sheets: t });
+  api.覚えた([切り出しレシピ(t, '見本一四の1月分を出して')]);
+  api.先に手順で当てる('見本一四の1月分を出して');
+  t.push({ name: '見本一四 1月分', data: {} });
+  api.手順を書く();
+  eq(t.length, 2, '★シートを 足した★');
+  eq(記録.書いた.length, 0, '★書いた★');
+  ok(記録.知らせ.some((x) => x.indexOf('シートが 変わった') >= 0), '★知らせていない★');
+});
+T('★名の部品が 読めない 時は 下見も 出さず 1セルも 書かずに 知らせる★', () => {
+  const t = 表(5);
+  const { api, 記録, w } = 台({ sheets: t, 名の部品なし: true });
+  api.覚えた([レシピ('税込を足して', t)]);
+  api.先に手順で当てる('税込を足して');
+  ok(w.document.getElementById('rcOverlay').style.display !== 'flex', '★下見を 出した★');
+  api.手順を書く();
+  eq(記録.書いた.length, 0, '★書いた★');
+  ok(記録.知らせ.some((x) => x.indexOf('部品が 読めません') >= 0), '★知らせていない★');
 });
 T('★日付は 通し番号のまま 見せない（1/1 と 見せる）★', () => {
   const { api } = 台({ sheets: 給料表(['見本一四'], 46023, 60) });
@@ -558,7 +592,11 @@ if (SELF) {
     ['book.html', '★出すシートを 見せずに 出す（直す前に 見せない）★',
       (s2) => s2.replace('  var 新 = _手順の待ち.出すシート;', '  var 新 = [];')],
     ['book.html', '★同じ名前のシートを 2枚 作る★',
-      (s2) => s2.replace("  while(シート名が在る(今)){ 今 = 元 + '(' + n + ')'; n++; }", '')],   // ★件B'（2026-11-13）で 在る→シート名が在る（大小を 区別しない）
+      (s2) => s2.replace("  return SheetMei.シート名を作る(名, _今のシート名たち());", '  return 名;')],   // ★NAME-LEGAL A（2026-12-22）で 部品へ
+    ['book.html', '★下見の 名を 生のまま 見せる★',
+      (s2) => s2.replace("'新しいシート「' + _手順の待ち.名たち[m]", "'新しいシート「' + 新[m].name")],
+    ['book.html', '★下見の 後に シートが 変わっても 書く★',
+      (s2) => s2.replace('if(名たち.length !== 待.名たち.length || 名たち.some(function(x, j){ return x !== 待.名たち[j]; })){', 'if(false){')],
     ['book.html', '★タブを 作り直さない（出したのに 見えない）★',
       (s2) => s2.replace('    rebuildSheetTabs();\n    switchSheet(sheets.length - 1);', '    switchSheet(sheets.length - 1);')],
     ['book.html', '★計算する側に 入れない（式が 動かない）★',

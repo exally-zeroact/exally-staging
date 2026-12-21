@@ -1,0 +1,20 @@
+{"id":"aA","opened":true,"repaired":false,"n":3,"last":"97,97","err":null}
+{"id":"apos2","opened":true,"repaired":false,"n":3,"last":"97,8217,98","err":null}
+{"id":"cj","opened":true,"repaired":false,"n":3,"last":"19968","err":null}
+{"id":"ctlA","opened":true,"repaired":false,"n":3,"last":"83,104,101,101,116,49,32","err":null}
+{"id":"ctlB","opened":true,"repaired":false,"n":3,"last":"121","err":null}
+{"id":"dS","opened":true,"repaired":false,"n":3,"last":"100","err":null}
+{"id":"eA","opened":true,"repaired":false,"n":3,"last":"101","err":null}
+{"id":"hw","opened":true,"repaired":false,"n":3,"last":"12487,12540,12479","err":null}
+{"id":"hyph","opened":true,"repaired":false,"n":3,"last":"97,98","err":null}
+{"id":"kanji","opened":true,"repaired":false,"n":3,"last":"39640","err":null}
+{"id":"ke","opened":true,"repaired":false,"n":3,"last":"12465","err":null}
+{"id":"kiro","opened":true,"repaired":false,"n":3,"last":"12461,12525","err":null}
+{"id":"lS","opened":true,"repaired":false,"n":3,"last":"108","err":null}
+{"id":"ng","opened":true,"repaired":false,"n":3,"last":"110","err":null}
+{"id":"odori","opened":true,"repaired":false,"n":3,"last":"12291","err":null}
+{"id":"oU","opened":true,"repaired":false,"n":3,"last":"111","err":null}
+{"id":"sp","opened":true,"repaired":false,"n":3,"last":"97,32,98","err":null}
+{"id":"st","opened":false,"repaired":false,"n":0,"last":null,"err":"Workbooks クラスの Open プロパティを取得できません。"}
+{"id":"uE","opened":true,"repaired":false,"n":3,"last":"117,101","err":null}
+{"id":"vu","opened":true,"repaired":false,"n":3,"last":"12532","err":null}
