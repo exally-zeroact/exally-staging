@@ -61,6 +61,16 @@ function 行たち() {
     出.push({ 名: 'G' + (i + 1), 式: r[0], 欲: r[4], 板名: 'Sheet1', 式は板: true,
       op: { 縦: r[1] === '行', 入れる: !r[3], 上: r[2] - 1, 幅: 1 } });
   });
+  /* ★外の ファイルの 番地（[1]Sheet1!A6）は 動かさず、その 後の 自分の 番地は 追う★（本番前 taiketsu P2・2026-12-21）
+     Excel の 決まり＝外の ブックの 番地は この ブックの 挿入で 変わらない・自分の 板の A6 は 3行目の 挿入で A7。COM の 真値ファイルに 外の 参照は 無い＝ここだけ 手で 書く */
+  const 三行目 = { 縦: true, 入れる: true, 上: 2, 幅: 1 };
+  [['X1', '=[1]Sheet1!A6+A6', '=[1]Sheet1!A6+A7'],
+   ['X2', "='[Book.xlsx]Sheet1'!A6+A6", "='[Book.xlsx]Sheet1'!A6+A7"],
+   ['X3', '=A6+[1]Sheet1!A6+A6', '=A7+[1]Sheet1!A6+A7'],
+   ['X4', '=SUM([1]Sheet1!A6:A9,A6:A9)', '=SUM([1]Sheet1!A6:A9,A7:A10)'],
+   ['X5', '=[1]Sheet1!A6+Sheet1!A6', '=[1]Sheet1!A6+Sheet1!A7']].forEach(function (x) {
+    出.push({ 名: x[0], 式: x[1], 欲: x[2], 板名: 'Sheet1', 式は板: true, op: 三行目 });
+  });
   return 出;
 }
 
@@ -81,8 +91,8 @@ function 数える(libPath, 黙る) {
 console.log('\n[insref-shiki] ★行・列の 丸ごと 挿入／削除で 式が 実Excel と 同じに 書き換わるか★');
 const 結果 = 数える(LIB, false);
 let fail = 0;
-/* ★行の 数が 減ったら 真値を 読み落としている★（I/D 30・ins2 12・E 11・K 2・17通り） */
-if (結果.数 !== 72) { fail++; console.log('  ✗ 真値の 行数 ' + 結果.数 + '（72 の はず）'); }
+/* ★行の 数が 減ったら 真値を 読み落としている★（I/D 30・ins2 12・E 11・K 2・17通り・外の 参照 X 5） */
+if (結果.数 !== 77) { fail++; console.log('  ✗ 真値の 行数 ' + 結果.数 + '（77 の はず）'); }
 if (結果.違い) fail++;
 console.log((結果.違い ? '  ✗ ' : '  ✓ ') + 結果.数 + '通り中 違い ' + 結果.違い);
 
@@ -93,6 +103,7 @@ if (SELF) {
     ['消しても #REF! に しない', "if (x < p + n) return '#REF!';", 'if (x < p + n) return p;'],
     ['範囲が 広がらない', 'b2 = b >= p ? Math.min(b + n, 挿.最後) : b;', 'b2 = a >= p ? Math.min(b + n, 挿.最後) : b;'],
     ['シート名を 見ない', 'return String(名).toLowerCase() === 挿.板名.toLowerCase();', 'return true;'],
+    ['外の 番地の 後を ずらさない（P2）', 'if (直前は外 && 直前がシート) return false;', 'if (直前は外) return false;'],
     ['ずれ 0 で 早く 帰る', 'if (!行ずれ && !列ずれ && !挿) return src;', 'if (!行ずれ && !列ずれ) return src;'],
   ];
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'insref-'));

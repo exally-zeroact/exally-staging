@@ -37,7 +37,9 @@ if (SELF) {
     ['転んでも 戻さない（K5）', s => s.replace("  if (良し) return true;\n", "  return true;\n")],
     ['表の 残す行を 除かない（K3）', s => s.replace("if (除く鍵 && 除く鍵[key]) continue;", ";")],
     ['他の板を 流さない（K4）', s => s.replace("一覧.forEach(function(x){ if (板たち.indexOf(x.板) < 0) 板たち.push(x.板); });", ";")],
-    ['広い 板を 丸ごと 流す（固まる）', s => s.replace("if (前の鍵 && _広い板か(idx, maxR, maxC)) return", "if (false) return")],
+    ['流せなくても 黙る（P1）', s => s.replace("console.warn('[Exally] シートを計算側へ流せませんでした', e); return false; }\n  /* ★計算し直しと", "console.warn('[Exally] シートを計算側へ流せませんでした', e); }\n  /* ★計算し直しと")],
+    ['1マスずつ 転んでも 成功（P1）', s => s.replace("console.warn('[Exally] シートを計算側へ流せませんでした', e); return false; }\n  }", "console.warn('[Exally] シートを計算側へ流せませんでした', e); return true; }\n  }")],
+    ['広い 板を 丸ごと 流す（固まる）', s => s.replace("if (前の鍵 && _広い板か(idx, maxR, maxC)) {", "if (false) {")],
   ];
   let 赤 = 0;
   for (const [名, f] of 壊し) {
@@ -222,6 +224,38 @@ T('★計算側へ 流せない＝全部 戻して 知らせる・控えを 下�
   eq(o.戻り, false); eq(字(0, 'B1'), '=A6*2'); eq(字(0, 'A6'), '7'); eq(字(1, 'A1'), '=' + 名1 + '!A6');
   eq(win.undoStack.length, 控え, '控え');
   ok(o.出た.join('').indexOf('できませんでした') >= 0, '知らせ ' + o.出た.join('／'));
+});
+
+T('★計算側（hf.setSheetContent）が 投げた＝成功と 取らず 全部 戻して 知らせる（P1）★', () => {
+  空にする(); 置く(0, 'A6', '7'); 置く(0, 'B1', '=A6*2'); 置く(1, 'A1', '=' + 名1 + '!A6');
+  const 控え = win.undoStack.length, 元 = win.hf.setSheetContent;
+  let n = 0; win.hf.setSheetContent = function () { if (n++ === 0) throw new Error('わざと'); return 元.apply(this, arguments); };
+  let o; try { o = 押す(0, true, true, 2, 1); } finally { win.hf.setSheetContent = 元; }
+  ok(n > 0, '流さなかった');
+  eq(o.戻り, false); eq(字(0, 'B1'), '=A6*2'); eq(字(0, 'A6'), '7'); eq(字(1, 'A1'), '=' + 名1 + '!A6');
+  eq(win.undoStack.length, 控え, '控え');
+  ok(o.出た.join('').indexOf('できませんでした') >= 0, '知らせ ' + o.出た.join('／'));
+});
+T('★広い 板の 1マスずつ（hf.setCellContents）が 投げた＝全部 戻して 知らせる（P1）★', () => {
+  空にする(); const 元線 = win._広い板の線; win._広い板の線 = 1000;
+  置く(0, 'A61', '7'); 置く(0, 'BI1', 'r'); 置く(0, 'A10', '=A61*2'); 置く(0, 'A5', 'x');
+  const 控え = win.undoStack.length, 元 = win.hf.setCellContents;
+  let n = 0; win.hf.setCellContents = function () { if (n++ === 0) throw new Error('わざと'); return 元.apply(this, arguments); };
+  let o; try { o = 押す(0, true, false, 4, 1); } finally { win.hf.setCellContents = 元; win._広い板の線 = 元線; }
+  ok(n > 0, '流さなかった');
+  eq(o.戻り, false); eq(字(0, 'A10'), '=A61*2'); eq(字(0, 'A5'), 'x');
+  eq(win.undoStack.length, 控え, '控え');
+  ok(o.出た.join('').indexOf('できませんでした') >= 0, '知らせ ' + o.出た.join('／'));
+});
+T('★取り消しで 計算側が 投げた＝字は 戻し「最新で ない」と 知らせる（P1・K6）★', () => {
+  空にする(); 置く(0, 'A7', '5'); 置く(1, 'A1', '=' + 名1 + '!A7*2'); 置く(0, 'B1', '=A7+1');
+  const o1 = 押す(0, true, true, 2, 1); ok(o1.戻り !== false, '断った ' + o1.出た.join('／'));
+  const 元 = win.hf.setSheetContent;
+  let n = 0; win.hf.setSheetContent = function () { if (n++ === 0) throw new Error('わざと'); return 元.apply(this, arguments); };
+  let o; try { win.switchSheet(0); o = 知らせ(() => win.doUndo()); } finally { win.hf.setSheetContent = 元; }
+  ok(n > 0, '流さなかった');
+  eq(字(0, 'B1'), '=A7+1'); eq(字(1, 'A1'), '=' + 名1 + '!A7*2');
+  ok(o.出た.join('').indexOf('最新で ない') >= 0, '知らせ ' + o.出た.join('／'));
 });
 
 /* ── ⑥ 表の 中身を 全部 消す（K3）：残す行は 空・式は 戻らない ── */
