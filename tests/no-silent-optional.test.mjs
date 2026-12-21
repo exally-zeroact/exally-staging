@@ -138,7 +138,7 @@ if (process.argv.includes('--self-test')) {
 
 console.log('\n[no-silent-optional] 「無ければ黙って素通り」する守りが残っていないか');
 const html = read('book.html');
-const libs = ['exally-formula.js', 'lib/grid-xlsx.js', 'js/book-open.js', 'lib/xlsx-io.js', 'lib/formula-soto-plug.js', 'lib/shiki-hyou.js']
+const libs = ['exally-formula.js', 'lib/grid-xlsx.js', 'js/book-open.js', 'lib/xlsx-io.js', 'lib/formula-soto-plug.js', 'lib/shiki-hyou.js', 'lib/sheet-mei.js']
   .filter((f) => fs.existsSync(path.join(ROOT, f))).map(read);
 const sources = [html].concat(libs);
 const d = declared(html);

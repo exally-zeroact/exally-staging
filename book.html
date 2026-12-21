@@ -23900,7 +23900,9 @@ var REQUIRED_FNS = [
   // exally-formula.js が持っている物（★読み込みに失敗したら計算そのものが動かない★）
   'initExallyFormula', 'addSheetToEngine', '_hf答えの型',
   /* lib/formula-soto-plug.js（同期の <script> で 読む・root.FormulaSotoPlug = factory()）の 口＝点つきは window から 1段ずつ 辿る */
-  'FormulaSotoPlug.外へ出す', 'FormulaSotoPlug.外へ出すを忘れる', 'FormulaSotoPlug.覚えを消す'
+  'FormulaSotoPlug.外へ出す', 'FormulaSotoPlug.外へ出すを忘れる', 'FormulaSotoPlug.覚えを消す',
+  /* lib/sheet-mei.js（同期の <script>）＝シート名を 決める 1か所（NAME-LEGAL A）。無いと シートを 足せない */
+  'SheetMei.シート名を作る'
 ];
 /* ★本当に任意＝外部ライブラリの版で有無が変わる物だけ。理由を書く★ */
 var OPTIONAL_FNS = {

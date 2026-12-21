@@ -11,6 +11,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
+import { 注記を外す } from '../scripts/lib/chuki.mjs';
 
 const require = createRequire(import.meta.url);
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -85,10 +86,34 @@ T('★別の 字は 別の 名の まま（広げ過ぎて 日本語を 混ぜ�
 T('鍵は 広めに（アクセント・肌の色・タトウィール・外字は 同じと 見る）', () => {
   for (const [a, b] of [['é', 'e'], ['👍', '👍🏻'], ['a', 'a\u0640'], ['a', 'a\uE000'], ['a', 'a\u0378'], ['a', 'a\uFFF9'], ['Æ', 'ae'], ['ẞ', 'SS']]) eq(M.同じ名か(a, b), true, a + '/' + b);
 });
+/* ★シートの 名が 入る 口を 数える★（12-22・NAME-LEGAL B を 作らない 条件）
+     作る口 4＝給料明細・つなげて出す・＋・手順を書く（どれも lib/sheet-mei.js を 通る）／ほかは 始めの Sheet1 と 開いた 本（Excel の 名の まま）。
+     ★増えたら 赤★＝新しい 口も 部品を 通し、保存の 入口の 門（紙 sadame_exally_namelegal_b_v6）を 作るか 決め直してから ここを 直す */
+const 口の型 = /\bsheets\s*\.\s*(?:push|unshift|splice)\s*\(|(?<![\w$.])sheets\s*=(?![=>])|\bsheets\s*\[[^\]\n]*\]\s*(?:\.\s*name\s*)?=(?![=>])|(?<![\w$.])(?:sh|sheet|板|新)\s*\.\s*name\s*=(?![=>])/g;
+const 口たち = () => {
+  const 出 = [];
+  const 物 = ['book.html', ...['lib', 'js'].flatMap((d) => fs.readdirSync(path.join(ROOT, d)).filter((x) => /\.js$/.test(x) && !/\.min\.js$/.test(x)).map((x) => d + '/' + x))];
+  for (const f of 物) {
+    let t = 注記を外す(fs.readFileSync(path.join(ROOT, f), 'utf8'));
+    if (f === 'book.html') t += process.env.EXALLY_SHEETMEI_KUCHI || '';
+    for (const m of t.matchAll(口の型)) 出.push(f + ' ' + t.slice(m.index, m.index + 60).split('\n')[0].replace(/\s+/g, ' ').trim());
+  }
+  return 出;
+};
+T('★シートの 名が 入る 口は 6つだけ（作る 4・始め 1・開く 1）★', () => {
+  const 見 = 口たち(), 頭 = ['sheets = [', 'sheets = res.sheets', 'sheets[0].name = SheetMei.シート名を作る(', 'sheets.push(新)', "sheets.push({name:'Sheet'+番号", 'sheets.push({ name: 名,'];
+  /* ★lib の 中だけの 同じ 名の 変数★（画面の シートでは ない・12-22 に 1つずつ 読んだ）＝見逃さず 1つずつ 名指し */
+  const 別物 = ['lib/chizu.js sheets = sheets || [];', 'lib/diff-preview.js sheets = o.sheets || [];', 'lib/diff-preview.js sheets.push({',
+    "lib/xlsx-edit.js sheets.push({ name: name, rid: rid, part: 'xl/' + target });", 'lib/xlsx-edit.js sheets.push({ name: name, rid: rId, part: 部品 });', 'lib/xlsx-io.js sheets = wb.SheetNames.map(function (name) {'];
+  for (const b of 別物) { const i = 見.indexOf(b); if (i < 0) throw new Error('別物の 一覧が 古い ' + b); 見.splice(i, 1); }
+  const 余り = 見.filter((x) => !頭.some((h) => x.startsWith('book.html ' + h)));
+  if (余り.length || 見.length !== 頭.length) throw new Error('口が ' + 見.length + '（正 ' + 頭.length + '）。新しい 口＝' + JSON.stringify(余り.length ? 余り : 見) + ' ⇒ 部品を 通し、NAME-LEGAL B を 決め直す');
+  for (const h of 頭) eq(見.filter((x) => x.startsWith('book.html ' + h)).length, 1, h);
+});
 console.log('\n  ' + pass + ' ok / ' + fail + ' NG');
 
 if (process.argv.includes('--self-test')) {
-  const { spawnSync } = await import('node:child_process');
+  const { spawn } = await import('node:child_process');
   const os = await import('node:os');
   const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'exally-sheetmei-'));
   const orig = fs.readFileSync(path.join(ROOT, 'lib/sheet-mei.js'), 'utf8');
@@ -120,18 +145,35 @@ if (process.argv.includes('--self-test')) {
     ['鍵の æ', 替(".replace(/æ/g, 'ae')", '')], ['鍵の œ', 替(".replace(/œ/g, 'oe')", '')], ['鍵の þ', 替(".replace(/þ/g, 'th')", '')],
   ];
   let red = 0;
-  const f = path.join(TMP, 'sheet-mei.js');
-  const 回す = (中) => { fs.writeFileSync(f, 中, 'utf8'); return spawnSync(process.execPath, [fileURLToPath(import.meta.url)], { encoding: 'utf8', env: { ...process.env, EXALLY_SHEETMEI_OVERRIDE: f } }); };
-  const 素 = 回す(orig).status;
+  /* ★8本ずつ 並べて 走らせる★ */
+  let 番 = 0;
+  const 回す = (中, env = {}) => new Promise((終) => {
+    const f = path.join(TMP, 'sheet-mei-' + (番++) + '.js'); fs.writeFileSync(f, 中, 'utf8');
+    const p = spawn(process.execPath, [fileURLToPath(import.meta.url)], { env: { ...process.env, EXALLY_SHEETMEI_OVERRIDE: f, ...env } });
+    let 出 = ''; p.stdout.on('data', (d) => { 出 += d; }); p.stderr.resume(); p.on('close', (status) => 終({ status, stdout: 出 }));
+  });
+  const 素 = (await 回す(orig)).status;
   if (素 !== 0) console.log('  ★壊していない 写しが 赤★');
-  for (const [name, brk] of BREAKS) {
-    const bad = brk(orig);
-    if (bad === orig) { console.log('  ★置換できず★  ' + name); continue; }
-    const r = 回す(bad);
-    if (r.status !== 0 && /\d+ ok \/ [1-9]\d* NG/.test(r.stdout)) { red++; console.log('  赤くなった  ' + name); } else console.log('  ★素通り★  ' + name + (r.status ? '（読めずに 落ちた）' : ''));
-  }
+  /* ★口を 足したら 赤か★（画面の 字の 末に 1つ 足した 形で 数える） */
+  const 足す口 = ['sheets.push({ name: x });', 'sheets = y;', 'sheets[2].name = z;', 'sheets[3] = w;', 'sheets.splice(1, 0, q);', 'sh.name = r;'];
+  const 仕事 = [
+    ...BREAKS.map(([name, brk]) => async () => {
+      const bad = brk(orig);
+      if (bad === orig) return '  ★置換できず★  ' + name;
+      const r = await 回す(bad);
+      return r.status !== 0 && /\d+ ok \/ [1-9]\d* NG/.test(r.stdout) ? '  赤くなった  ' + name : '  ★素通り★  ' + name + (r.status ? '（読めずに 落ちた）' : '');
+    }),
+    ...足す口.map((口) => async () => {
+      const r = await 回す(orig, { EXALLY_SHEETMEI_KUCHI: '\n' + 口 });
+      return r.status !== 0 && /\d+ ok \/ 1 NG/.test(r.stdout) ? '  赤くなった  口を 足す ' + 口 : '  ★素通り★  口を 足す ' + 口;
+    }),
+  ];
+  const 結 = []; let 次 = 0;
+  await Promise.all(Array.from({ length: 8 }, async () => { while (次 < 仕事.length) { const n = 次++; 結[n] = await 仕事[n](); } }));
+  結.forEach((l) => { console.log(l); if (l.startsWith('  赤くなった')) red++; });
+  const 全 = BREAKS.length + 足す口.length;
   try { fs.rmSync(TMP, { recursive: true, force: true }); } catch (e) { /* 消せなくても 数は 済んでいる */ }
-  console.log('\n  ' + red + '/' + BREAKS.length + ' 通りで 赤くなった');
-  process.exit(!fail && 素 === 0 && red === BREAKS.length ? 0 : 1);
+  console.log('\n  ' + red + '/' + 全 + ' 通りで 赤くなった');
+  process.exit(!fail && 素 === 0 && red === 全 ? 0 : 1);
 }
 process.exit(fail ? 1 : 0);
