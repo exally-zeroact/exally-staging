@@ -23,6 +23,7 @@ const 壊す = [
   ['表の 見出しの 門を 外す', 'js/book-open.js', 'if (!表に書けないか(sh, k, 値)) out[k] = 値;', 'if (true) out[k] = 値;'],
   ['窓で 書けない 数を 言わない', 'lib/hairanai.js', 'if (表数) 中身.push(', 'if (false) 中身.push('],
   ['ずれを 窓の 前にも 保存でも 断らない', 'js/book-open.js', "if (!出.length) return '';\n    return '表（'", "return '';\n    return '表（'"],
+  ['集計の 札を 直さない', 'lib/xlsx-edit.js', "if (札 !== null) 属 +=", "if (false) 属 +="],
   ['読めない 表を 窓で 言わない', 'book.html', "if (表行) 書式行 = 表行 + (書式行 ? '\\n' + 書式行 : '');", ''],
 ];
 
@@ -130,6 +131,15 @@ async function 走らせる(browser, 換え, 名) {
       const r = await 書き出す(page);
       T('③ 窓に 表を 読めません', r.何 === '窓' && r.窓.includes('板Sheet1 の 表を 読めません'), r.何 + ' ' + r.窓.slice(0, 300) + r.帯);
     } finally { await page.close().catch(() => {}); }
+    /* ④ TABLE-HEAD-B1：集計の 行の 札に 打った 字は 書けて 表の 部品の 札も 変わる */
+    page = await 開く(材料);
+    try {
+      await 打つ(page, 4, 0, 'goukei');
+      const r = await 書き出す(page);
+      T('④ 集計の 札に 打った 字は 窓でも 帯でも 書けないと 言わない', !!r.本 && !/表の 見出し・集計の 行/.test(r.窓 + r.帯), r.何 + ' ' + r.窓.slice(0, 200) + r.帯);
+      const 表 = r.本 ? await ZipSurgeon.read(new Uint8Array(r.本)).text('xl/tables/table1.xml') : '';
+      T('④ 出た 本の 表の 札は goukei', /name="name" totalsRowLabel="goukei"\/>/.test(表) && /t="s"/.test(await マス(r.本 || 元, 'A5')) && await マス(r.本 || 元, 'A5') !== await マス(元, 'A5'), 表.slice(-500));
+    } finally { await page.close().catch(() => {}); }
   } finally { 配信.閉じる(); }
   return { pass, fail };
 }
@@ -142,7 +152,7 @@ try {
     console.log('[table-head-webkit] ★表の 見出し・集計に 書けない 値を 言い、ずれた 表は 書き出さない★');
     const { pass, fail } = await 走らせる(browser, {}, '');
     console.log('\ntable-head-webkit: ' + pass + ' ok / ' + fail + ' NG');
-    終 = fail || pass !== 8 ? 1 : 0;
+    終 = fail || pass !== 10 ? 1 : 0;
   } else {
     console.log('[table-head-webkit --self-test] ★1か所ずつ 壊して どれも 赤か★（' + 壊す.length + '本）');
     let 素通し = 0;

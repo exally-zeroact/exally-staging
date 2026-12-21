@@ -1314,6 +1314,7 @@
     var sp = 箱の中身(sh, k, val, true), cell = sh.data && sh.data[k];
     return 守.表で書けないか(root.XLSX.utils.encode_cell({ r: r, c: c }), {
       種: sp.消す ? '消す' : (sp.t === 's' && !sp.数なら ? '字' : '他'), 字: String(sp.v),
+      定数: !!sp.消す || !(cell && ((typeof cell.f === 'string' && cell.f.charAt(0) === '=') || 溢れのマスか(cell))),   /* ★TABLE-HEAD-B1 R1b★ 式の 答え・溢れは 札に ならない */
       式のまま: !!(opened.ファイルの式 && opened.ファイルの式[sh.name + '|' + k]) && !!cell && typeof cell.f === 'string' && cell.f.charAt(0) === '='
     });
   }

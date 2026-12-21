@@ -48,12 +48,12 @@ const T1表 = [
   ['見出し 他の 列の 名', [], 'C1', 手.字('NAME'), true],
   ['集計 sum に 数', [], 'B5', 手.数5, false], ['集計 sum に 字', [], 'B5', 手.字('gk'), false], ['集計 sum を 消す', [], 'B5', 手.消す, false], ['集計 sum に 誤り', [], 'B5', 手.誤り, false],
   ...['average', 'count', 'countNums', 'max', 'min', 'stdDev', 'var'].flatMap((w) => [['集計 ' + w + ' に 数', [関数(w)], 'B5', 手.数5, false], ['集計 ' + w + ' に 字', [関数(w)], 'B5', 手.字('gk'), false], ['集計 ' + w + ' を 消す', [関数(w)], 'B5', 手.消す, false]]),
-  ['集計 custom に 数', [関数('custom')], 'B5', 手.数5, true], ['集計 custom に 字', [関数('custom')], 'B5', 手.字('gk'), true], ['集計 custom を 消す', [関数('custom')], 'B5', 手.消す, true],
+  ['集計 custom に 数', [関数('custom')], 'B5', 手.数5, true], ['集計 custom に 字', [関数('custom')], 'B5', 手.字('gk'), false], ['集計 custom を 消す', [関数('custom')], 'B5', 手.消す, false],
   ['集計 知らない 関数', [関数('median2')], 'B5', 手.数5, true], ['集計 toString と いう 関数', [関数('toString')], 'B5', 手.数5, true],
-  ['集計 none に 数', [関数('none')], 'B5', 手.数5, true], ['集計 none に 字', [関数('none')], 'B5', 手.字('gk'), false], ['集計 none を 消す', [関数('none')], 'B5', 手.消す, false],
+  ['集計 none に 数', [関数('none')], 'B5', 手.数5, true], ['集計 none に 字', [関数('none')], 'B5', 手.字('gk'), false], ['集計 none に 札に できない 字（1001字）', [関数('none')], 'B5', 手.字('x'.repeat(1001)), false], ['集計 none を 消す', [関数('none')], 'B5', 手.消す, false],
   ['集計 無しに 数', [], 'C5', 手.数5, true], ['集計 無しに 字', [], 'C5', 手.字('gk'), false], ['集計 無しに 誤り', [], 'C5', 手.誤り, true], ['集計 無しに 日付', [], 'C5', 手.字('2026/8/1'), true],
-  ['札に 別の 字', [], 'A5', 手.字('合計'), true], ['札に 数', [], 'A5', 手.数5, true], ['札を 消す', [], 'A5', 手.消す, false],
-  ['札の 大文字だけ 違う', [札を付ける('Total')], 'C5', 手.字('TOTAL'), true], ['札と 同じ 字', [札を付ける('Total')], 'C5', 手.字('Total'), false],
+  ['札に 別の 字', [], 'A5', 手.字('合計'), false], ['札に 札に できない 字（1001字）', [], 'A5', 手.字('x'.repeat(1001)), true], ['札に 数', [], 'A5', 手.数5, true], ['札を 消す', [], 'A5', 手.消す, false],
+  ['札の 大文字だけ 違う', [札を付ける('Total')], 'C5', 手.字('TOTAL'), false], ['札と 同じ 字', [札を付ける('Total')], 'C5', 手.字('Total'), false],
   ['本文の マスは 自由', [], 'C2', 手.数5, false], ['表の 外は 自由', [], 'E1', 手.字('gk'), false],
 ];
 const 不明の本 = () => 本([[R, 'tables/table1.xml', 'tables/table9.xml']]);

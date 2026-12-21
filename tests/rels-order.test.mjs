@@ -105,10 +105,12 @@ const 試験 = {
       const s = await 開く(G, 材('rels-order/' + n + '.xlsx')), d = s[0].data;
       同じ(d[鍵(式所)] && d[鍵(式所)].f, 式, n + ' 表の 名の 式');
       打つ(G, s[0], 'A2', 'zz'); 打つ(G, s[0], 'B3', 10); if (n === 'op3-shukei') 打つ(G, s[0], 'A6', 'betsu');
-      const 断 = G.BO.changedCells.書けない表(s[0]); 同じ(断.slice().sort(), n === 'op3-shukei' ? ['1,0', '5,0'] : ['1,0'], n + ' 書けない 所');
+      const 断 = G.BO.changedCells.書けない表(s[0]); 同じ(断.slice().sort(), ['1,0'], n + ' 書けない 所');
       d[鍵(式所)].d = '15';
       const { r, b } = await 保存(G, s, n, { tables: 1, 'A!A2': 'name', 'A!B3': '10', ['A!' + 式所]: '15' }), t = await 字(b, S1), 元t = await 字(材('rels-order/' + n + '.xlsx'), S1);
-      同じ(マス(t, 'A2'), マス(元t, 'A2'), n + ' 見出しは 元の まま'); 同じ(マス(t, 'A6'), マス(元t, 'A6'), n + ' 集計の 札は 元の まま');
+      同じ(マス(t, 'A2'), マス(元t, 'A2'), n + ' 見出しは 元の まま'); 
+      /* TABLE-HEAD-B1：集計の 札に 打った 字は マスと 表の 部品の 両方に 書く */
+      const 札 = /totalsRowLabel="betsu"/.test(await 字(b, 'xl/tables/table1.xml')); 見る(n === 'op3-shukei' ? 札 && マス(t, 'A6') !== マス(元t, 'A6') : !札 && マス(t, 'A6') === マス(元t, 'A6'), n + ' 集計の 札');
       同じ(r.表を書けなかった数, 断.length, n + ' 結果の 数');
       見る(/<v>10<\/v>/.test(マス(t, 'B3')), n + ' B3'); 見る(/\[kin\]\)<\/f><v>15<\/v>/.test(マス(t, 式所)), n + ' ' + マス(t, 式所));
     }
