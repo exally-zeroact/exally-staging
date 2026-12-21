@@ -12420,6 +12420,17 @@ function bindEvents(){
     if(editingCell) return;
     var cd = e.clipboardData || window.clipboardData;
     if(!cd) return;
+    /* ★★KIERU-2b-2x-b1H R（2026-12-21・紙 sadame_exally_kieru2b2x_b1H v2）★★ Exally で コピーした 印（application/x-exally-clip）が 付いた 物は 字で 貼らない。
+       同じ 窓に 写しが 在れば Ctrl+V と 同じ ctxPaste（Shift+Insert・長押し・メニューの 貼り付け）。無ければ 何も 書かずに 断る（別の 窓・開き直した 後・切り取りが 済んだ 後）。
+       印が 無い 物は 今まで 通り。見張り tests/betsu-mado-webkit.mjs */
+    var _印=''; try { _印 = String(cd.getData('application/x-exally-clip') || ''); } catch(_e){ _印=''; }
+    if(_印){
+      e.preventDefault();
+      if(copyBuffer){ ctxPaste(); return; }
+      if(_印.split(';')[2]===_窓番) notify('この 切り取りは もう 使えません。もう一度 コピーして 下さい（何も 書いていません）');
+      else notify('Exally の 別の 窓（か 開き直す 前）で コピーした 物は ここへは 貼れません。元の 窓で 貼るか、もう一度 コピーして 下さい（何も 書いていません）');
+      return;
+    }
     var text = cd.getData('text/plain') || cd.getData('text') || '';
     if(!text) return;
     e.preventDefault();
@@ -13161,6 +13172,8 @@ function onKD(e){
 
 // コピペバッファ
 var copyBuffer = null;
+/* ★KIERU-2b-2x-b1H★ この 窓（ページを 開いた 1回）の 番号＝写した 印に 入れ、貼る 時に 自分の 物かを 見る（8桁の 16進） */
+var _窓番 = (function(){ try { var a=new Uint32Array(1); crypto.getRandomValues(a); return ('0000000'+a[0].toString(16)).slice(-8); } catch(_e){ return ('0000000'+Math.floor(Math.random()*4294967296).toString(16)).slice(-8); } })();
 
 // 右クリックメニュー
 function showCtxMenu(x,y){
