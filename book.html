@@ -13270,25 +13270,25 @@ function pickValidValue(t){
 
 function ctxCopy(){
   // 選択範囲の値（f=数式含む）と表示値をコピー
-  var rows=[], fRows=[], dRows=[], 字s=[], 割れる=false, 写せない=false;
+  var rows=[], fRows=[], dRows=[], 字s=[], 表=[], 写せない=false;
   for(var r=selR1;r<=selR2;r++){
-    var row=[], fRow=[], dRow=[], 字Row=[];
+    var fRow=[], dRow=[], 字Row=[], 表Row=[];
     for(var c=selC1;c<=selC2;c++){
       var cell=getCell(r,c);
       字Row.push(写せる字か(cell));
       if(写せないか(cell)) 写せない=true;   /* ★KIERU-2a★ 貼る・切り取る 時に 断る */
-      if(/[\t\n\r]/.test(String(cell.v||''))) 割れる=true;   /* ★割り直すと 位置が ずれる＝字の 印は 使わない★ */
-      row.push(編集の字(cell));   /* ★KIERU-2a★ 前は v||'' で 開いた 0 が '' に なり 貼り先を 消した */
+      表Row.push(編集の字(cell));   /* ★KIERU-2a★ 前は v||'' で 開いた 0 が '' に なり 貼り先を 消した。★KIERU-2b-2★ 貼るのは この 表（改行・タブの 在る マスも 1マスの まま） */
       fRow.push(cell.v||'');
       dRow.push(cell.d!==undefined?cell.d:(cell.v||''));
     }
-    rows.push(row.join('\t'));
+    rows.push(表Row.join('\t'));   /* text は クリップの 箱の 見出し 用だけ（貼る 時は 割らない） */
+    表.push(表Row);
     fRows.push(fRow);
     dRows.push(dRow);
     字s.push(字Row);
   }
   var text=rows.join('\n');
-  copyBuffer={r1:selR1,c1:selC1,r2:selR2,c2:selC2,text:text,formulas:fRows,displays:dRows,字s:(割れる?null:字s),写せない:写せない};
+  copyBuffer={r1:selR1,c1:selC1,r2:selR2,c2:selC2,text:text,表:表,formulas:fRows,displays:dRows,字s:字s,写せない:写せない};
   /* ★クリップボード（ホーム）に 覚えておく★＝前に コピーした物からも 貼れる（実Excelと 同じ 24個） */
   if(typeof クリップに足す === 'function') クリップに足す(copyBuffer);
   hideCtxMenu();
@@ -13481,7 +13481,9 @@ function ctxPaste(){
   if(!copyBuffer) return;
   if(copyBuffer.切り取り) return _切り取りを貼る();   /* ★CUT-1★ 切り取りは 動かす（済みなら 何も しない） */
   if(copyBuffer.写せない){ notify(貼れない知らせ); hideCtxMenu(); return; }   /* ★KIERU-2a★ 何も 書かない */
-  var rows = copyBuffer.text.split('\n').map(function(r){ return r.split('\t'); });
+  /* ★★KIERU-2b-2（2026-12-21・紙 sadame_exally_kieru2b2 v2）★★ 前は text を \n・\t で 割り直した＝改行の 在る マス（Alt+Enter の 字・式）が 数行に 割れて 下の マスを 黙って 上書きした（本番も）。
+     写した 時の 表（行×列）で 貼る。表が 無いのは AI の 答えを 写した 時（copyText）だけ＝その 時は 今まで 通り 割る。見張り tests/kieru-kaigyou-webkit.mjs */
+  var rows = Array.isArray(copyBuffer.表) ? copyBuffer.表 : copyBuffer.text.split('\n').map(function(r){ return r.split('\t'); });
   var copyRows = rows.length;
   var copyCols = rows[0].length;
   var dR = selR1 - copyBuffer.r1;

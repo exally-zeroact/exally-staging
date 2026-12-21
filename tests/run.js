@@ -486,6 +486,8 @@ const FILES = [
   ['kieru-utsusu-webkit.mjs'],  // ★開いた 本の 0・式・TRUE・溢れを 引いて 埋める・Ctrl+D/R・貼る・切り取る・記号 で 写しても 消えない（12-20 KIERU-2a・前は v||'' で 0 と 式が 消えた・本番も）
   ['kieru-utsusu-webkit.mjs', '--self-test', '--part=1/2'],  //   ＝★直した 所を 1か所ずつ 壊して 11本 とも 赤★（CI-WARI 12-21＝2組に 割る・1本で 9分）
   ['kieru-utsusu-webkit.mjs', '--self-test', '--part=2/2'],
+  ['kieru-kaigyou-webkit.mjs'],  // ★改行（Alt+Enter）の 在る マスを 写して 貼っても 行が 割れず 下の マスを 消さない（12-21 KIERU-2b-2・前は text を 割り直して 下を 上書き・本番も）
+  ['kieru-kaigyou-webkit.mjs', '--self-test'],  //   ＝★直した 所を 1か所ずつ 壊して 3本 とも 赤★
   ['kiritori-webkit.mjs'],  // ★切り取り→貼り付けは 同じ シートで 動かす・付いて 動く 物が 在れば 何も 書かずに 断る（12-21 CUT-1・前は 切った 時に 消し 式を 全部 ずらした・本番も）
   ['kiritori-webkit.mjs', '--self-test', '--part=1/4'],  //   ＝★直した 所を 1か所ずつ 壊して 18本 とも 赤★（CI-WARI 12-21＝4組に 割る・1本で 25分）
   ['kiritori-webkit.mjs', '--self-test', '--part=2/4'],

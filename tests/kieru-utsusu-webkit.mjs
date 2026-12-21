@@ -30,13 +30,13 @@ const 材料 = path.join(ROOT, 'tests/fixtures/kieru-utsusu/utsusu.xlsx');
 /* ★壊す 一覧★（紙の self-test breaks・1本ずつ 単独で 赤に なる 事） */
 const 壊す = [
   ['埋める 元を v||\'\' に 戻す', [["src.push(編集の字(getCell(sr,fc)));", "src.push(getCell(sr,fc).v||'');"], ["src2.push(編集の字(getCell(fr2,sc2)));", "src2.push(getCell(fr2,sc2).v||'');"]]],
-  ['ctxCopy の row を v||\'\' に 戻す', [["row.push(編集の字(cell));", "row.push(cell.v||'');"]]],
+  ['ctxCopy の row を v||\'\' に 戻す', [["表Row.push(編集の字(cell));", "表Row.push(cell.v||'');"]]],
   ['記号 を v||\'\' に 戻す', [["var 今 = 編集の字(cell);", "var 今 = cell ? String(cell.f !== undefined && cell.f !== '' ? cell.f : (cell.v || '')) : '';"]]],
   ['写せないか が 開いた 式を 見ない', [["&& cell.v!==cell.f) return true;   /* 開いた 式 */", "&& false) return true;"]]],
   ['写せないか が TRUE/FALSE を 見ない', [["if(typeof cell.v==='boolean') return true;", ""]]],
   ['写せないか が 溢れ先を 見ない', [["if(Object.prototype.hasOwnProperty.call(cell, '_溢れ元')) return true;", ""]]],
   ['引いて 埋める が 確かめない', [["if(範囲に写せない物(selR1,selC1,oR2,oC2)){ notify(埋められない知らせ); return false; }", ""]]],
-  ['ctxCopy が 印を 付けない', [["displays:dRows,字s:(割れる?null:字s),写せない:写せない};", "displays:dRows,字s:(割れる?null:字s)};"]]],
+  ['ctxCopy が 印を 付けない', [["displays:dRows,字s:字s,写せない:写せない};", "displays:dRows,字s:字s};"]]],
   ['ctxPaste が 印を 見ない', [["if(copyBuffer.写せない){ notify(貼れない知らせ); hideCtxMenu(); return; }", ""]]],
   ['ctxCut が 印を 見ない', [["if(copyBuffer && copyBuffer.写せない){ notify(切り取れない知らせ); return; }", ""]]],
   ['fillFromEdge が 確かめない', [["if(dir==='down' ? 範囲に写せない物(srcR,c1,srcR,c2) : 範囲に写せない物(r1,srcC,r2,srcC)){ notify(埋められない知らせ); return; }", ""]]],

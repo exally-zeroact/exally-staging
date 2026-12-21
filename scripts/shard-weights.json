@@ -547,6 +547,8 @@
   "kieru-hensyu-webkit.mjs --self-test": 131.5,
   "kieru-utsusu-webkit.mjs": 49.9,
   "kieru-utsusu-webkit.mjs --self-test": 532.7,
+  "kieru-kaigyou-webkit.mjs": 50,
+  "kieru-kaigyou-webkit.mjs --self-test": 150,
   "kiritori-webkit.mjs": 85.7,
   "kiritori-webkit.mjs --self-test": 1501.7,
   "kakareta-ji-webkit.mjs": 7.4,

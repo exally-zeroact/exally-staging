@@ -23,7 +23,7 @@ const 元のgx = fs.readFileSync(path.join(ROOT, 'lib/grid-xlsx.js'), 'utf8');
 const 一つだけ = (s, a, b) => { const n = s.split(a).length - 1; return n === 1 ? s.replace(a, b) : s; };
 const 壊し方 = {
   setCellの決め: { html: (h) => 一つだけ(h, 'var _字のまま = typeof _字で入れる!==\'undefined\' && _字で入れる && ', 'var _字のまま = false && ') },
-  字s: { html: (h) => 一つだけ(h, '字s:(割れる?null:字s)', '字s:null') },
+  字s: { html: (h) => 一つだけ(h, '字s:字s,写せない', '字s:null,写せない') },   /* ★KIERU-2b-2★ 割れる は 無くなった（表で 貼る＝位置が ずれない） */
   新しい本の保存: { gx: (g) => 一つだけ(g, '} else if (cell.d字 && typeof cell.v', '} else if (false && cell.d字 && typeof cell.v') },
   やり直しの印: { html: (h) => 一つだけ(h, 'if(op.new字) 字で写す(', 'if(false) 字で写す(') },
 };
@@ -167,12 +167,19 @@ function 回す(html, gx, 黙る) {
     const o = JSON.parse(w.eval(`JSON.stringify(GridXlsx.gridToBook([sheets[0]]).sheets[0].cells['A2'])`));
     eq(o.t, 's', 't'); eq(o.v, '002', 'v'); eq(o.z === undefined ? 'なし' : o.z, 'なし', '日付の 書式');
   });
-  T('C11 改行の 在る マスを 含む 何マスの 貼り付け＝字の 印は 使わず 位置も ずれない', () => {
+  /* ★KIERU-2b-2（12-21・紙 sadame_exally_kieru2b2 §3）★ 前は 改行の マスで 字s を null に して 位置の ずれを 隠した。今は 表で 貼る＝位置が ずれず 字の 印も 残る（実Excel P1〜P3） */
+  T('C11 改行の 在る マスを 含む 何マスの 貼り付け＝位置が ずれず 字の 印も 残る', () => {
     置く(w, [[0, 0, 字('a\nb')], [0, 1, 字('002')], [0, 2, 字('c')]]);
     選ぶ(w, 0, 0, 0, 2); w.eval('ctxCopy()');
-    eq(w.eval('copyBuffer.字s === null'), true, '字s は null');
-    選ぶ(w, 0, 0, 0, 2); w.eval('ctxCopy()'); 選ぶ(w, 5, 0, 5, 0); w.eval('ctxPaste()');
-    for (let c = 0; c < 6; c++) { const x = マス(w, 5, c); if (x.d字 && x.d !== 'a' && x.d !== 'c' && x.d !== 'b') throw new Error('字の 印が ずれた ' + c + ' ' + JSON.stringify(x)); }
+    eq(w.eval('copyBuffer.字s === null'), false, '字s は 残る');
+    選ぶ(w, 5, 0, 5, 0); w.eval('ctxPaste()');
+    字のまま(w, 5, 0, 'a\nb', 'A6'); 字のまま(w, 5, 1, '002', 'B6'); 字のまま(w, 5, 2, 'c', 'C6');
+    for (let c = 0; c < 4; c++) eq(JSON.stringify(マス(w, 6, c)), '{}', '7行目 ' + c + ' は 書かない');
+  });
+  T('C12 改行の 在る マスを 含む 範囲の 値貼り＝\'002\' は 字のまま（前は 数 2）', () => {
+    置く(w, [[0, 0, 字('a\nb')], [0, 1, 字('002')], [0, 2, 字('c')]]);
+    選ぶ(w, 0, 0, 0, 2); w.eval('ctxCopy()'); 選ぶ(w, 8, 0, 8, 0); w.eval('ctxPasteValue()');
+    字のまま(w, 8, 1, '002', '値貼り B9');
   });
   return { pass, fail };
 }
