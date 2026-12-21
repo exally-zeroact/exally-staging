@@ -212,15 +212,17 @@ await T('開いた本で 固定：答えが 変わらない（見た目だけ）
   win.doUndo(); eq(String(d(0, '0,0')), '999', 'Z の後 A1');
 });
 
+/* ★INS-REF-1a★ 1行目の 上に 足すと 開いた 式 A1=C1*2 が 動く＝断られる（INS-REF-3 まで）＝空振りに なる。式の 動かない 2行目の 上に 足す */
 await 本を開く(食い違う本);
-win.sel(0, 0, 0, 0); win.ctxInsertRow();
+win.sel(1, 0, 1, 0); win.ctxInsertRow();
 await T('開いた本で 打たずに 行を足す→Z：差分 0', () => {
   win.doUndo();
   const v = 変わったマス(); eq(v.n, 0, '★差分★ ' + v.出);
 });
 
 await 本を開く(食い違う本);
-win.sel(0, 0, 0, 0); win.ctxInsertRow();
+win.sel(1, 0, 1, 0); win.ctxInsertRow();
+await T('前提：2行目の 上に 足した＝B2 の 7 が B3 へ（断られて いない）', () => { eq(String((板(0).data['2,1'] || {}).v), '7', 'B3'); });
 win.setCell(9, 9, 'x');
 await T('開いた 直後に 行を足す→1マス 打つ：行の 挿入が 差分に 残る（穴⑤）', () => {
   const c = win.BookOpen.changedCells(板(0));

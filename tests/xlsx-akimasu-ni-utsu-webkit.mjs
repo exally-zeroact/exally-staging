@@ -6,7 +6,7 @@
  *  ★見る 物★ 本物の book.html を WebKit で：
  *    ⑴ マスの 入れ物（cell-input）で 打つ ⑵ 数式の 帯で Enter ⑶ 自前キーボードの ✓（fkbCommit）
  *       ⇒ 書き出せる・打った 値が 入る・元から 在った マスは 変わらない
- *    ⑷ 打つ 道で ない（setCell を 直に＝貼る 等と 同じ 道） ⑸ 打った 後に 上へ 行を 挿入（箱が 動く）
+ *    ⑷ 打つ 道で ない（setCell を 直に＝貼る 等と 同じ 道） ⑸ 打った 後に 左へ 列を 挿入（箱が 動く・行は 開いた 式が 動くので 断られる）
  *       ⇒ 落とし物 無し・帯に「まだ 書き出せない 物」
  *  ★材料★ tests/fixtures/book-open-sample.xlsx（1〜7行・A〜E 列）＝G2（行は 在り マスが 無い）／A9（行ごと 無い）
  *  ★向き先★ 倉庫に 触らない（ログインの 幕を 外すだけ・保存は 手元の 落とし物）
@@ -78,13 +78,14 @@ const 道 = [
     await 選ぶ(page, 1, 6);
     await page.evaluate(() => { setCell(1, 6, '44'); });
   } },
-  { 名: '⑸ 打った 後に 上へ 行を 挿入（箱が G3 へ 動く）', 番地: 'G3', 出る: false, 手: async (page) => {
+  /* ★INS-REF-1a★ 行の 挿入は D2〜D7 の 開いた 式を 動かす＝断られる（INS-REF-3 まで）。式の 動かない F 列に 列を 挿入して 箱を 動かす */
+  { 名: '⑸ 打った 後に 左へ 列を 挿入（箱が H2 へ 動く）', 番地: 'H2', 出る: false, 手: async (page) => {
     await 選ぶ(page, 1, 6);
     await page.focus('#cell-input');
     await page.keyboard.type('45');
     await page.keyboard.press('Enter');
-    await 選ぶ(page, 1, 0);
-    await page.evaluate(() => { ctxInsertRow(); });
+    await 選ぶ(page, 1, 5);
+    await page.evaluate(() => { ctxInsertCol(); });
   } },
 ];
 
@@ -107,7 +108,7 @@ try {
       await page.setInputFiles('#bookFileInput', 材料);
       await page.waitForFunction(() => (window.sheets || []).some((s) => s && s.data && Object.keys(s.data).length > 0), null, { timeout: 120000 });
       await page.waitForTimeout(600);
-      const 無い = await page.evaluate(() => ['setCell', '_打つ', 'fkbCommit', 'ctxInsertRow', 'saveOpenedBook'].filter((n) => typeof window[n] !== 'function'));
+      const 無い = await page.evaluate(() => ['setCell', '_打つ', 'fkbCommit', 'ctxInsertCol', 'saveOpenedBook'].filter((n) => typeof window[n] !== 'function'));
       if (無い.length) { console.log('  ★★測れません★★ 無い ' + 無い.join(' / ')); process.exit(8); }
 
       console.log('      ══ ' + 一.名 + ' ══');

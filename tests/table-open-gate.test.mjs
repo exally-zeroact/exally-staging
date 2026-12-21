@@ -11,7 +11,8 @@ let 赤 = 0;
 const ok = (n, c, d) => { if (!c) { 赤++; console.log('  赤 ' + n + (d ? '  ' + d : '')); } else console.log('  ok ' + n); };
 
 const SINK = /\.setCellContents\(|\.setSheetContent\(|(?:^|[^\w.])_jsComputeFormula\(|[板t]\.打つ\(/;
-const 通す = /表の字を開く\(|TableOpen\.開く\(|開く\(/;
+/* _HFへの値( は 中で 表の字を開く( を 呼ぶ（INS-REF-1a で _pushGrid から 切り出した・下で 中身を 確かめる） */
+const 通す = /表の字を開く\(|TableOpen\.開く\(|開く\(|_HFへの値\(/;
 /* 式でない口・定義そのもの＝関数名で許す（理由つき） */
 const ALLOW = {
   '_jsComputeFormula': '定義そのもの',
@@ -40,6 +41,7 @@ const 口 = [...口を数える('book.html', book), ...口を数える('lib/shik
 console.log('口の数 ' + 口.length);
 for (const x of 口) ok(`${x.file}:${x.line} (${x.fn}) が入口を通る`, x.通る || ALLOW[x.fn] !== undefined);
 ok('book.html の 合わせる( 呼びは 表の字を開く を第4引数で渡す', /ShikiItaAwase\.合わせる\([^\n]*表の字を開く\(/.test(book));
+{ const m = /function _HFへの値\([^)]*\)\{([\s\S]*?)\n\}/.exec(book); ok('_HFへの値 は 式を 表の字を開く に 通す', !!m && /表の字を開く\(/.test(m[1])); }
 ok('入口の関数が book.html に在る', /function 表の字を開く\(/.test(book));
 ok('lib/table-open.js を book.html が読む', /lib\/table-open\.js/.test(book));
 ok('台の 合わせる は 開く関数を引数で受ける', /function 合わせる\(板, data, 板名, 開く\)/.test(lib));
