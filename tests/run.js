@@ -399,6 +399,8 @@ const FILES = [
   ['ji-utsushi.test.mjs', '--self-test'],
   'apos-hozon.test.mjs',                  // ★打った 頭の ' は Excel と 同じ 字の 印（保存で 外す）・外から 貼った "=" "'001" は 字の まま（12-21 KIERU-2b-2x-c2・実Excel COM）
   ['apos-hozon.test.mjs', '--self-test'],
+  'zenkaku-all.test.mjs',                 // ★全角の 字は Excel と 同じ＝字の マスは 打った まま・値だけ 半角・式の 字の 中は そのまま・シート名/名前は 本当の 名へ（12-22 ZENKAKU-ALL・実Excel COM 全行）
+  ['zenkaku-all.test.mjs', '--self-test'],
   'soto-hari.test.mjs',                   // ★外（Excel）から 貼った Alt+Enter の マスが 行に 割れず 下を 上書きしない（12-21 KIERU-2b-2x・前は '"a'/'b"' に 割れて 下の 行を 黙って 上書き）
   ['soto-hari.test.mjs', '--self-test'],
   'ayamari-teisuu-keisan.test.mjs',       // ★誤りの 定数（#N/A を 値で 持つ・打った #n/a）は 計算でも 誤り（12-18 b1-keisan・前は =A1+1 43・SUM 54・ISNA FALSE）
@@ -494,6 +496,8 @@ const FILES = [
   ['kieru-utsusu-webkit.mjs', '--self-test', '--part=2/2'],
   ['kieru-kaigyou-webkit.mjs'],  // ★改行（Alt+Enter）の 在る マスを 写して 貼っても 行が 割れず 下の マスを 消さない（12-21 KIERU-2b-2・前は text を 割り直して 下を 上書き・本番も）
   ['kieru-kaigyou-webkit.mjs', '--self-test'],  //   ＝★直した 所を 1か所ずつ 壊して 3本 とも 赤★
+  ['zenkaku-all-webkit.mjs'],  // ★全角で 打った 字（ＡＢＣ商事・１２３・式の 字の 中・シート ＳＨ）が Excel と 同じに 残り、書き出して 開き直しても 同じ（12-22 ZENKAKU-ALL・前は 全部 半角へ 直した）
+  ['zenkaku-all-webkit.mjs', '--self-test'],  //   ＝★直した 所を 1か所ずつ 壊して 3本 とも 赤★
   ['kiritori-webkit.mjs'],  // ★切り取り→貼り付けは 同じ シートで 動かす・付いて 動く 物が 在れば 何も 書かずに 断る（12-21 CUT-1・前は 切った 時に 消し 式を 全部 ずらした・本番も）
   ['kiritori-webkit.mjs', '--self-test', '--part=1/4'],  //   ＝★直した 所を 1か所ずつ 壊して 18本 とも 赤★（CI-WARI 12-21＝4組に 割る・1本で 25分）
   ['kiritori-webkit.mjs', '--self-test', '--part=2/4'],

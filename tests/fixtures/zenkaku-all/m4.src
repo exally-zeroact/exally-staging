@@ -1,0 +1,10 @@
+$ErrorActionPreference="Stop"
+$x=New-Object -ComObject Excel.Application
+$x.Visible=$false; $x.DisplayAlerts=$false
+$wb=$x.Workbooks.Add(); $ws=$wb.Worksheets.Item(1)
+try {
+$cases=@('　','ｔｒｕｅ','１，２３','－','＇００１','ｔｒｕｅ　','＄１，０００','１．２．３','＋５','１／２','１２月２２日','ＡＭ','＝＂Ａ＂＂Ｂ＂','＝＂ａ＂"ｂ"')
+$out=@(); $i=1
+foreach($c in $cases){ $cell=$ws.Range("A"+$i); try{ $cell.Value2=$c; $v=$cell.Value2; $t=if($v -ne $null){$v.GetType().Name}else{"null"}; $out+=($c+"`t"+$t+"`t"+[string]$v+"`t"+$cell.Formula+"`t"+$cell.Text) } catch { $out+=($c+"`tERR") }; $i++ }
+} finally { $wb.Close($false); $x.Quit() }
+[System.IO.File]::WriteAllLines("$PSScriptRoot\out4.tsv",$out,[System.Text.UTF8Encoding]::new($false))

@@ -1,0 +1,17 @@
+$ErrorActionPreference="Stop"
+$x=New-Object -ComObject Excel.Application
+$x.Visible=$false; $x.DisplayAlerts=$false
+$wb=$x.Workbooks.Add()
+$ws=$wb.Worksheets.Item(1)
+$ws2=$wb.Worksheets.Add([Type]::Missing,$ws); $ws2.Name="ＳＨ"; $ws2.Range("A1").Value2=7
+$ws3=$wb.Worksheets.Add([Type]::Missing,$ws2); $ws3.Name="SX"; $ws3.Range("A1").Value2=9
+$ws.Range("A1").Value2="ＡＢＣ"; $ws.Range("B1").Value2="金額"; $ws.Range("A2").Value2=1; $ws.Range("B2").Value2=2; $ws.Range("A3").Value2=3; $ws.Range("B3").Value2=4
+$lo=$ws.ListObjects.Add(1,$ws.Range("A1:B3"),$null,1); $lo.Name="テーブル1"
+$wb.Names.Add("ＮＭ","=10") | Out-Null
+$wb.Names.Add("nmx","=20") | Out-Null
+try {
+$cases=@('＝ＳＵＭ（テーブル１［ＡＢＣ］）','＝ＳＵＭ（テーブル１［金額］）','＝ＳＨ！Ａ１','＝ＳＸ！Ａ１','＝ＮＭ','＝ＮＭＸ','＝ｎｍｘ','＝ＣＯＵＮＴＩＦ（Ａ１：Ａ３，"ＡＢＣ"）','＝ＣＯＵＮＴＩＦ（Ａ１：Ａ３，"ABC"）','＝Ａ１＝"ABC"','＝ＥＸＡＣＴ（Ａ１，"ABC"）','＝ＳＵＭ（Ａ２：Ａ３）＆＂ｘ＂','＝ＬＥＮ（＂ＡＢ＂）')
+$out=@(); $i=1
+foreach($c in $cases){ $cell=$ws.Range("E"+$i); try{ $cell.Value2=$c; $out+=($c+"`t"+[string]$cell.Value2+"`t"+$cell.Formula) } catch { $out+=($c+"`tERR "+$_.Exception.Message) }; $i++ }
+} finally { $wb.Close($false); $x.Quit() }
+[System.IO.File]::WriteAllLines("$PSScriptRoot\out3.tsv",$out,[System.Text.UTF8Encoding]::new($false))

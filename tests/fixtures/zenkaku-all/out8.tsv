@@ -1,0 +1,11 @@
+FIND_default_ABCfull	$A$2
+FIND_whole_default	$A$2
+=A1&"＂"	ERR HRESULT からの例外:0x800A03EC
+="Ａ＂&"x"	Ａx	="Ａ"&"x"
+＝＂Ａ"＆"x"	Ａx	="Ａ"&"x"
+=TEXT(5,"＼０")	０	=TEXT(5,"＼０")
+＝ＴＥＸＴ（５，＂＼０＂）	０	=TEXT(5,"＼０")
+=TEXT(5,"０＼円")	5円	=TEXT(5,"０＼円")
+=カナ!A1	3	=ｶﾅ!A1
+=ｶﾅ!A1	3	=ｶﾅ!A1
+=TEXT(5,"0＂円＂")	ERR HRESULT からの例外:0x800A03EC

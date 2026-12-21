@@ -1,0 +1,14 @@
+　	String	　	　	　
+ｔｒｕｅ	Boolean	True	TRUE	TRUE
+１，２３	String	１，２３	１，２３	１，２３
+－	String	－	－	－
+＇００１	String	００１	００１	００１
+ｔｒｕｅ　	String	ｔｒｕｅ　	ｔｒｕｅ　	ｔｒｕｅ　
+＄１，０００	Double	1000	1000	¥1,000
+１．２．３	String	１．２．３	１．２．３	１．２．３
+＋５	Double	5	5	5
+１／２	Double	46024	46024	1月2日
+１２月２２日	Double	46378	46378	12月22日
+ＡＭ	String	ＡＭ	ＡＭ	ＡＭ
+＝＂Ａ＂＂Ｂ＂	String	Ａ＂Ｂ	="Ａ＂"Ｂ"	Ａ＂Ｂ
+＝＂ａ＂"ｂ"	String	ａ"ｂ	="ａ""ｂ"	ａ"ｂ
