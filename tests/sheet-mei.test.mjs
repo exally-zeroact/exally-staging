@@ -89,14 +89,15 @@ T('鍵は 広めに（アクセント・肌の色・タトウィール・外字�
 /* ★シートの 名が 入る 口を 数える★（12-22・NAME-LEGAL B を 作らない 条件）
      作る口 4＝給料明細・つなげて出す・＋・手順を書く（どれも lib/sheet-mei.js を 通る）／ほかは 始めの Sheet1 と 開いた 本（Excel の 名の まま）。
      ★増えたら 赤★＝新しい 口も 部品を 通し、保存の 入口の 門（紙 sadame_exally_namelegal_b_v6）を 作るか 決め直してから ここを 直す */
-const 口の型 = /\bsheets\s*\.\s*(?:push|unshift|splice)\s*\(|(?<![\w$.])sheets\s*=(?![=>])|\bsheets\s*\[[^\]\n]*\]\s*(?:\.\s*name\s*)?=(?![=>])|(?<![\w$.])(?:sh|sheet|板|新)\s*\.\s*name\s*=(?![=>])/g;
+const 口の型 = /\bsheets\s*\.\s*(?:push|unshift|splice)\s*\(|(^|[^\w$.])sheets\s*=(?![=>])|\bsheets\s*\[[^\]\n]*\]\s*(?:\.\s*name\s*)?=(?![=>])|(^|[^\w$.])(?:sh|sheet|板|新)\s*\.\s*name\s*=(?![=>])/g;
 const 口たち = () => {
   const 出 = [];
   const 物 = ['book.html', ...['lib', 'js'].flatMap((d) => fs.readdirSync(path.join(ROOT, d)).filter((x) => /\.js$/.test(x) && !/\.min\.js$/.test(x)).map((x) => d + '/' + x))];
   for (const f of 物) {
     let t = 注記を外す(fs.readFileSync(path.join(ROOT, f), 'utf8'));
     if (f === 'book.html') t += process.env.EXALLY_SHEETMEI_KUCHI || '';
-    for (const m of t.matchAll(口の型)) 出.push(f + ' ' + t.slice(m.index, m.index + 60).split('\n')[0].replace(/\s+/g, ' ').trim());
+    /* 前の 1字も 食う 型なので その 分 後ろから 切る（後読みは 古い iPhone で 動かないので 使わない） */
+    for (const m of t.matchAll(口の型)) { const 始 = m.index + (m[1] || m[2] || '').length; 出.push(f + ' ' + t.slice(始, 始 + 60).split('\n')[0].replace(/\s+/g, ' ').trim()); }
   }
   return 出;
 };
