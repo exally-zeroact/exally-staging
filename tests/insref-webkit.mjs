@@ -20,10 +20,10 @@ const require_ = createRequire(pathToFileURL(path.join(ROOT, 'package.json')));
 const XLSX = require_(path.join(ROOT, 'lib/xlsx.full.min.js'));
 const SELF = process.argv.includes('--self-test');
 
-let pass = 0, fail = 0;
+let pass = 0, fail = 0; const 赤の名 = [], 緑の名 = [];
 const T = (n, ok, m) => {
-  if (ok) { pass++; console.log('  ok   ' + n); }
-  else { fail++; console.log('  NG   ' + n + (m ? '\n       ' + m : '')); }
+  if (ok) { pass++; 緑の名.push(n); console.log('  ok   ' + n); }
+  else { fail++; 赤の名.push(n); console.log('  NG   ' + n + (m ? '\n       ' + m : '')); }
 };
 
 /* 配る 物＝repo そのまま。--self-test の 時だけ book.html を 壊した 写しに 差し替える */
@@ -73,7 +73,8 @@ async function メニューで押す(page, r, 名) {
   await page.waitForTimeout(300);
   const 選び = await page.evaluate(() => [selR1, selR2]);
   if (選び[0] !== r || 選び[1] !== r) return '選びが ' + JSON.stringify(選び);
-  const 釦 = page.locator('#ctx-menu').getByText(名, { exact: true }).first();
+  /* 釦の 字は「印 名」（book.html の メニュー描き＝v.印 + ' ' + v.名）＝印の 後ろの 名で 完全に 合わせる */
+  const 釦 = page.locator('#ctx-menu').getByText(new RegExp('^\\S+\\s' + 名 + '$')).first();
   if (!(await 釦.count())) return 'メニューに「' + 名 + '」が 無い';
   await 釦.click();
   await page.waitForTimeout(500);
@@ -181,7 +182,9 @@ console.log('');
 console.log('insref-webkit' + (SELF ? '（--self-test 壊した 写し）' : '') + ': ' + pass + ' 緑 / ' + fail + ' 赤');
 if (SELF) {
   /* 壊した 写しでは 赤が 出る はず＝出れば 物差しは 効いている */
-  console.log(fail ? '  ok   試しを 外すと 赤 -> 物差しは 効く' : '  NG   試しを 外しても 緑のまま');
-  process.exit(fail ? 0 : 1);
+  /* ★メニューは 押せて（壊したのは 試しだけ）、式が 追わない 所で 赤＝物差しが 効く。メニューが 押せない 赤では 効いたと 言わない★ */
+  const 効く = 緑の名.includes('⑴ メニューの［行の挿入］が 押せた') && 赤の名.includes('⑴ B1 の 式が =A7*2');
+  console.log(効く ? '  ok   試しを 外すと ⑴ の 式で 赤 -> 物差しは 効く' : '  NG   試しを 外しても ⑴ の 式が 赤に ならない（か メニューが 押せない）');
+  process.exit(効く ? 0 : 1);
 }
 process.exit(fail ? 1 : 0);
