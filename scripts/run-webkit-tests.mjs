@@ -42,7 +42,11 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   try { yml = fs.readFileSync(path.join(ROOT, '.github/workflows/webkit.yml'), 'utf8'); } catch (e) { yml = ''; }
   const 個別 = new Set((yml.match(/run:\s*node\s+tests\/([A-Za-z0-9_.\/-]+\.mjs)/g) || [])
     .map((s) => /tests\/([A-Za-z0-9_.\/-]+\.mjs)/.exec(s)[1]));
-  const 名簿 = webkitの名簿(FILES).filter((f) => !個別.has(f[0]));
+  const 全名簿 = webkitの名簿(FILES).filter((f) => !個別.has(f[0]));
+  /* ★割り（CI-WARI 2026-12-21）★ webkit.yml の matrix の 脚は EXALLY_SHARD=i/N で 一部だけ（scripts/shard.cjs・抜けは tests/shard-cover.test.mjs）。--名簿だけ は 割らない */
+  const 割り = process.argv.includes('--名簿だけ') ? { 名簿: 全名簿, 印: '' } : require_(path.join(ROOT, 'scripts/shard.cjs')).絞る(全名簿, 'webkit');
+  const 名簿 = 割り.名簿;
+  if (割り.印) console.log(割り.印);
   if (process.argv.includes('--名簿だけ')) {
     for (const f of 名簿) console.log(f.join(' '));
     console.log('★webkit の 見張り ' + 名簿.length + '本★（tests/run.js 本人から 拾った）');
@@ -57,7 +61,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     if (r.status === 0) 緑++; else 落ちた.push([f].concat(a).join(' ') + '（' + (r.signal ? 'signal ' + r.signal : 'exit ' + r.status) + '）');
   }
   /* ★最後の 行★＝★頼んだ／走らせた／緑★（これが 無い 出しは 途中で 切られた＝赤） */
-  console.log('\n★webkit の 見張り ... 頼んだ ' + 名簿.length + '本 ／ 走らせた ' + 走った + '本 ／ 緑 ' + 緑 + '本★');
+  console.log('\n★webkit の 見張り ... 頼んだ ' + 名簿.length + '本 ／ 走らせた ' + 走った + '本 ／ 緑 ' + 緑 + '本★' + (割り.印 ? '（' + 割り.印 + '）' : ''));
   for (const s of 落ちた) console.log('   ★落ちた★ ' + s);
   process.exit((落ちた.length || 走った !== 名簿.length) ? 1 : 0);
 }

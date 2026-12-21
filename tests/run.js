@@ -484,9 +484,13 @@ const FILES = [
   ['kieru-hensyu-webkit.mjs'],  // ★開いた 本の マスを F2・帯で 触っても 0・値・式が 消えない・Enter/Tab は 1回（12-20 KIERU-1・前は 0 と 式が 空に 見えて Enter で 消えた・本番も）
   ['kieru-hensyu-webkit.mjs', '--self-test'],  //   ＝★直した 所を 1か所ずつ 壊して 10本 とも 赤★
   ['kieru-utsusu-webkit.mjs'],  // ★開いた 本の 0・式・TRUE・溢れを 引いて 埋める・Ctrl+D/R・貼る・切り取る・記号 で 写しても 消えない（12-20 KIERU-2a・前は v||'' で 0 と 式が 消えた・本番も）
-  ['kieru-utsusu-webkit.mjs', '--self-test'],  //   ＝★直した 所を 1か所ずつ 壊して 11本 とも 赤★
+  ['kieru-utsusu-webkit.mjs', '--self-test', '--part=1/2'],  //   ＝★直した 所を 1か所ずつ 壊して 11本 とも 赤★（CI-WARI 12-21＝2組に 割る・1本で 9分）
+  ['kieru-utsusu-webkit.mjs', '--self-test', '--part=2/2'],
   ['kiritori-webkit.mjs'],  // ★切り取り→貼り付けは 同じ シートで 動かす・付いて 動く 物が 在れば 何も 書かずに 断る（12-21 CUT-1・前は 切った 時に 消し 式を 全部 ずらした・本番も）
-  ['kiritori-webkit.mjs', '--self-test'],  //   ＝★直した 所を 1か所ずつ 壊して 16本 とも 赤★
+  ['kiritori-webkit.mjs', '--self-test', '--part=1/4'],  //   ＝★直した 所を 1か所ずつ 壊して 18本 とも 赤★（CI-WARI 12-21＝4組に 割る・1本で 25分）
+  ['kiritori-webkit.mjs', '--self-test', '--part=2/4'],
+  ['kiritori-webkit.mjs', '--self-test', '--part=3/4'],
+  ['kiritori-webkit.mjs', '--self-test', '--part=4/4'],
   ['webkit-hashiru.test.mjs'],  // ★どの webkit の 見張りも CI の どこかで 本当に 走るか★（19本中 15本が どこでも 走って いなかった・2026-10-04）
   ['webkit-hashiru.test.mjs', '--self-test'],  //   ＝★webkit.yml から 名簿の 段を 消すと 赤★
   ['kakareta-ji-webkit.mjs'],  //★画面に 描かれた 字（render の fillText）が 実Excel と 同じか★（書式付きの 0 が 描かれて いなかった・2026-10-04）
@@ -561,9 +565,12 @@ const FILES = [
    ここを 守らないと 一覧を 読むだけの道具が ★全部の試験を 走らせてしまう★（実際に 起きた）。 */
 if (require.main !== module) { module.exports = { FILES }; return; }
 
+/* ★割り（CI-WARI 2026-12-21）★ CI の matrix の 脚は EXALLY_SHARD=i/N で 名簿の 一部だけ 回す（割り方＝scripts/shard.cjs・抜け/重なりは tests/shard-cover.test.mjs）。無ければ 全部 */
+const 割り = require('../scripts/shard.cjs').絞る(FILES, 'ci');
+if (割り.印) console.log(割り.印);
 let ng = 0;
 const 失敗一覧 = [];
-for (const f of FILES) {
+for (const f of 割り.名簿) {
   const [file, ...args] = Array.isArray(f) ? f : [f];
   console.log('\n=== ' + file + (args.length ? ' ' + args.join(' ') : '') + ' ===');
   /* ★落ちた理由を必ず出す（2026-08-23）★
@@ -584,6 +591,6 @@ for (const f of FILES) {
     失敗一覧.push(file + (args.length ? ' ' + args.join(' ') : '') + '（' + 印 + '）');
   }
 }
-console.log('\n' + (ng ? '★ ' + ng + ' ファイルで失敗' : '全テストファイル 緑'));
+console.log('\n' + (ng ? '★ ' + ng + ' ファイルで失敗' : '全テストファイル 緑') + (割り.印 ? '（' + 割り.印 + '）' : ''));
 for (const 名 of 失敗一覧) console.log('   ・' + 名);
 process.exit(ng ? 1 : 0);

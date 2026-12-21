@@ -17,6 +17,11 @@ const require_ = createRequire(pathToFileURL(path.join(ROOT, 'package.json')));
 const XLSX = require_(path.join(ROOT, 'lib/xlsx.full.min.js'));
 const ZS = require_(path.join(ROOT, 'lib/zip-surgeon.js'));
 const 自己 = process.argv.includes('--self-test');
+/* ★--part=i/N★（CI-WARI 2026-12-21）壊しを i 番目の 組だけ 回す（k % N === i-1）。CI の WebKit の 脚に 割る 為（1本で 25分 だった）。名簿に 1/N〜N/N が 全部 在るかは tests/shard-cover.test.mjs */
+const 部a = process.argv.find((x) => /^--part=/.test(x));
+const 部 = 部a ? (/^--part=(\d+)\/(\d+)$/.exec(部a) || []).slice(1).map(Number) : null;
+if (部a && !(部 && 部.length === 2 && 部[0] >= 1 && 部[0] <= 部[1])) { console.log('★--part の 形が 違う★ ' + 部a); process.exit(2); }
+function 部の壊し(全) { return 部 ? 全.filter((_, k) => k % 部[1] === 部[0] - 1) : 全; }
 const BOOK = fs.readFileSync(path.join(ROOT, 'book.html'), 'utf8');
 const OPEN = fs.readFileSync(path.join(ROOT, 'js/book-open.js'), 'utf8');
 
@@ -368,9 +373,11 @@ try {
     console.log('\nkiritori: ' + pass + ' ok / ' + fail + ' NG');
     終 = fail || !pass ? 1 : 0;
   } else {
-    console.log('[kiritori --self-test] ★1か所ずつ 壊して どれも 赤か★（' + 壊す.length + '本）');
+    const 回す壊し = 部の壊し(壊す);
+    if (!回す壊し.length) { console.log('★--part ' + 部.join('/') + ' に 壊しが 0本＝空振り★'); process.exit(1); }
+    console.log('[kiritori --self-test] ★1か所ずつ 壊して どれも 赤か★（' + 回す壊し.length + '本' + (部 ? '・part ' + 部.join('/') + '／全 ' + 壊す.length + '本' : '') + '）');
     let 素通し = 0;
-    for (const [名, 本換え, 開換え] of 壊す) {
+    for (const [名, 本換え, 開換え] of 回す壊し) {
       const 本 = 換える(BOOK, 本換え, 名), 開 = 換える(OPEN, 開換え, 名);
       console.log('  ── 壊す：' + 名);
       const { fail } = await 走らせる(browser, 本, 開, 名);

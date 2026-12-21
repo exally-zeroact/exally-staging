@@ -47,8 +47,9 @@ jobs:
         run: node scripts/stamp-build.mjs --check
       - name: Stamp tool tests (ハッシュが決定論か=CRLF/LF・OS差でブレないか)
         run: node tests/stamp.test.mjs
-      - name: Exally tests (共有データ/集計/台帳→実績値/横断集計/ハブUI/xlsxハーネス)
-        run: node tests/run.js
+      # ★名簿（tests/run.js）の 総なめは 下の job exally-tests（6本の 脚）へ 移した（CI-WARI 2026-12-21）★
+      - name: ★割りの 抜け・重なりが 無いか（名簿の 全部が どれか 1本の 脚で ちょうど 1回 走る）
+        run: node tests/shard-cover.test.mjs && node tests/shard-cover.test.mjs --self-test
 
       # ★公開 repo に 実在の 字（司さん・会社・お客さんの 本物）を 戻さない★（2026-10-10）
       #   一覧は repo に 置かない＝secret KINSHI_JI（1行に 1語）。無ければ「未測定」で 赤。
@@ -134,6 +135,28 @@ jobs:
         run: node tests/ci-coverage.test.mjs
 
       # ── 給与(kyuyo/) 由来（据置） ──
+
+  # ★★名簿（tests/run.js）の 総なめを 6本の 脚に 割る★★（CI-WARI 2026-12-21・コンサル「時間かかりすぎ」）
+  #   前は 1本の job で 524本を 順に 回し 43分（測った run 50732697672）。テスト線の 1押しが 約45分 だった。
+  #   割り方＝scripts/shard.cjs（測った 秒で 釣り合わせる）。抜け・重なりは job test の tests/shard-cover.test.mjs が 数える。
+  #   脚の 数は strategy.job-total から 渡す＝matrix を 変えても 割りの N が ずれない。
+  exally-tests:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install test deps (jsdom / jsqr)
+        run: npm install --no-audit --no-fund
+      - name: Exally tests (共有データ/集計/台帳→実績値/横断集計/ハブUI/xlsxハーネス)
+        env:
+          EXALLY_SHARD: ${{ matrix.shard }}/${{ strategy.job-total }}
+        run: node tests/run.js
 
   # ★実在の字の見張りを node 24（ubuntu）でも 回す★（2026-10-11）
   #   node 24.21 の ubuntu で、奇数の 長さの Buffer を toString("utf16le") すると「double free」で process ごと 落ちた
