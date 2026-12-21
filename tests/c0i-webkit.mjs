@@ -3,11 +3,12 @@
  *    Sheet1 A1:A3=1,2,3 B1:B3=4,5,6 C1 =SUM(A1:A3)（ファイルの 式） D1='x' ／ S2 A1=7
  *  ★見る 物★ 本物の book.html を WebKit で・本物の 鍵で マスの 入れ物に 打つ：
  *    E1 =SUM(A1:A3)（空）・D1 =A1*2（値の 上）・E2 =S2!A1+1 ⇒ <f> で 書く
- *    E3 =XLOOKUP(2,A1:A3,B1:B3)・E4 =SUM(A1:A3*B1:B3) ⇒ 書かない（W の 外・範囲が 演算子の 下）＝窓の ①の5 に 2個・ファイルは 答え
- *    打った 後に 全部 計算し直し＋シートを 行き来（t7-2）⇒ 窓 ⇒ 書き出す ⇒ 知らせ「3 個は 式のまま」
+ *    E3 =XLOOKUP(2,A1:A3,B1:B3)・E4 =SUM(A1:A2*B1:B2) ⇒ 書かない（W の 外・範囲が 演算子の 下）＝窓の ①の5 に 2個・ファイルは 答え
+ *    打った 後に 全部 計算し直し＋シートを 行き来（t7-2）⇒ 窓 ⇒ 書き出す ⇒ 知らせ「5 個は 式のまま」・「1個の 式は 書けませんでした」
+ *    c0i-2：開いて すぐ 書き出す（守り表を 待たない）＝空の 答えの 式も 書ける／書けない 式だけ＝窓 無し・元の バイト
  *    ⇒ 借り物（SheetJS）で f と 値 ⇒ C1 の <c> は 1バイトも 変わらない ⇒ 画面で 開き直すと 式で 戻る
  *  ★向き先★ 倉庫に 触らない
- *  ★--self-test★ 書き手・帯・知らせを 1か所ずつ 壊し（3本）どれも 赤か
+ *  ★--self-test★ 書き手・帯・知らせを 1か所ずつ 壊し（5本）どれも 赤か
  */
 import path from 'node:path'; import http from 'node:http'; import fs from 'node:fs'; import os from 'node:os';
 import { createRequire } from 'node:module';
@@ -28,13 +29,19 @@ const 打つ = [
   { 番地: 'D1', r: 0, c: 3, 字: '=A1*2', 書く: true, v: 2, f: 'A1*2' },
   { 番地: 'E2', r: 1, c: 4, 字: '=S2!A1+1', 書く: true, v: 8, f: "'S2'!A1+1" }   /* 書き手は シート名を 引用符で 書く（Excel も 同じに 読む） */,
   { 番地: 'E3', r: 2, c: 4, 字: '=XLOOKUP(2,A1:A3,B1:B3)', 書く: false, v: 5 },
-  { 番地: 'E4', r: 3, c: 4, 字: '=SUM(A1:A3*B1:B3)', 書く: false, v: 32 },
+  { 番地: 'E4', r: 3, c: 4, 字: '=SUM(A1:A2*B1:B2)', 書く: false, v: 14 },
+  /* ★c0i-2★ 答えが 空・誤り ⇒ <f>／読み込まない 名前の 式を 値の 上に ⇒ ファイルの 6 が 残り 数えて 言う */
+  { 番地: 'E5', r: 4, c: 4, 字: '=""', 書く: true, xml: '<c r="E5" t="str"><f>&quot;&quot;</f><v></v></c>', f: '""' },
+  { 番地: 'E6', r: 5, c: 4, 字: '=1/0', 書く: true, xml: '<c r="E6" t="e"><f>1/0</f><v>#DIV/0!</v></c>', f: '1/0' },
+  { 番地: 'B3', r: 2, c: 1, 字: '=IFERROR(A1*TaxRate,"")', 書く: false, 書けない: true, v: 6 },
 ];
 const 書く数 = 打つ.filter((x) => x.書く).length;
 
 const 壊す = [
-  ['印を 見ない（書き手が 式を 書かない）', 'js/book-open.js', [["if (!opened.c0i守り || !root.XlsxEdit || root.XlsxEdit.c0i !== 1) return null;", 'return null;']]],
+  ['印を 見ない（書き手が 式を 書かない）', 'js/book-open.js', [["if (!opened.c0i守り || !root.XlsxEdit || root.XlsxEdit.c0i !== 2) return null;", 'return null;']]],
   ['帯が 書く 式も 数える', 'lib/hairanai.js', [["if (typeof 変わったマス.c0iで書くか === 'function' && 変わったマス.c0iで書くか(s5, k)) return;", '']]],
+  ['c0i-2 書ける 物も 落とす（今日の 穴）', 'js/book-open.js', [['if (落ちる新式を書けるか(sh, k)) out[k] = 答え;', 'if (false) out[k] = 答え;']]],
+  ['c0i-2 書けない 式を 言わない', 'js/book-open.js', [['else if (集め) (集め.書けない新式', 'else if (false) (集め.書けない新式']]],
   ['知らせに 書いた 数を 出さない', 'js/book-open.js', [["if (式書数) 句.push(式書数 + ' 個は 式のまま 書きました');", '']]],
 ];
 
@@ -55,7 +62,7 @@ function 立てる(root, 換え) {
   })));
 }
 
-async function 開く(page, 配信, 本の道) {
+async function 開く(page, 配信, 本の道, すぐ) {
   await page.goto(配信.url + '/book.html', { waitUntil: 'load', timeout: 120000 });
   await page.evaluate(() => {
     document.body.classList.remove('exally-locked');
@@ -64,6 +71,7 @@ async function 開く(page, 配信, 本の道) {
   });
   await page.setInputFiles('#bookFileInput', 本の道);
   await page.waitForFunction(() => (window.sheets || []).some((s) => s && s.data && Object.keys(s.data).length > 0), null, { timeout: 120000 });
+  if (すぐ) return;
   await page.waitForTimeout(600);
   const 無い = await page.evaluate(() => ['setCell', 'saveOpenedBook', 'updateBar', 'render', 'すべて再計算'].filter((n) => typeof window[n] !== 'function')
     .concat(window.BookOpen && typeof window.BookOpen.c0i守りを待つ === 'function' ? [] : ['BookOpen.c0i守りを待つ']));
@@ -75,11 +83,22 @@ async function 開く(page, 配信, 本の道) {
 }
 
 const 画面の物 = (page, r, c) => page.evaluate(([r, c]) => { const o = sheets[0].data[r + ',' + c]; return o ? { v: o.v, f: o.f, d: o.d } : null; }, [r, c]);
-async function C1の字(bytes) {
+async function C1の字(bytes, 番地 = 'C1') {
   const z = ZipSurgeon.read(new Uint8Array(bytes));
   const t = await z.text('xl/worksheets/sheet1.xml');
-  return (t.match(/<c r="C1"[^>]*?(?:\/>|>[\s\S]*?<\/c>)/) || [''])[0];
+  return (t.match(new RegExp('<c r="' + 番地 + '"[^>]*?(?:/>|>[\\s\\S]*?</c>)')) || [''])[0];
 }
+
+/* ★本物の 鍵で 打つ★（値の 上は 入れ物を 空けてから） */
+async function 鍵で打つ(page, 一) {
+  await page.evaluate(([r, c]) => { selR1 = selR2 = r; selC1 = selC2 = c; updateBar(); render(); }, [一.r, 一.c]);
+  await page.focus('#cell-input');
+  await page.evaluate(() => { const i = document.getElementById('cell-input'); i.value = ''; });
+  await page.keyboard.type(一.字);
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(250);
+}
+const 窓が在る = () => { const go = document.getElementById('diffGo'); return !!(go && go.offsetWidth > 0); };
 
 async function 走らせる(browser, 換え, 名) {
   let pass = 0, fail = 0;
@@ -93,15 +112,7 @@ async function 走らせる(browser, 換え, 名) {
   await page.route('**/*', (rt) => (rt.request().url().startsWith(配信.url) ? rt.continue() : rt.abort()));
   try {
     await 開く(page, 配信, 材料);
-    /* ★本物の 鍵で 打つ★（値の 上は 入れ物を 空けてから） */
-    for (const 一 of 打つ) {
-      await page.evaluate(([r, c]) => { selR1 = selR2 = r; selC1 = selC2 = c; updateBar(); render(); }, [一.r, 一.c]);
-      await page.focus('#cell-input');
-      await page.evaluate(() => { const i = document.getElementById('cell-input'); i.value = ''; });
-      await page.keyboard.type(一.字);
-      await page.keyboard.press('Enter');
-      await page.waitForTimeout(250);
-    }
+    for (const 一 of 打つ) await 鍵で打つ(page, 一);
     /* ★計算し直し＋シートを 行き来★（式の控え が 取り直されても ファイルの式 は 変わらない＝t7-2） */
     await page.evaluate(() => { すべて再計算(); activeSheet = 1; render(); });
     await page.waitForTimeout(300);
@@ -119,6 +130,8 @@ async function 走らせる(browser, 換え, 名) {
     const 窓 = await page.evaluate(() => { const o = document.getElementById('diffOverlay'); return o ? String(o.textContent || '') : ''; });
     const 行 = (窓.match(/式（答えの 値で 入ります[^）]*） (\d+)個（([^）]*)）/) || []);
     T('窓 ①の5 ＝ 2個（Sheet1!E3／Sheet1!E4）', 行[1] === '2' && 行[2] === 'Sheet1!E3／Sheet1!E4', JSON.stringify(行[0] || 窓.slice(0, 300)));
+    const 行7 = (窓.match(/式（書けません・ファイルは 前の 値か 空きの まま） (\d+)個（([^）]*)）/) || []);
+    T('窓 ①の7 ＝ 1個（Sheet1!B3）', 行7[1] === '1' && 行7[2] === 'Sheet1!B3', JSON.stringify(行7[0] || 窓.slice(0, 300)));
     if (await page.evaluate(() => { const go = document.getElementById('diffGo'); return !!(go && go.offsetWidth > 0); })) await page.click('#diffGo');
     const dl = await 落とし物;
     await page.waitForTimeout(800);
@@ -126,6 +139,7 @@ async function 走らせる(browser, 換え, 名) {
     T('書き出せる', !!dl, '帯 ' + JSON.stringify(帯.slice(0, 200)));
     if (!dl) return { pass, fail };
     T('知らせ「' + 書く数 + ' 個は 式のまま 書きました」', 帯.includes(書く数 + ' 個は 式のまま 書きました'), JSON.stringify(帯.slice(0, 300)));
+    T('知らせ「1個の 式は 書けませんでした」', 帯.includes('1個の 式は 書けませんでした（ファイルは 前の 値か 空きの まま）'), JSON.stringify(帯.slice(0, 400)));
     const 出た = path.join(落とし先, '出-' + (名 ? 名.slice(0, 4) : 'main') + '-' + Date.now() + '.xlsx');
     await dl.saveAs(出た);
 
@@ -133,7 +147,11 @@ async function 走らせる(browser, 換え, 名) {
     const 出 = fs.readFileSync(出た);
     const wb = XLSX.read(出, { type: 'buffer', cellFormula: true });
     const ws = wb.Sheets.Sheet1;
-    for (const 一 of 打つ) {
+    for (const 一 of 打つ.filter((x) => x.xml)) {
+      const x = await C1の字(出, 一.番地);
+      T('出た 本 ' + 一.番地 + ' の 字', x === 一.xml, x);
+    }
+    for (const 一 of 打つ.filter((x) => !x.xml)) {
       const c = ws[一.番地];
       const ok = !!c && c.t === 'n' && c.v === 一.v && (一.書く ? c.f === 一.f : !c.f);
       T('出た 本 ' + 一.番地 + ' ＝ ' + 一.v + (一.書く ? '・式 ' + 一.f : '・式 無し'), ok, JSON.stringify(c ? { t: c.t, v: c.v, f: c.f } : null));
@@ -152,6 +170,36 @@ async function 走らせる(browser, 換え, 名) {
         T('開き直し ' + 一.番地 + ' ＝ 式 =' + 一.f, !!o && o.f === '=' + 一.f, JSON.stringify(o));
       }
     } finally { await p2.close().catch(() => {}); }
+
+    /* ★c0i-2★ 開いて すぐ 打って 書き出す（守り表を 待たずに 押す）：書ける 1つ／書けない 1つだけ */
+    for (const 番 of ['E5', 'B3']) {
+      const 一 = 打つ.find((x) => x.番地 === 番);
+      const p3 = await browser.newPage({ viewport: { width: 1280, height: 900 }, acceptDownloads: true });
+      await p3.route('**/*', (rt) => (rt.request().url().startsWith(配信.url) ? rt.continue() : rt.abort()));
+      try {
+        await 開く(p3, 配信, 材料, true);
+        await p3.evaluate(() => { activeSheet = 0; render(); });
+        await 鍵で打つ(p3, 一);
+        const 落 = p3.waitForEvent('download', { timeout: 60000 }).catch(() => null);
+        await p3.evaluate(() => { window.saveOpenedBook(); });
+        const 出窓 = await Promise.race([p3.waitForFunction(窓が在る, null, { timeout: 60000 }).then(() => true, () => false), 落.then(() => false)]);
+        T('すぐ 書き出す ' + 番 + '：窓は ' + (一.書く ? '出る' : '出ない'), 出窓 === 一.書く, String(出窓));
+        if (出窓) await p3.click('#diffGo');
+        const d3 = await 落;
+        await p3.waitForTimeout(600);
+        T('すぐ 書き出す ' + 番 + '：書き出せる', !!d3);
+        if (!d3) continue;
+        const 道3 = path.join(落とし先, 'すぐ-' + 番 + '-' + Date.now() + '.xlsx');
+        await d3.saveAs(道3);
+        const 出3 = fs.readFileSync(道3);
+        if (一.書く) { const x = await C1の字(出3, 番); T('すぐ 書き出す ' + 番 + '：<f>', x === 一.xml, x); }
+        else {
+          T('すぐ 書き出す ' + 番 + '：元の バイトの まま', Buffer.compare(出3, fs.readFileSync(材料)) === 0, 出3.length);
+          const 帯3 = await p3.evaluate(() => { const t = document.getElementById('toast'); return t ? String(t.textContent || '') : ''; });
+          T('すぐ 書き出す ' + 番 + '：言葉', 帯3.includes('変える 値は ありません') && 帯3.includes('1個の 式は 書けませんでした'), JSON.stringify(帯3.slice(0, 300)));
+        }
+      } finally { await p3.close().catch(() => {}); }
+    }
   } finally { await page.close().catch(() => {}); 配信.閉じる(); }
   return { pass, fail };
 }
