@@ -72,7 +72,7 @@ function 数える(libPath, 黙る) {
     const op = Object.assign({}, r.op || 操作[r.操], { 板名: r.板名, 式は板: r.式は板 });
     let 得;
     try { 得 = CF.式をずらす(r.式, 0, 0, { 挿入: op }); } catch (e) { 得 = '★落ちた★ ' + e.message; }
-    if (得 !== r.欲) 違い.push(r.名 + ' ' + r.式 + ' … うち ' + JSON.stringify(得) + ' ／ 実Excel ' + JSON.stringify(r.欲));
+    if (得 !== r.欲) 違い.push(r.名 + ' ' + r.式 + ' ... うち ' + JSON.stringify(得) + ' ／ 実Excel ' + JSON.stringify(r.欲));
   }
   if (!黙る) 違い.forEach(x => console.log('     ✗ ' + x));
   return { 数: 全.length, 違い: 違い.length };
