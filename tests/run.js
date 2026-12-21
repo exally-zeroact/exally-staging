@@ -402,6 +402,8 @@ const FILES = [
   ['table-head.test.mjs', '--self-test'],
   'table-head-b1.test.mjs',              // ★TABLE-HEAD-B1：集計の 行に 打った 字・消した マスは 表の 札も 直す（期待は 実Excel の 部品から 手で・実Excel で 78本 開いた）★
   ['table-head-b1.test.mjs', '--self-test'],
+  'table-head-b2-1.test.mjs',            // ★TABLE-HEAD-B2-1：見出しの 名の 鍵と 式の 中の 表[列]（まだ 誰も 呼ばない・期待は 実Excel が 書いた 式と 名の 一覧）★
+  ['table-head-b2-1.test.mjs', '--self-test'],
   'rels-order.test.mjs',                 // ★RELS-ORDER：openpyxl の 本（rels の Target が 先）を 直して 書き出せる・表の 名の 式を 読める（c71fd225 と 実Excel の 本 48本 同じ）★
   ['rels-order.test.mjs', '--self-test'],
   'sheetname.test.mjs',                  // ★SHEETNAME：名に & ' " < が 在る 板を r:id で 結ぶ（中身で 確かめ＋300 の 乱れ）・足す 板の 名★

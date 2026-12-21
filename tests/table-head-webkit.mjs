@@ -4,6 +4,7 @@
  *    ①C1 に zz・E1 に 77 ⇒ 窓に「表の 見出し・集計の 行（訳） 1個（Sheet1!C1）」⇒ 書き出す ⇒ 帯「1か所は 表の 見出し」⇒ 出た 本の C1 は 元の バイト・E1 は 77
  *    ②（集計の 式を 外した 写しで。式が 在ると INS-REF-1a が 挿入を 先に 断り、表は ずれない）行を 表の 上に 入れて 書き出す ⇒ 窓は 出ず 帯「行か 列が ずれて います」・ファイルは 出ない ⇒ ↩で 戻す ⇒ 書き出せる
  *    ③表の 部品を 読めない 本で E1 を 直す ⇒ 窓に「表を 読めません」
+ *    ⑤見出しの 名に 使える 字の 数（TABLE-HEAD-B2-1）が node と 同じ 7483
  *  ★向き先★ 倉庫に 触らない
  *  ★--self-test★ 1か所ずつ 壊して どれも 赤か
  */
@@ -139,6 +140,9 @@ async function 走らせる(browser, 換え, 名) {
       T('④ 集計の 札に 打った 字は 窓でも 帯でも 書けないと 言わない', !!r.本 && !/表の 見出し・集計の 行/.test(r.窓 + r.帯), r.何 + ' ' + r.窓.slice(0, 200) + r.帯);
       const 表 = r.本 ? await ZipSurgeon.read(new Uint8Array(r.本)).text('xl/tables/table1.xml') : '';
       T('④ 出た 本の 表の 札は goukei', /name="name" totalsRowLabel="goukei"\/>/.test(表) && /t="s"/.test(await マス(r.本 || 元, 'A5')) && await マス(r.本 || 元, 'A5') !== await マス(元, 'A5'), 表.slice(-500));
+      /* ⑤ TABLE-HEAD-B2-1：見出しの 名に 使える 字の 数が node（実Excel と 比べた 物）と 同じ */
+      const 字数 = await page.evaluate(() => { let n = 0; for (let i = 0; i < 65536; i++) { const c = String.fromCharCode(i); if ([c, 'あ' + c, 'ｱ' + c].some((s) => XlsxEdit.列名の鍵(s) !== null)) n++; } return n; });
+      T('⑤ 見出しの 名に 使える 字は 7483', 字数 === 7483, 字数);
     } finally { await page.close().catch(() => {}); }
   } finally { 配信.閉じる(); }
   return { pass, fail };
@@ -152,7 +156,7 @@ try {
     console.log('[table-head-webkit] ★表の 見出し・集計に 書けない 値を 言い、ずれた 表は 書き出さない★');
     const { pass, fail } = await 走らせる(browser, {}, '');
     console.log('\ntable-head-webkit: ' + pass + ' ok / ' + fail + ' NG');
-    終 = fail || pass !== 10 ? 1 : 0;
+    終 = fail || pass !== 11 ? 1 : 0;
   } else {
     console.log('[table-head-webkit --self-test] ★1か所ずつ 壊して どれも 赤か★（' + 壊す.length + '本）');
     let 素通し = 0;
