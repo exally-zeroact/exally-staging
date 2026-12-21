@@ -245,7 +245,7 @@ const 壊し方 = [
   ['(9) v・f を 見ない', ['箱 === 控.obj && 箱.v === 控.v && 箱.f === 控.f', '箱 === 控.obj', 'js/book-open.js'], "T12'e"],
   ['(11) 溢れより 先に 足してよい を 見る', ['if (sp.溢れ) { 飛ばす[addr] = true; return; }', 'if (sp.溢れ && 足してよい(addr)) { 飛ばす[addr] = true; return; }'], 'T10b'],
   ['(10) 保存で 足してよい を 渡さない', ['{ 足してよい: function (a1) { return 打った箱か(sh, a1); } }', '{ 足してよい: function () { return true; } }', 'js/book-open.js'], "T12'd"],
-  ['(5) 番地の 無い 行を 見ない', ["if (/<row\\b(?![^>]*?\\br=\")[^>]*>/.test(中) || /<c\\b(?![^>]*?\\br=\")[^>]*>/.test(中)) throw 形が無い();", ""], 'T11'],
+  ['(5) 番地の 無い 行を 見ない', ["if (!足せる形か(xml)) throw 形が無い();", ""], 'T11'],
 ];
 
 async function 回す(XE) {

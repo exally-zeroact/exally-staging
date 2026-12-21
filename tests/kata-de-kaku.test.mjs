@@ -203,7 +203,7 @@ if (process.argv.includes('--self-test')) {
     ['W4 数えない', { xlsxEdit: ["(book.型を直せなかった = book.型を直せなかった || []).push({ sheet: sheet, addr: addr, 訳: 訳 }); return null;", 'return null;'] }, 'K4'],
     ['W5 数を 渡さない', { bookOpen: ['出.型を直せなかった数 = (book.型を直せなかった || []).length;', ''] }, 'K4'],
     ['W5 句を 言わない', { bookOpen: ["if (型数) 句.push(", "if (false) 句.push("] }, 'K4'],
-    ['W5 黄に しない', { bookOpen: ["種: (書式句.length || 型数) ? 'warn' : '',", "種: 書式句.length ? 'warn' : '',"] }, 'K4'],
+    ['W5 黄に しない', { bookOpen: ["種: (書式句.length || 型数 || 式句.length) ? 'warn' : '',", "種: (書式句.length || 式句.length) ? 'warn' : '',"] }, 'K4'],
     ['W2 数ならを 付けない（直りの 本体）', { bookOpen: ['if (候補) sp0.数なら = 候補;', ''] }, 'K1'],
   ];
   let 悪 = 0;
