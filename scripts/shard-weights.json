@@ -385,6 +385,8 @@
   "xlsb-bangou-zure.test.mjs --self-test": 0.4,
   "ji-utsushi.test.mjs": 1.8,
   "ji-utsushi.test.mjs --self-test": 3.4,
+  "soto-hari.test.mjs": 2,
+  "soto-hari.test.mjs --self-test": 8,
   "ayamari-teisuu-keisan.test.mjs": 2.6,
   "ayamari-teisuu-keisan.test.mjs --self-test": 9.6,
   "hon-no-nakami.test.mjs": 0.1,

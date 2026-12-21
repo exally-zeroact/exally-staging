@@ -12311,6 +12311,108 @@ function bindEvents(){
      ★普段の短い知らせ(濃い緑・中央寄せ)は、長い警告文だと読みにくい
        (半透明で下のグリッドが透ける＋中央寄せで行頭が揃わない)ため kind='warn' を使う。 */
   window.showToast = notify;
+  /* ★KIERU-2b-2x★ 外（Excel など）から 貼った 字を 行×列に 割る（紙 sadame_exally_kieru2b2x_v4）。
+     前は split(/\r?\n/)+'\t' で Alt+Enter の マス 'a\nb' が '"a'/'b"' に 割れ、下の 行を 黙って 上書きした。
+     ★今の 割り方が Excel の 写しとして 正しければ 今のまま（本番より 悪く ならない）★。html の 表が 在れば 中身で 決め、形の 外へは 書かない。 */
+  /* KIERU-2b-2x v4: paste text -> rows. No search: two readings only.
+     TODAY = prod split. STRICT = Excel-copy inverse (quote field taken only if content has \t \r \n).
+     html table: STRICT then TODAY, accepted only if R x W and every cell == td text (whitespace dropped).
+     else: TODAY if it is a valid Excel copy (rectangle && enc(TODAY)===text); else STRICT if valid; else TODAY. */
+  function 外の字を割る(text, html){
+    var today = text.replace(/\r?\n$/, '').split(/\r?\n/).map(function(r){ return r.split('\t'); });
+    try { return 読みを選ぶ(text, html, today); } catch (e) { return today; }   /* K4: never lose the paste */
+  }
+  function 読みを選ぶ(text, html, today){
+    if (text.indexOf('"') < 0) return today;
+    var strict = 厳しく読む(text);
+    if (同じ(strict, today)) return today;
+    var g = null;
+    if (html && /<table/i.test(html)) {
+      g = 表の字(html);
+      if (g) { if (表と合う(strict, g)) return strict; if (表と合う(today, g)) return today;
+        var hg = 厳しく読む(text, g); if (表と合う(hg, g)) return hg; }
+    }
+    var pick = 写しとして正しい(today, text) ? today : 写しとして正しい(strict, text) ? strict : (四角に読む(text, 'take') || today);
+    if (g && pick !== today && !形が同じ(pick, g)) return today;   /* S1: html gives the shape; never write outside it */
+    return pick;
+  }
+  function 形が同じ(a, g){ if (a.length!==g.length) return false; for (var r=0;r<a.length;r++) if (a[r].length!==g[r].length) return false; return true; }
+  function 厳しく読む(t, h){
+    var i=0, rows=[], row=[];
+    var full=t.length;
+    function field(){
+      if (t[i]==='"') {
+        var j=i+1, s='';
+        while (j<full) { if (t[j]==='"') { if (t[j+1]==='"') { s+='"'; j+=2; continue; } break; } s+=t[j]; j++; }
+        if (j<full && (j+1===full || t[j+1]==='\t' || t[j+1]==='\n' || (t[j+1]==='\r' && t[j+2]==='\n')) && /[\t\r\n]/.test(s) && (!h || 合う字(s, h, rows.length, row.length))) { i=j+1; return s; }
+      }
+      var k=i; while (k<full && t[k]!=='\t' && t[k]!=='\n' && !(t[k]==='\r' && t[k+1]==='\n')) k++;
+      var v=t.slice(i,k); i=k; return v;
+    }
+    for(;;){
+      row.push(field());
+      if (i>=full) { rows.push(row); break; }
+      if (t[i]==='\t') { i++; continue; }
+      i += (t[i]==='\r') ? 2 : 1; rows.push(row); row=[];
+      if (i>=full) break;
+    }
+    return rows;
+  }
+  function 合う字(s, h, r, c){ return !!(h[r] && h[r][c]!=null && s.replace(/\s+/g,'')===h[r][c].replace(/\s+/g,'')); }
+  function 同じ(a,b){ if(a.length!==b.length) return false; for(var r=0;r<a.length;r++){ if(a[r].length!==b[r].length) return false; for(var c=0;c<a[r].length;c++) if(a[r][c]!==b[r][c]) return false; } return true; }
+  function 写しとして正しい(g, text){
+    var W=g[0].length; for(var r=1;r<g.length;r++) if(g[r].length!==W) return false;
+    var e=g.map(function(r){ return r.map(function(c){ return /[\t\r\n]/.test(c) ? '"'+c.replace(/"/g,'""')+'"' : c; }).join('\t'); }).join('\r\n')+'\r\n';
+    return e===text;
+  }
+  function 表の字(html){
+    var doc = new DOMParser().parseFromString(html, 'text/html'), tb = doc.querySelector('table');
+    if (!tb) return null; var out=[];
+    var trs=Array.from(tb.rows);
+    for (var r=0;r<trs.length;r++){ var tds=Array.from(trs[r].cells), a=[];
+      for (var c=0;c<tds.length;c++){ var td=tds[c]; if (td.colSpan>1 || td.rowSpan>1) return null; a.push(td.textContent); }
+      out.push(a); }
+    return out;
+  }
+  function 表と合う(g, h){
+    if (g.length!==h.length) return false;
+    for (var r=0;r<g.length;r++){ if (g[r].length!==h[r].length) return false;
+      for (var c=0;c<g[r].length;c++) if (g[r][c].replace(/\s+/g,'')!==h[r][c].replace(/\s+/g,'')) return false; }
+    return true;
+  }
+  /* Find an Excel-valid decoding (all rows width W, literal fields have no lone \r) by DFS with dead-state memo.
+     Field at pos: options = [take quote (if candidate)] , literal. pref 'take' tries take first. */
+  function 四角に読む(t, pref){
+    var n=t.length, 歩=0, 上限=10000+4*((t.match(/[\t\n]/g)||[]).length+1);   /* work cap: over -> null (caller keeps today's reading) */
+    var lit=[], qt=[];                     /* per field start: literal end, quote end(-1) and value */
+    function litEnd(i){ var k=i; while(k<n && t[k]!=='\t' && t[k]!=='\n' && !(t[k]==='\r'&&t[k+1]==='\n')) k++; return k; }
+    function qEnd(i){ if(t[i]!=='"') return null; var j=i+1,s=''; while(j<n){ if(t[j]==='"'){ if(t[j+1]==='"'){s+='"';j+=2;continue;} break;} s+=t[j]; j++; }
+      if(j<n && (j+1===n || t[j+1]==='\t' || t[j+1]==='\n' || (t[j+1]==='\r'&&t[j+2]==='\n')) && /[\t\r\n]/.test(s)) return {e:j+1,s:s}; return null; }
+    var 覚え=new Map(); function opts(i){ var m=覚え.get(i); if(m) return m; var o=[], q=qEnd(i), le=litEnd(i), lv=t.slice(i,le);
+      var L = /\r/.test(lv) ? null : {e:le,s:lv};   /* lone \r in literal -> Excel would quote */
+      if(pref==='take'){ if(q)o.push(q); if(L)o.push(L); } else { if(L)o.push(L); if(q)o.push(q); } 覚え.set(i,o); return o; }
+    function after(e,col,W){ /* -> next state or 'END' or null */
+      if(e>=n) return null;                       /* Excel text always ends with \r\n */
+      if(t[e]==='\t') return col+1<W ? {p:e+1,c:col+1} : null;
+      if(t[e]!=='\r') return null;                /* Excel rows end \r\n, never bare \n */
+      var b = e+2; if(col!==W-1) return null;
+      if(b>=n) return 'END'; return {p:b,c:0}; }
+    function solve(W){
+      var dead=new Set(), stack=[{p:0,c:0,o:opts(0),k:0,v:null}];
+      while(stack.length){ if(++歩>上限) return 'OVER'; var top=stack[stack.length-1];
+        if(top.k>=top.o.length){ dead.add(top.p*W+top.c); stack.pop(); continue; }
+        var op=top.o[top.k++], nx=after(op.e,top.c,W); top.v=op.s;
+        if(nx==='END'){ var rows=[],row=[]; for(var z=0;z<stack.length;z++){ row.push(stack[z].v); if(stack[z].c===W-1){ rows.push(row); row=[]; } } return rows; }
+        if(nx && !dead.has(nx.p*W+nx.c)) stack.push({p:nx.p,c:nx.c,o:opts(nx.p),k:0,v:null}); }
+      return null; }
+    /* W candidates: widths of the first row over all decodings, ascending */
+    var Ws=new Set(), st=[{p:0,c:0}], seen=new Set();
+    while(st.length){ if(++歩>上限) return null; var s=st.pop(), key=s.p+','+s.c; if(seen.has(key)) continue; seen.add(key);
+      opts(s.p).forEach(function(op){ var e=op.e; if(e>=n || t[e]!=='\t') Ws.add(s.c+1); else st.push({p:e+1,c:s.c+1}); }); }
+    var arr=Array.from(Ws).sort(function(a,b){return a-b;});
+    for(var wi=0; wi<arr.length; wi++){ var w=arr[wi], r=solve(w); if(r==='OVER') return null; if(r) return r; }
+    return null;
+  }
   // 外部クリップボードからの貼り付け対応
   ci.addEventListener('paste', function(e){
     if(_覆いが開いている()) return;   /* ★窓（覆い）が 開いている間は 板へ 書かない★（2026-11-14・穴9 層W） */
@@ -12321,9 +12423,8 @@ function bindEvents(){
     var text = cd.getData('text/plain') || cd.getData('text') || '';
     if(!text) return;
     e.preventDefault();
-    // 末尾の改行を削除
-    text = text.replace(/\r?\n$/, '');
-    var rows = text.split(/\r?\n/).map(function(r){ return r.split('\t'); });
+    var _表; try { _表 = cd.getData('text/html') || ''; } catch(_e){ _表 = ''; }
+    var rows = 外の字を割る(text, _表);   /* ★KIERU-2b-2x★ */
     if(rows.length===1 && rows[0].length===1){
       // 単一値 → 選択セルに直接貼り付け
       setCell(selR1, selC1, rows[0][0]);
