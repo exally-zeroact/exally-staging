@@ -801,6 +801,7 @@
       if (c.f !== undefined && c.f !== null && c.f !== '') {
         var fixed = fixes[name + '|' + rc.r + ',' + rc.c];
         cell.f = fixed !== undefined ? fixed : ('=' + c.f);
+        cell.開いた式 = 1;   /* ★INS-REF-1a★ ファイルの 式の 印（消さない）＝行・列の 挿入／削除で この 字が 変わる 時は 断る（ファイルの 中の 写しは INS-REF-3 まで 追えない） */
         cell.d = c.v !== undefined && c.v !== null ? c.v : '';   // ★ファイルの答え（キャッシュ）をそのまま出す★
         /* ══ ★★答えが 誤りで 保存された 式は 誤りの 字で 持ちます★★ ══（2026-10-02）
              ★借り物は ★`t:'e'`・`v`＝誤りの 番号（#REF! なら 23）・`w`＝'#REF!'★ で 渡します★

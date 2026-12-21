@@ -223,6 +223,8 @@ const FILES = [
   ['cond-format.test.mjs', '--self-test'],
   'insref-shiki.test.mjs',                 // ★行・列の 丸ごと 挿入／削除で 式が 実Excel と 同じに 書き換わる（INS-REF-1a0・COM 72通り）
   ['insref-shiki.test.mjs', '--self-test'],
+  'insref.test.mjs',                       // ★本物の book.html で 行・列を 挿入／削除＝式が 追う・値が 合う・名前／条件付き書式／開いた式は 断る（INS-REF-1a・COM 真値）
+  ['insref.test.mjs', '--self-test'],
   'cond-format-ui.test.mjs',              // ★本物の画面で 実際に押す(部品が緑=画面で使える ではない)
   ['cond-format-ui.test.mjs', '--self-test'],
   'ref-graph-forms.test.mjs',             // ★Excelの仕様の側から形を1つずつ（41形＋重い形3つ）
