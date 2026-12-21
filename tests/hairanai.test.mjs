@@ -142,6 +142,7 @@ const 元の = { name: 'sample.xlsx', sheetNames: ['明細'], base: {}, bytes: n
 if (!win.BookOpen) win.BookOpen = {};
 win.BookOpen.current = () => 元の;
 win.BookOpen.isOpened = () => true;
+win.BookOpen.表不明の窓の行 = () => '';   /* ★TABLE-HEAD-A★ 表の 無い 本の ふり（中身は table-head.test.mjs T10 が 見る） */
 win.sheets = [
   { name: '明細', data: {}, objects: [{ 名: '四角 1' }, { 名: '円 2' }], comments: { '0,0': { 字: 'めも' } } },
   { name: '集計', data: {} },

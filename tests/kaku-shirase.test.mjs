@@ -276,7 +276,7 @@ if (process.argv.includes('--self-test')) {
     ['§6 書けなかった 所を 見ない', { bookOpen: ["if (書けなかった所[sh.name + '|' + a1]) B++;", ''] }, 'L8'],
     ['§7 A の 句を 言わない', { bookOpen: ["if (r.書式が入らない数 > 0) 句.push(", "if (false) 句.push("] }, 'L4'],
     ['§8 窓で 表示形式だけを 数える', { bookOpen: ['if (opt.前 && !xlsb) continue;', ''] }, 'L11'],
-    ['§9 値を 変えない 道で 数えない', { bookOpen: ["return Promise.resolve(書式の数えを添える({ bytes: opened.bytes, 式を書けなかった数: 書けない新式の数(sheets), log: { compressed: 0, stored: 0, why: '', noChange: true } }, sheets, { kind: opened.kind }));", "return Promise.resolve({ bytes: opened.bytes, 式を書けなかった数: 書けない新式の数(sheets), log: { compressed: 0, stored: 0, why: '', noChange: true } });"] }, 'L1'],
+    ['§9 値を 変えない 道で 数えない', { bookOpen: ["return Promise.resolve(書式の数えを添える({ bytes: opened.bytes, 式を書けなかった数: 書けない新式の数(sheets), 表を書けなかった数: 書けない表の数(sheets), log: { compressed: 0, stored: 0, why: '', noChange: true } }, sheets, { kind: opened.kind }));", "return Promise.resolve({ bytes: opened.bytes, 式を書けなかった数: 書けない新式の数(sheets), 表を書けなかった数: 書けない表の数(sheets), log: { compressed: 0, stored: 0, why: '', noChange: true } });"] }, 'L1'],
     ['§10 投げたら 0と 言う', { bookOpen: ['} catch (e) { 出.書式を数えられなかった = true; }', '} catch (e) { 出.書式が入らない数 = 0; }'] }, 'L10'],
   ];
   let 悪 = 0;

@@ -389,19 +389,19 @@ const 壊し方 = [
   ['書き手の 守りを 飛ばす', ["if (hasF || /\\s(?:cm|vm)=\"/.test(attrs) ||", "if (false ||"], 'T2i'],
   ['字の 答えに t="str" を 付けない', ["if (spec.t === 's') { tf = ' t=\"str\"';", "if (spec.t === 's') { tf = '';"], 'T2d'],
   ['門が 無いと 通す（fail-open）', ["if (!C || typeof C.書けるか !== 'function' || !H ||", "if (!C) return cell.f.slice(1);\n    if (typeof C.書けるか !== 'function' || !H ||", 'js/book-open.js'], 'T2l'],
-  ['守り表を 見ない', ['if (守 && 守(a1)) return null;', '', 'js/book-open.js'], 'T2h'],
+  ['守り表を 見ない', ['if (!守 || 守(a1)) return null;', '', 'js/book-open.js'], 'T2h'],
   ['帯が 書いた 式も 数える', ['if (typeof 変わったマス.c0iで書くか === \'function\' && 変わったマス.c0iで書くか(s5, k)) return;', '', 'lib/hairanai.js'], 'T2a'],
   ['c0i-2 うちだけの 誤りも 書く', ['if (うちだけの誤りか(val)) return null;', '', 'js/book-open.js'], 'T2n'],
   ['c0i-2 落とした 新しい 式を 数えない', ['else if (集め) (集め.書けない新式', 'else if (false) (集め.書けない新式', 'js/book-open.js'], 'T2n'],
-  ['c0i-2 書ける 物も 落とした まま（今日の 穴）', ['if (落ちる新式を書けるか(sh, k)) out[k] = 答え;', 'if (false) out[k] = 答え;', 'js/book-open.js'], 'T1a'],
-  ['c0i-2 書けない 物も 変わった マスに 入れる', ['if (落ちる新式を書けるか(sh, k)) out[k] = 答え;', 'out[k] = 答え;', 'js/book-open.js'], 'T2n'],
+  ['c0i-2 書ける 物も 落とした まま（今日の 穴）', ['if (落ちる新式を書けるか(sh, k)) 入れる(答え);', 'if (false) 入れる(答え);', 'js/book-open.js'], 'T1a'],
+  ['c0i-2 書けない 物も 変わった マスに 入れる', ['if (落ちる新式を書けるか(sh, k)) 入れる(答え);', '入れる(答え); if (0) 0;', 'js/book-open.js'], 'T2n'],
   ['c0i-2 空の 答えの 式を 消した マスに する', ["if (val === '' && 今空か(sh.data[k])) {", "if (val === '') {", 'js/book-open.js'], 'T1a'],
   ['c0i-2 答えが 字の 式も 誤りに する', ['var 誤り = 字の式 ? null :', 'var 誤り = false ? null :', 'js/book-open.js'], 'T1a'],
   ['c0i-2 置けるか を 見ない', ['.置けるか(a1, 打った箱か(sh, a1)) === true;', '.置けるか !== null;', 'js/book-open.js'], 'T3'],
   ['c0i-2 入れ子の 形を 見ない', ['if (読めない[a.toUpperCase()]) return false;', ''], 'T3'],
   ['c0i-2 貼った 箱も 足す', ['足せる && !!打った;', '足せる;'], 'T3'],
   ['c0i-2 表の 見出し・集計の 行を 守らない', ['|| 範(addr) || !p || 帯(p);', '|| 範(addr) || !p;'], 'T2n'],
-  ['c0i-2 表の 集計の 行だけ 守らない', ['if (t) 帯.push(', 'if (false) 帯.push('], 'T2n'],
+  ['c0i-2 表の 集計の 行だけ 守らない', ['if (b.t) 帯.push(', 'if (false) 帯.push('], 'T2n'],
   ['c0i-2 書き手が 誤りの 式を 拒む', ["|| spec.t === 'b' || spec.t === 'e')", "|| spec.t === 'b')"], 'T1a'],
   ['c0i-2 足した 板で 誤りの 式を 字に する', ["else if (t === 'e') 出 += 頭f + ' t=\"e\"><f>'", "else if (t === 'e') 出 += 頭f + ' t=\"str\"><f>'"], 'T1c'],
   ['c0i-2 窓で 言わない', ['if (無数) 中身.push(', 'if (false) 中身.push(', 'lib/hairanai.js'], 'T2n'],
@@ -446,7 +446,7 @@ if (process.argv.includes('--stamp')) {
   for (const [名, 壊す, 赤くなる] of 壊し方) {
     const 束 = Array.isArray(壊す[0]) ? 壊す : [壊す];
     const 赤 = await 回す((o) => 組む(Object.assign({}, o, { 壊す: 束.concat(o.壊す || []) })));
-    const ok = 赤.some((x) => x.startsWith(赤くなる));
+    const ok = 赤.some((x) => x.startsWith(赤くなる)) && !赤.some((x) => x.includes('壊す所が '));   /* 壊す 所が 無い＝空振り（赤と 数えない） */
     console.log((ok ? 'ok   ' : 'NG   ') + 名 + ' → ' + (ok ? 赤くなる + ' 赤' : '赤くならない'));
     if (!ok) 空振り++;
   }

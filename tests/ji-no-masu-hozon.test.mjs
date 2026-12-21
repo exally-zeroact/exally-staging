@@ -181,10 +181,10 @@ async function 試す(壊し) {
 }
 
 const 決め = [
-  ['決め1 collectValues は 字の マスを 先に 見て t:s', { bookOpen: ["      if (字のマスか(sh.data[k])) {\n        cells[", "      if (false) {\n        cells["] }],
+  ['決め1 collectValues は 字の マスを 先に 見て t:s', { bookOpen: ["    if (字のマスか(sh.data[k])) {\n      return { v: String(val), t: 's' };", "    if (false) {\n      return { v: String(val), t: 's' };"] }],
   ['決め2 changedCells は 字が 絡むと 字の まま 比べる', { bookOpen: ['if (今字 || 前字) {', 'if (false) {'] }],
   ['決め3 前が 字の マスか を 見る', { bookOpen: ['前字 = !!控字[bk]', '前字 = false'] }],
-  ['決め4 字の #.. を 飛ばさない', { bookOpen: ['if (今字) { out[k] = now; return; }', ''] }],
+  ['決め4 字の #.. を 飛ばさない', { bookOpen: ['if (今字) { 入れる(now); return; }', ''] }],
   ['決め5 開く 時に 字の 控えを 作る', { bookOpen: ["字の控え[nm + '|' + rc.r + ',' + rc.c] = true;", ''] }],
   ['決め6 取り直しで 字の 控えも 取り直す', { bookOpen: ["if (字のマスか(sh.data[k])) opened.字の控え[sh.name + '|' + k] = true;", 'if (false) {}'] }],
   ['決め7 開いた 時の 誤りは 字の マスで ない', { bookOpen: ["if (Object.prototype.hasOwnProperty.call(cell, '_元の誤り')) return false;", ''] }],

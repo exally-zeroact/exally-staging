@@ -40,7 +40,7 @@ const 書く数 = 打つ.filter((x) => x.書く).length;
 const 壊す = [
   ['印を 見ない（書き手が 式を 書かない）', 'js/book-open.js', [["if (!opened.c0i守り || !root.XlsxEdit || root.XlsxEdit.c0i !== 2) return null;", 'return null;']]],
   ['帯が 書く 式も 数える', 'lib/hairanai.js', [["if (typeof 変わったマス.c0iで書くか === 'function' && 変わったマス.c0iで書くか(s5, k)) return;", '']]],
-  ['c0i-2 書ける 物も 落とす（今日の 穴）', 'js/book-open.js', [['if (落ちる新式を書けるか(sh, k)) out[k] = 答え;', 'if (false) out[k] = 答え;']]],
+  ['c0i-2 書ける 物も 落とす（今日の 穴）', 'js/book-open.js', [['if (落ちる新式を書けるか(sh, k)) 入れる(答え);', 'if (false) 入れる(答え);']]],
   ['c0i-2 書けない 式を 言わない', 'js/book-open.js', [['else if (集め) (集め.書けない新式', 'else if (false) (集め.書けない新式']]],
   ['知らせに 書いた 数を 出さない', 'js/book-open.js', [["if (式書数) 句.push(式書数 + ' 個は 式のまま 書きました');", '']]],
 ];

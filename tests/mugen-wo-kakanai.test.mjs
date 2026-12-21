@@ -298,7 +298,7 @@ async function xlsbを試す(T, eq, XlsbEdit, BookOpen) {
 }
 
 const 決め = [
-  ['決め1 数は 有限の 物だけ', { bookOpen: ["var num = typeof val === 'number' ? (isFinite(val) ? val : null)\n        : (val !== '' && isFinite(Number(val)) ? Number(val) : null);", "var num = typeof val === 'number' ? val : (val !== '' && !isNaN(Number(val)) ? Number(val) : null);"] }],
+  ['決め1 数は 有限の 物だけ', { bookOpen: ["var num = typeof val === 'number' ? (isFinite(val) ? val : null)\n      : (val !== '' && isFinite(Number(val)) ? Number(val) : null);", "var num = typeof val === 'number' ? val : (val !== '' && !isNaN(Number(val)) ? Number(val) : null);"] }],
   ['決め2 式の 数の 答え・数の マスは #NUM!', { bookOpen: ["if ((式 && !c0.d字) || typeof val === 'number') 誤り = '#NUM!';", ''] }],
   ['決め3 式の 数の 答えだけ（d字 の 式は 字）', { bookOpen: ["if ((式 && !c0.d字) || typeof val === 'number')", "if (式 || typeof val === 'number')"] }],
   ['決め4 非有限か は ±Infinity だけ（NaN の 字は 字）', { bookOpen: ['return n === Infinity || n === -Infinity;', 'return !isFinite(n);'] }],
