@@ -1,8 +1,8 @@
 /* table-head-webkit.mjs ･･･ ★開いた .xlsx の 表の 見出し・集計に 打った 書けない 値を 窓と 帯で 言い、ずれた 表は 書き出さない★（2026-12-22 TABLE-HEAD-A T6・紙 sadame_exally_tablehead_a_v4）
  *  ★材料★ tests/fixtures/c0i/hyou.xlsx（実Excel が 作った・表 A1:C5・見出し name/kin/memo・集計 A5=札 B5=sum C5=無し・E1=1）
  *  ★見る 物★ 本物の book.html を WebKit で・本物の 鍵で 打つ：
- *    ①C1 に zz・E1 に 77 ⇒ 窓に「表の 見出し・集計の 行 … 1個（Sheet1!C1）」⇒ 書き出す ⇒ 帯「1か所は 表の …」⇒ 出た 本の C1 は 元の バイト・E1 は 77
- *    ②行を 表の 上に 入れて 書き出す ⇒ 窓は 出ず 帯「行か 列が ずれて います」・ファイルは 出ない ⇒ ↩で 戻す ⇒ 書き出せる
+ *    ①C1 に zz・E1 に 77 ⇒ 窓に「表の 見出し・集計の 行（訳） 1個（Sheet1!C1）」⇒ 書き出す ⇒ 帯「1か所は 表の 見出し」⇒ 出た 本の C1 は 元の バイト・E1 は 77
+ *    ②（集計の 式を 外した 写しで。式が 在ると INS-REF-1a が 挿入を 先に 断り、表は ずれない）行を 表の 上に 入れて 書き出す ⇒ 窓は 出ず 帯「行か 列が ずれて います」・ファイルは 出ない ⇒ ↩で 戻す ⇒ 書き出せる
  *    ③表の 部品を 読めない 本で E1 を 直す ⇒ 窓に「表を 読めません」
  *  ★向き先★ 倉庫に 触らない
  *  ★--self-test★ 1か所ずつ 壊して どれも 赤か
@@ -47,6 +47,17 @@ async function 読めない本() {
   if (t.split('tables/table1.xml').length !== 2) { console.log('  ★★測れません★★ 材料の rels'); process.exit(8); }
   z.replaceText(p, t.replace('tables/table1.xml', 'tables/table9.xml'));
   const o = await z.build(), 道 = path.join(落とし先, 'yomenai.xlsx'); fs.writeFileSync(道, Buffer.from(o.bytes || o)); return 道;
+}
+
+/* ②の 材料＝B5 の 集計の 式と totalsRowFunction を 外した 写し（値 6 は 残す）＝開いた 式が 無いので 行を 入れられる */
+async function 式の無い本() {
+  const z = ZipSurgeon.read(new Uint8Array(fs.readFileSync(材料)));
+  for (const [p, a] of [['xl/worksheets/sheet1.xml', '<f>SUBTOTAL(109,T1_[kin])</f>'], ['xl/tables/table1.xml', ' totalsRowFunction="sum"']]) {
+    const t = await z.text(p);
+    if (t.split(a).length !== 2) { console.log('  ★★測れません★★ 材料の ' + p); process.exit(8); }
+    z.replaceText(p, t.split(a).join(''));
+  }
+  const o = await z.build(), 道 = path.join(落とし先, 'shikinashi.xlsx'); fs.writeFileSync(道, Buffer.from(o.bytes || o)); return 道;
 }
 
 async function 走らせる(browser, 換え, 名) {
@@ -100,12 +111,12 @@ async function 走らせる(browser, 換え, 名) {
       T('① 出た 本の E1 は 77', !!r.本 && /<v>77<\/v>/.test(await マス(r.本, 'E1')), r.本 && await マス(r.本, 'E1'));
     } finally { await page.close().catch(() => {}); }
 
-    page = await 開く(材料);
+    page = await 開く(await 式の無い本());
     try {
       await 打つ(page, 0, 4, '77');
       await page.evaluate(() => { selR1 = selR2 = 0; selC1 = selC2 = 4; updateBar(); ctxInsertRow(); });
       await page.waitForTimeout(400);
-      T('② 行が 入った（見出しが 2行目へ）', await page.evaluate(() => { const o = sheets[0].data['1,0']; return !!o && o.v === 'name'; }));
+      T('② 行が 入った（見出しが 2行目へ）', await page.evaluate(() => { const o = sheets[0].data['1,0']; return !!o && o.v === 'name'; }), await page.evaluate(() => '帯：' + String((document.getElementById('toast') || {}).textContent || '')));
       const r = await 書き出す(page);
       T('② 窓も ファイルも 出ず 断る', r.何 === '断り' && !r.本 && /表（Sheet1!A1:C5）の 行か 列が ずれて います/.test(r.帯), r.何 + ' ' + r.帯);
       await page.evaluate(() => { doUndo(); }); await page.waitForTimeout(400);

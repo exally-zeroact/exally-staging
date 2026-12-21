@@ -379,7 +379,7 @@ if (引.includes('--stamp')) {
     let 赤 = ''; try { await 試験[t]([b]); } catch (e) { 赤 = String(e.message); }
     const 良 = 赤 && !赤.startsWith('壊す所が');
     if (!良) 悪い++;
-    console.log((良 ? '✓ 赤に なる ' : '✗ 気づかない ') + t + ' ' + 名 + (赤 ? ' … ' + 赤.slice(0, 90) : ''));
+    console.log((良 ? '✓ 赤に なる ' : '✗ 気づかない ') + t + ' ' + 名 + (赤 ? ' ／ ' + 赤.slice(0, 90) : ''));
   }
   console.log(悪い ? '✗ ' + 悪い + '本 気づかない' : '✓ ' + 壊し方.length + '本 全部 赤に なる'); process.exit(悪い ? 1 : 0);
 } else {
