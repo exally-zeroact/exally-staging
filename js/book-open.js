@@ -1091,7 +1091,15 @@
   /* ── 保存：★元のバイト列を書き換える★ ── */
 
   /** セルの「今の値」（式なら答え、そうでなければ打った値） */
+  /* ★頭印の マスか（KIERU-2b-2x-c2 §1a）★＝客が 打った（外から 貼った）頭の ' の 印。保存は 頭の ' を 外した 字（Excel と 同じ）。
+       lib/grid-xlsx.js の 頭印のマスか と 同じ 式（変える 時は 両方） */
+  function 頭印のマスか(cell) {
+    return !!cell && cell.頭印 === true && !cell.d字 &&
+      !(typeof cell.f === 'string' && cell.f.charAt(0) === '=') &&
+      typeof cell.v === 'string' && cell.v.charAt(0) === "'";
+  }
   function valueOf(cell) {
+    if (頭印のマスか(cell)) return cell.v.slice(1);
     var isF = typeof cell.f === 'string' && cell.f.charAt(0) === '=';
     var v = isF ? cell.d : (cell.v !== undefined && cell.v !== '' ? cell.v : cell.d);
     return v === undefined || v === null ? '' : v;
@@ -1139,6 +1147,7 @@
   function 字のマスか(cell) {
     if (!cell) return false;
     if (typeof cell.f === 'string' && cell.f.charAt(0) === '=') return false;
+    if (頭印のマスか(cell)) return true;   /* ★c2★ 溢れ・元の誤り より 先（v4 taiketsu 止め T1＝開いた #GETTING_DATA に '123 が 数で 書かれた） */
     if (Object.prototype.hasOwnProperty.call(cell, '_溢れ元')) return false;
     if (Object.prototype.hasOwnProperty.call(cell, '_元の誤り')) return false;
     if (cell.d字) return true;

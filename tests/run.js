@@ -395,6 +395,8 @@ const FILES = [
   ['xlsb-bangou-zure.test.mjs', '--self-test'],
   'ji-utsushi.test.mjs',                  // ★字の マス（'002'）を Ctrl+D/R・貼り付け・値貼り・置換・フォームで 写しても 字のまま（12-19 c0b-copy・前は 数 2 に なった）
   ['ji-utsushi.test.mjs', '--self-test'],
+  'apos-hozon.test.mjs',                  // ★打った 頭の ' は Excel と 同じ 字の 印（保存で 外す）・外から 貼った "=" "'001" は 字の まま（12-21 KIERU-2b-2x-c2・実Excel COM）
+  ['apos-hozon.test.mjs', '--self-test'],
   'soto-hari.test.mjs',                   // ★外（Excel）から 貼った Alt+Enter の マスが 行に 割れず 下を 上書きしない（12-21 KIERU-2b-2x・前は '"a'/'b"' に 割れて 下の 行を 黙って 上書き）
   ['soto-hari.test.mjs', '--self-test'],
   'ayamari-teisuu-keisan.test.mjs',       // ★誤りの 定数（#N/A を 値で 持つ・打った #n/a）は 計算でも 誤り（12-18 b1-keisan・前は =A1+1 43・SUM 54・ISNA FALSE）
