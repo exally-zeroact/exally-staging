@@ -497,7 +497,7 @@ const FILES = [
   ['kiritori-webkit.mjs', '--self-test', '--part=4/4'],
   ['betsu-mado-webkit.mjs'],  // ★Exally で コピーした 印の 付いた 貼りは 写しが 在れば ctxPaste・無ければ 何も 書かずに 断る（12-21 KIERU-2b-2x-b1H R・W の 後 別の 窓が 画面の字を 字で 貼り 1,234,567円 が SUM から 外れる のを 先に 止める）
   ['betsu-mado-webkit.mjs', '--self-test'],  //   ＝★直した 所を 1か所ずつ 壊して 3本 とも 赤★
-  ['clip-text.test.mjs'],  // ★写した 時に OS へ 書く 字が 実Excel（COM 17通り）と 1字も 違わないか（12-21 KIERU-2b-2x-b1・画面の字・使った 範囲・隠れた 行列・"…" 包み・\r\n）
+  ['clip-text.test.mjs'],  // ★写した 時に OS へ 書く 字が 実Excel（COM 17通り）と 1字も 違わないか（12-21 KIERU-2b-2x-b1・画面の字・使った 範囲・隠れた 行列・" で 包む・\r\n）
   ['clip-text.test.mjs', '--self-test'],  //   ＝★lib を わざと 壊して 赤★
   ['clip-os-write.mjs'],  // ★写すと OS に 実Excel と 同じ 画面の字＋窓の 印を 1回だけ 書く（12-21 KIERU-2b-2x-b1H W・前は 何も 書かず Excel・別の 窓に 古い 字が 貼られた）＝webkit は 同じ 窓の 写し・切り取りが 今まで 通り
   ['clip-os-write.mjs', '--chromium'],  //   ＝chromium の 2つの ページで 本物の Ctrl+C／X／V（COM の 字・別の 窓は 断る・欄は ブラウザ・書けない 時は 何も 書かない）
