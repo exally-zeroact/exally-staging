@@ -397,6 +397,8 @@ const FILES = [
   ['c0i-mon.test.mjs', '--self-test'],
   'c0i-hozon.test.mjs',                  // ★c0i 書き手の 道（足すだけ・ファイルの 式は 同じ バイト・守り）★
   ['c0i-hozon.test.mjs', '--self-test'],
+  'sheetname.test.mjs',                  // ★SHEETNAME：名に & ' " < が 在る 板を r:id で 結ぶ（中身で 確かめ＋300 の 乱れ）・足す 板の 名★
+  ['sheetname.test.mjs', '--self-test'],
   'xlsb-bangou-zure.test.mjs',            // ★.xlsb で 空いた マスと 在る マスを 1回で 直しても 別の マス・行の 頭を 書き換えない（12-19 c0f・前は 番号が ずれて 黙って 上書き）
   ['xlsb-bangou-zure.test.mjs', '--self-test'],
   'ji-utsushi.test.mjs',                  // ★字の マス（'002'）を Ctrl+D/R・貼り付け・値貼り・置換・フォームで 写しても 字のまま（12-19 c0b-copy・前は 数 2 に なった）

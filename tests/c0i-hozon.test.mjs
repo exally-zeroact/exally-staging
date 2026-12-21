@@ -1,7 +1,7 @@
 /* c0i-hozon.test.mjs — ★開いた .xlsx の 式の 無かった マスに 打った 式を <f> で 書く★（2026-12-22 c0i v12 紙 C T2）
  *
  * 紙＝memory/sadame_exally_c0i_a/b/c/d_v12_2026-12-22.md。本物の js/book-open.js・lib/xlsx-edit.js・lib/c0i-mon.js・lib/hairanai.js を 通す。
- * ★書かない 時は 今日（6196278d）と 1バイトも 違わない★＝tests/fixtures/c0i/hozon-6196278d.json の 指紋と 比べる。
+ * ★書かない 時は 今日（6196278d）と 部品の 中身が 1バイトも 違わない★＝tests/fixtures/c0i/hozon-6196278d.json の 指紋と 比べる。
  *   指紋は ★git の 6196278d の 部品で 同じ 手を 打って 作る★（node tests/c0i-hozon.test.mjs --stamp）＝今の 出力から 作らない。
  *
  * 使い方: node tests/c0i-hozon.test.mjs [--self-test] [--stamp]
@@ -94,7 +94,12 @@ async function 開いて(G, 手, 本 = FIXX, 前 = {}) {
 }
 async function 板(out, part = 'xl/worksheets/sheet1.xml') { return ZipSurgeon.read(out).text(part); }
 const マス = (t, a) => (t.match(new RegExp('<c r="' + a + '"[^>]*?(?:/>|>[\\s\\S]*?</c>)')) || [''])[0];
-const 指紋 = (b) => crypto.createHash('sha256').update(b).digest('hex').slice(0, 16);
+/* 指紋＝zip の 部品の 名と 展開した 中身（並びも 込み）。圧縮の バイトは 見ない（SHEETNAME：触らない 板は 元の 圧縮の まま 残す） */
+async function 指紋(b) {
+  const z = ZipSurgeon.read(b), h = crypto.createHash('sha256');
+  for (const n of z.names()) { h.update(n + '\0'); h.update(await z.bytes(n)); h.update('\0'); }
+  return h.digest('hex').slice(0, 16);
+}
 
 /* ── 今日（6196278d）と 比べる 手（名 → 手）。--stamp で 古い 部品に 同じ 手を 打って 指紋を 取る ── */
 const 今日の手 = {
@@ -117,7 +122,8 @@ async function 今日と同じか(G, 名, 前) {
   const 紙 = 指紋を読む();
   if (!紙 || !紙[名]) return '指紋が 無い（--stamp）' + 名;
   const out = await 今日の手を打つ(G, 名, 前);
-  return 指紋(out) === 紙[名] ? '' : '今日と 違う ' + 名 + ' ' + 指紋(out) + '≠' + 紙[名];
+  const 今 = await 指紋(out);
+  return 今 === 紙[名] ? '' : '今日と 違う ' + 名 + ' ' + 今 + '≠' + 紙[名];
 }
 
 const 試験 = [
@@ -252,8 +258,8 @@ async function 回す(作り直す) {
 if (process.argv.includes('--stamp')) {
   const 紙 = {};
   for (const 名 of Object.keys(今日の手)) {
-    const a = 指紋(await 今日の手を打つ(組む({ 古い: true }), 名));
-    const b = 指紋(await 今日の手を打つ(組む({ 古い: true }), 名));
+    const a = await 指紋(await 今日の手を打つ(組む({ 古い: true }), 名));
+    const b = await 指紋(await 今日の手を打つ(組む({ 古い: true }), 名));
     if (a !== b) { console.log('同じ 手で 指紋が 揺れる ' + 名); process.exit(1); }
     紙[名] = a;
   }

@@ -389,6 +389,8 @@
   "c0i-mon.test.mjs --self-test": 8,
   "c0i-hozon.test.mjs": 2,
   "c0i-hozon.test.mjs --self-test": 5,
+  "sheetname.test.mjs": 3,
+  "sheetname.test.mjs --self-test": 20,
   "xlsb-bangou-zure.test.mjs": 0.4,
   "xlsb-bangou-zure.test.mjs --self-test": 0.4,
   "ji-utsushi.test.mjs": 1.8,

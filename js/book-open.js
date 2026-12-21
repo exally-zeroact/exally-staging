@@ -156,6 +156,7 @@
       if ((kind === 'xlsx' || kind === 'xlsm') && root.XlsxKazari && root.XlsxEdit) {
         pre = pre.then(function () {
           return root.XlsxEdit.open(bytes).then(function (book) {
+            名を合わせる(book, wb.SheetNames, 板のid(wb));   /* ★SHEETNAME R2★ 下の 表の 鍵を SheetJS の 名に（:501 が nm で 引く） */
             /* ★★テーマの 色は `xl/theme/theme1.xml` に 在ります★★（2026-09-21）
                  ＝`.xlsx` の `styles.xml` は ★番号しか 書いて いません★（`<color theme="4"/>`）
                  ＝`.xlsb` は 番号と 実際の 色の 両方を 持ちます（形が 違う）
@@ -543,6 +544,7 @@
       opened = {
         name: file.name, kind: kind, bytes: bytes,
         sheetNames: wb.SheetNames.slice(),
+        sheetIds: 板のid(wb),   /* ★SHEETNAME R2★ r:id（XlsxEdit の 板と 結ぶ 鍵） */
         /* ★開いた時の値を覚えておく★
            保存の時は「変わったセルだけ」書く。全部書こうとすると
            ・触っていない所まで書き換える危険
@@ -1190,12 +1192,23 @@
   /* ══ ★★c0i：ファイルに 式の 無かった 所に 打った 式を <f> で 書く★★（2026-12-22・紙 sadame_exally_c0i_a_v12 / d_v12）══
        書くのは 下の 印 c0iで書くか が 真の マス だけ。印は 書き手（collectValues）と 帯（hairanai ①の5）が 同じ 物を 見る。
        どこかが 欠けたら 偽＝今日の 保存と 1バイトも 違わない（§3） */
+  /* ★SHEETNAME R1・R2★ SheetJS の 板ごとの r:id（無ければ 空＝結ばず 今日の まま） */
+  function 板のid(wb) {
+    var S = wb && wb.Workbook && wb.Workbook.Sheets;
+    if (!S || !S.length) return [];
+    return S.map(function (x) { return x && typeof x.id === 'string' ? x.id : ''; });
+  }
+  function 名を合わせる(book, names, ids) {
+    var XE = root.XlsxEdit;
+    if (!XE || typeof XE.名を合わせる !== 'function') return false;
+    try { return XE.名を合わせる(book, names || [], ids || []); } catch (e) { return false; }
+  }
   function c0i守りを作る(op) {
     try {
       if (!op || (op.kind !== 'xlsx' && op.kind !== 'xlsm')) return;
       var XE = root.XlsxEdit;
       if (!XE || XE.c0i !== 1 || typeof XE.c0iの守り !== 'function') return;
-      op.c0i守りの約束 = XE.open(op.bytes).then(function (book) { return XE.c0iの守り(book); })
+      op.c0i守りの約束 = XE.open(op.bytes).then(function (book) { 名を合わせる(book, op.sheetNames, op.sheetIds); return XE.c0iの守り(book); })
         .then(function (表) { if (opened === op && 表) op.c0i守り = 表; })
         .catch(function () { /* 作れない＝null の まま＝式を 書かない */ });
     } catch (e) { /* 同じく null */ }
@@ -1231,7 +1244,8 @@
       if (val === '' || 誤りで書く答えか(sh, k, val)) return null;
       var a1 = root.XLSX.utils.encode_cell({ r: r, c: c });
       var 守 = opened.c0i守り[sh.name];
-      if (守 && 守(a1)) return null;
+      /* ★SHEETNAME R4★ 元の 板で 守りが 引けない＝書かない（fail-closed）／足した 板は 守りが 要らない（今日の まま） */
+      if (opened.sheetNames.indexOf(sh.name) >= 0) { if (!守 || 守(a1)) return null; }
       return c0iの門(cell);
     } catch (e) { return null; }
   }
@@ -1459,6 +1473,8 @@
   /** .xlsx / .xlsm を直して返す */
   function saveXlsxLike(sheets) {
     return root.XlsxEdit.open(opened.bytes).then(function (book) {
+      名を合わせる(book, opened.sheetNames, opened.sheetIds);   /* ★SHEETNAME R2★ */
+      book.書いた数 = book.書いた数 || 0;   /* ★SHEETNAME R3★ 何も 書かない 保存は 0（total に 逃げない） */
       /* ★c0h v2 §3★ styles を 先に 読む（板を足す・setValues の 前） */
       var chain = typeof root.XlsxEdit.書式を読む === 'function' ? root.XlsxEdit.書式を読む(book) : Promise.resolve();
       /* ★★うちで 足した 板も 書き出します★★（2026-09-21）
@@ -1486,7 +1502,9 @@
         if (opened.sheetNames.indexOf(sh.name) < 0) return;      // 足した 板は 上で 入れた
         chain = chain.then(function () {
           /* ★c0g v5.1 §1★ ファイルに 無い マスを 足して よいのは 客が 打った 箱が その まま 在る マスだけ（他は 声を 出して 止める） */
-          return root.XlsxEdit.setValues(book, sh.name, collectValues(sh, { 元の板: true }), { 足してよい: function (a1) { return 打った箱か(sh, a1); } });
+          var 値 = collectValues(sh, { 元の板: true });
+          if (!Object.keys(値).length) return;   /* ★SHEETNAME R3★ 書く 物が 無い 板は 開かない（名が 引けない 板で 保存ごと 断らない） */
+          return root.XlsxEdit.setValues(book, sh.name, 値, { 足してよい: function (a1) { return 打った箱か(sh, a1); } });
         });
       });
       return chain.then(function () { return root.XlsxEdit.save(book); }).then(function (出) {

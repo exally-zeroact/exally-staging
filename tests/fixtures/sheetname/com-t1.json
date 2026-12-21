@@ -1,0 +1,79 @@
+{
+ "指紋": "32c40dbd30edbe4a",
+ "取った": "2026-12-22 Excel COM (check-t1.ps1)",
+ "opened": true,
+ "repaired": false,
+ "err": null,
+ "sheets": [
+  {
+   "name": "R&D",
+   "A1": 11,
+   "A2": 7,
+   "B1": 22,
+   "B1f": true,
+   "B1formula": "=A1*2",
+   "A1color": 65535,
+   "row3hidden": true
+  },
+  {
+   "name": "O'Brien",
+   "A1": 22,
+   "A2": null,
+   "B1": null,
+   "B1f": false,
+   "B1formula": "",
+   "A1color": 16777215,
+   "row3hidden": false
+  },
+  {
+   "name": "a\"b",
+   "A1": 33,
+   "A2": null,
+   "B1": null,
+   "B1f": false,
+   "B1formula": "",
+   "A1color": 16777215,
+   "row3hidden": false
+  },
+  {
+   "name": "x<y>z",
+   "A1": 44,
+   "A2": null,
+   "B1": null,
+   "B1f": false,
+   "B1formula": "",
+   "A1color": 16777215,
+   "row3hidden": false
+  },
+  {
+   "name": "普通",
+   "A1": 55,
+   "A2": 8,
+   "B1": null,
+   "B1f": false,
+   "B1formula": "",
+   "A1color": 16777215,
+   "row3hidden": false
+  },
+  {
+   "name": "Q&A\"1",
+   "A1": 66,
+   "A2": null,
+   "B1": null,
+   "B1f": false,
+   "B1formula": "",
+   "A1color": 16777215,
+   "row3hidden": false
+  },
+  {
+   "name": "A$&B",
+   "A1": 77,
+   "A2": null,
+   "B1": null,
+   "B1f": false,
+   "B1formula": "",
+   "A1color": 16777215,
+   "row3hidden": false
+  }
+ ]
+}
