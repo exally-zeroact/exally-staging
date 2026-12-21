@@ -6,43 +6,13 @@
  * 使い方: node tests/table-head.test.mjs [--self-test] [--stamp] [--com <置き場>]
  *   --stamp＝T4 の 指紋を git の 94a945a5 の 部品で 作る（今の 出力から 作らない）／--com＝T1 で 書いた 本を 出す（tests/fixtures/table-head/com.ps1 が 実Excel で 開く）
  */
-import { createRequire } from 'node:module';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { execFileSync } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
+import { ROOT, XLSX, ZipSurgeon, 読む, 組む, 開く, 鍵, 打つ, 消す, マス, 画面 } from '../scripts/_book-dai.mjs';
 
-const require = createRequire(import.meta.url);
-const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
-const XLSX = require(path.join(ROOT, 'lib/xlsx.full.min.js'));
-const ZipSurgeon = require(path.join(ROOT, 'lib/zip-surgeon.js'));
 const 前の頭 = '94a945a5', 指紋の紙 = path.join(ROOT, 'tests/fixtures/table-head/moto-94a945a5.json');
 const COM先 = process.argv.includes('--com') ? process.argv[process.argv.indexOf('--com') + 1] : '';
-
-const 控え読み = {};
-function 読む(file, 壊す, 古い) {
-  const 鍵 = file + !!古い;
-  let s = 控え読み[鍵] || (控え読み[鍵] = (古い ? execFileSync('git', ['show', 前の頭 + ':' + file], { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 << 20 })
-    : fs.readFileSync(path.join(ROOT, file), 'utf8')).split('\r\n').join('\n'));
-  for (const b of (壊す || [])) {
-    if (b[2] !== file) continue;
-    const n = s.split(b[0]).length - 1;
-    if (n !== 1) throw new Error('壊す所が ' + n + '個: ' + b[0]);
-    s = s.split(b[0]).join(b[1]);
-  }
-  return s;
-}
-function 載せる(file, 壊す, 古い) {
-  const m = { exports: {} };
-  new Function('module', 'require', 'self', 読む(file, 壊す, 古い))(m, (p) => p.includes('zip-surgeon') ? ZipSurgeon : p.startsWith('./') ? 載せる('lib/' + p.slice(2), 壊す, 古い) : require(p), {});
-  return m.exports;
-}
-function 組む(壊す, 古い) {
-  const box = { XLSX, ZipSurgeon, XlsxEdit: 載せる('lib/xlsx-edit.js', 壊す, 古い), XlsbEdit: 載せる('lib/xlsb-edit.js', 壊す, 古い), AyamariTeisuu: 載せる('lib/ayamari-teisuu.js', 壊す, 古い) };
-  new Function('self', 'window', 読む('js/book-open.js', 壊す, 古い))(box, box);
-  return { BO: box.BookOpen, H: 載せる('lib/hairanai.js', 壊す, 古い), box };
-}
 
 /* ── 材料：実Excel が 作った hyou.xlsx（表 T1_ A1:C5・見出し name/kin/memo・集計 A5=札「集計」 B5=sum C5=無し・表の 外 E1=1） ── */
 const 元本 = new Uint8Array(fs.readFileSync(path.join(ROOT, 'tests/fixtures/c0i/hyou.xlsx')));
@@ -63,55 +33,9 @@ const 札を付ける = (l) => [T, 'name="memo"/>', 'name="memo" totalsRowLabel=
 const 見出し名 = (属, 字) => [[T, 'name="memo"', 'name="' + 属 + '"'], [S, '<c r="C1" t="s"><v>2</v></c>', '<c r="C1" t="inlineStr"><is><t xml:space="preserve">' + 字 + '</t></is></c>']];
 const 集計なし = [[T, ' totalsRowCount="1"', '']], 見出しなし = [[T, ' totalsRowCount="1"', ' headerRowCount="0" totalsRowCount="1"']];
 
-async function 開く(G, b, 名 = 'h.xlsx', 待つ = true) {
-  G.BO.reset();
-  const r = await G.BO.openFile({ name: 名, arrayBuffer: () => Promise.resolve(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength)) });
-  if (待つ) await G.BO.c0i守りを待つ();
-  return r.sheets;
-}
-const 鍵 = (a1) => { const p = XLSX.utils.decode_cell(a1); return p.r + ',' + p.c; };
-function 打つ(G, sh, a1, v, d) {
-  const k = 鍵(a1);
-  sh.data[k] = Object.assign({}, sh.data[k] || {}, { v: String(v), f: String(v), d: d === undefined ? String(v) : d });
-  delete sh.data[k].d字;
-  G.BO.打った(sh, k);
-}
-const 消す = (sh, a1) => { delete sh.data[鍵(a1)]; };
-const マス = (t, a) => (t.match(new RegExp('<c r="' + a + '"[^>]*?(?:/>|>[\\s\\S]*?</c>)')) || [''])[0];
 const 板の字 = (b) => ZipSurgeon.read(b).text(S);
 const 数 = (G, sh) => G.BO.changedCells.書けない表(sh).length;
 const 見る = (ok, 言) => { if (!ok) throw new Error(言); };
-
-/* ── book.html の 本物の 関数（with の 箱で 動かす・箱に 無い 名は 何も しない 関数） ── */
-const 借りる = ['ctxInsertRow', 'ctxInsertCol', 'ctxDeleteRow', 'ctxDeleteCol', '_moveValidations', '_番号を写す', '_表の印を動かす', '_並べ替えの写し', 'sortRange', '並べ替えを決める',
-  'セルを挿入', 'セルを削除', 'フォームで消す', '_pushRowColUndo', '_snapRowCol', '_板を写す', '_板の中身を置く', '_見た目を写す', '_rowcolの鏡', '_rowcolを戻す', '_挿入を控えに付ける'];
-function 画面(G, sheets, 壊す) {
-  const 源 = 読む('book.html', 壊す);
-  const 何も = () => undefined;
-  const env = { sheets, activeSheet: 0, undoStack: [], redoStack: [], selR1: 0, selR2: 0, selC1: 0, selC2: 0, ROWS: 1000, COLS: 100, BookOpen: G.BO, hf: null, touchState: null,
-    GridSort: 載せる('lib/grid-sort.js'), セルごとの棚: [], _選びを揃える: 何も, _挿入の試し: () => ({ 一覧: [], 板たち: [0], 書く: 何も }), _挿入を書いて流す: () => true,
-    _座標の写しを作る: () => 何も, _結合を外して集める: () => [], _外へ押し出すなら断る: () => false, _フォームの下が同じ: () => true, _フォームは保護で断る: () => false, 表の箱: () => [],
-    _物を写す: (o) => JSON.parse(JSON.stringify(o)), 写せる字か: () => false, window: {}, _フォーム: null, _空の行を消す: 何も,
-    setCell: (r, c, v) => { sheets[env.activeSheet].data[r + ',' + c] = { v: v, f: v }; },
-    document: { getElementById: (id) => env.欄[id] || (env.欄[id] = { style: {}, value: '', checked: false }) }, 欄: {} };
-  const 箱 = new Proxy(env, { has: () => true, get: (o, k) => k === Symbol.unscopables ? undefined : k in o ? o[k] : k in globalThis ? globalThis[k] : 何も });
-  for (const 名 of 借りる) {
-    const i = 源.indexOf('\nfunction ' + 名 + '('); if (i < 0) throw new Error('book.html に 無い: ' + 名);
-    env[名] = new Function('箱', 'with(箱){ return (' + 源.slice(i + 1, 源.indexOf('\n}', i) + 2) + '); }')(箱);
-  }
-  const 選ぶ = (a) => { const q = XLSX.utils.decode_range(a); env.selR1 = q.s.r; env.selR2 = q.e.r; env.selC1 = q.s.c; env.selC2 = q.e.c; };
-  const e = { env,
-    行を入れる: (a) => { 選ぶ(a); env.ctxInsertRow(); }, 列を入れる: (a) => { 選ぶ(a); env.ctxInsertCol(); },
-    行を消す: (a) => { 選ぶ(a); env.ctxDeleteRow(); }, 列を消す: (a) => { 選ぶ(a); env.ctxDeleteCol(); },
-    マスを入れる: (a, 向) => { 選ぶ(a); env.セルを挿入(向); }, マスを消す: (a, 向) => { 選ぶ(a); env.セルを削除(向); },
-    並べる: (a, 向) => { 選ぶ(a); env.sortRange(向 || 'desc'); },
-    窓で並べる: (a, 見出し, 列, 向) => { const q = XLSX.utils.decode_range(a); env.window._並べ替えの範囲 = { r1: q.s.r, r2: q.e.r, c1: q.s.c, c2: q.e.c };
-      env.欄 = { sortHeader: { checked: 見出し }, sortKey1: { value: String(列) }, sortKey2: { value: '' }, sortDir1: { value: 向 || 'desc' }, sortDir2: { value: 'asc' } }; env.並べ替えを決める(); },
-    フォームで消す: (a, 行) => { const q = XLSX.utils.decode_range(a); env._フォーム = { r1: q.s.r, r2: q.e.r, c1: q.s.c, c2: q.e.c, 今の行: 行 }; env.フォームで消す(); },
-    戻す: () => { const op = env.undoStack.pop(); env.redoStack.push(env._rowcolの鏡(op)); env._rowcolを戻す(op); },
-    やり直す: () => { const op = env.redoStack.pop(); env.undoStack.push(env._rowcolの鏡(op)); env._rowcolを戻す(op); } };
-  return e;
-}
 
 /* ── T1：[名, 本の 替え, マス, 手, 書けない（真）／書ける（偽）]＝COM result1-4 から 手で ── */
 const 手 = { 数5: (G, s, a) => 打つ(G, s, a, 5), 消す: (G, s, a) => 消す(s, a), 字: (v) => (G, s, a) => 打つ(G, s, a, v), 誤り: (G, s, a) => { s.data[鍵(a)] = { v: '#N/A', f: '#N/A', d: '#N/A' }; },
@@ -177,7 +101,7 @@ async function 断られるか(G, sheets) {
 
 /* ── T4：表の 無い 所・今まで 書けた 物は 1バイトも 変わらない（48本 × 4つの 手） ── */
 function 材料の一覧() {
-  const 出 = []; (function 歩く(d) { for (const n of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, n.name); if (n.isDirectory()) 歩く(p); else if (/\.xls[xm]$/.test(n.name)) 出.push(p); } })(path.join(ROOT, 'tests/fixtures'));
+  const 出 = []; (function 歩く(d) { for (const n of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, n.name); if (n.isDirectory()) { if (n.name !== 'rels-order') 歩く(p); /* 94a945a5 では 開けない openpyxl の 本＝tests/rels-order.test.mjs が 見る */ } else if (/\.xls[xm]$/.test(n.name)) 出.push(p); } })(path.join(ROOT, 'tests/fixtures'));
   return 出.sort();
 }
 const T4の手 = { 数: (s, k) => { s.data[k] = Object.assign({}, s.data[k], { v: '12345', f: '12345', d: '12345' }); delete s.data[k].d字; }, 字: (s, k) => { s.data[k] = Object.assign({}, s.data[k], { v: 'てすと', f: 'てすと', d: 'てすと' }); }, 消す: (s, k) => { delete s.data[k]; }, 触らない: () => {} };
@@ -372,7 +296,7 @@ const 壊し方 = [
 const 引 = process.argv;
 if (引.includes('--stamp')) {
   fs.mkdirSync(path.dirname(指紋の紙), { recursive: true });
-  const o = await 全部の指紋(組む([], true)); fs.writeFileSync(指紋の紙, JSON.stringify(o, null, 1) + '\n'); console.log('指紋 ' + Object.keys(o).length);
+  const o = await 全部の指紋(組む([], 前の頭)); fs.writeFileSync(指紋の紙, JSON.stringify(o, null, 1) + '\n'); console.log('指紋 ' + Object.keys(o).length);
 } else if (引.includes('--self-test')) {
   let 悪い = 0;
   for (const [名, b, t] of 壊し方) {

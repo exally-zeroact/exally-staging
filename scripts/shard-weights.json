@@ -574,6 +574,8 @@
   "zenkaku-all-webkit.mjs --self-test": 120,
   "table-head-webkit.mjs": 45,
   "table-head-webkit.mjs --self-test": 180,
+  "rels-order-webkit.mjs": 45,
+  "rels-order-webkit.mjs --self-test": 90,
   "c0i-webkit.mjs": 60,
   "c0i-webkit.mjs --self-test": 300,
   "clip-os-write.mjs": 40,

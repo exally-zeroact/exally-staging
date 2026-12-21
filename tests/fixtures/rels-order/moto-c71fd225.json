@@ -1,0 +1,634 @@
+{
+ "apos-hozon/apos-hiraku2.xlsx": {
+  "板": [
+   "Sheet1|rId1|xl/worksheets/sheet1.xml"
+  ],
+  "式": {},
+  "数": {
+   "tables": 0,
+   "cells": 0,
+   "fixed": 0,
+   "refused": 0,
+   "skipped": 0
+  }
+ },
+ "bahttext-sample.xlsx": {
+  "板": [
+   "タイ語|rId1|xl/worksheets/sheet1.xml"
+  ],
+  "式": {},
+  "数": {
+   "tables": 0,
+   "cells": 0,
+   "fixed": 0,
+   "refused": 0,
+   "skipped": 0
+  }
+ },
+ "book-open-sample.xlsb": {
+  "式": {},
+  "数": {
+   "tables": 0,
+   "cells": 0,
+   "fixed": 0,
+   "refused": 0,
+   "skipped": 0
+  }
+ },
+ "book-open-sample.xlsx": {
+  "板": [
+   "明細|rId1|xl/worksheets/sheet1.xml",
+   "まとめ|rId2|xl/worksheets/sheet2.xml"
+  ],
+  "式": {},
+  "数": {
+   "tables": 0,
+   "cells": 0,
+   "fixed": 0,
+   "refused": 0,
+   "skipped": 0
+  }
+ },
+ "c0i/hyou.xlsx": {
+  "板": [
+   "Sheet1|rId1|xl/worksheets/sheet1.xml"
+  ],
+  "式": {
+   "Sheet1|4,1": "=SUBTOTAL(109,B2:B4)"
+  },
+  "数": {
+   "tables": 1,
+   "cells": 1,
+   "fixed": 1,
+   "refused": 0,
+   "skipped": 0
+  }
+ },
+ "c0i/t3.xlsx": {
+  "板": [
+   "Sheet1|rId1|xl/worksheets/sheet1.xml",
+   "S2|rId2|xl/worksheets/sheet2.xml"
+  ],
+  "式": {},
+  "数": {
+   "tables": 0,
+   "cells": 0,
+   "fixed": 0,
+   "refused": 0,
+   "skipped": 0
+  }
+ },
+ "cross-sheet-sample.xlsb": {
+  "式": {},
+  "数": {
+   "tables": 0,
+   "cells": 0,
+   "fixed": 0,
+   "refused": 0,
+   "skipped": 0
+  }
+ },
+ "gyou-atama-2026-11-07.xlsb": {
+  "式": {},
+  "数": {
+   "tables": 0,
+   "cells": 0,
+   "fixed": 0,
+   "refused": 0,
+   "skipped": 0
+  }
+ },
+ "gyou-atama-hiroi-2026-11-07.xlsb": {
+  "式": {},
+  "数": {
+   "tables": 0,
+   "cells": 0,
+   "fixed": 0,
+   "refused": 0,
+   "skipped": 0
+  }
+ },
+ "gyou-takasa-2026-11-07.xlsb": {
+  "式": {},
+  "数": {
+   "tables": 0,
+   "cells": 0,
+   "fixed": 0,
+   "refused": 0,
+   "skipped": 0
+  }
+ },
+ "gyou-takasa-2026-11-07.xlsx": {
+  "板": [
+   "Sheet1|rId1|xl/worksheets/sheet1.xml"
+  ],
+  "式": {},
+  "数": {
+   "tables": 0,
+   "cells": 0,
+   "fixed": 0,
+   "refused": 0,
+   "skipped": 0
+  }
+ },
+ "hanko-kakushi-2026-11-07.xlsb": {
+  "式": {},
+  "数": {
+   "tables": 0,
+   "cells": 0,
+   "fixed": 0,
+   "refused": 0,
+   "skipped": 0
+  }
+ },
+ "hanko-kakushi-2026-11-07.xlsx": {
+  "板": [
+   "Sheet1|rId1|xl/worksheets/sheet1.xml"
+  ],
+  "式": {},
+  "数": {
+   "tables": 0,
+   "cells": 0,
+   "fixed": 0,
+   "refused": 0,
+   "skipped": 0
+  }
+ },
+ "hyou-no-soto-sample.xlsb": {
+  "式": {
+   "計算|8,2": "=IFERROR(MAX(B9*2, 1000*#VALUE!), 0)",
+   "計算|9,2": "=IFERROR(MAX(B10*2, 1000*#VALUE!), 0)",
+   "計算|10,2": "=IFERROR(MAX(B11*2, 1000*#VALUE!), 0)",
+   "計算|11,2": "=IFERROR(MAX(B12*2, 1000*#VALUE!), 0)"
+  },
+  "数": {
+   "tables": 2,
+   "cells": 4,
+   "fixed": 4,
+   "refused": 0,
+   "skipped": 0
+  }
+ },
+ "hyou-no-soto-sample.xlsx": {
+  "板": [
+   "計算|rId1|xl/worksheets/sheet1.xml"
+  ],
+  "式": {
+   "計算|8,2": "=IFERROR(MAX(B9*2, 1000*#VALUE!), 0)",
+   "計算|9,2": "=IFERROR(MAX(B10*2, 1000*#VALUE!), 0)",
+   "計算|10,2": "=IFERROR(MAX(B11*2, 1000*#VALUE!), 0)",
+   "計算|11,2": "=IFERROR(MAX(B12*2, 1000*#VALUE!), 0)"
+  },
+  "数": {
+   "tables": 2,
+   "cells": 4,
+   "fixed": 4,
+   "refused": 0,
+   "skipped": 0
+  }
+ },
+ "hyou-no-soto-soto-sample.xlsx": {
+  "板": [
+   "計算|rId1|xl/worksheets/sheet1.xml"
+  ],
+  "式": {
+   "計算|19,1": "=IFERROR(#VALUE!*2, 0)"
+  },
+  "数": {
+   "tables": 1,
+   "cells": 1,
+   "fixed": 1,
+   "refused": 0,
+   "skipped": 0
+  }
+ },
+ "ita2mai-irekae.xlsb": {
+  "式": {},
+  "数": {
+   "tables": 0,
+   "cells": 0,
+   "fixed": 0,
+   "refused": 0,
+   "skipped": 0
+  }
+ },
+ "ita2mai.xlsb": {
+  "式": {},
+  "数": {
+   "tables": 0,
+   "cells": 0,
+   "fixed": 0,
+   "refused": 0,
+   "skipped": 0
+  }
+ },
+ "jidou-takasa-2026-11-07.xlsb": {
+  "式": {},
+  "数": {
+   "tables": 0,
+   "cells": 0,
+   "fixed": 0,
+   "refused": 0,
+   "skipped": 0
+  }
+ },
+ "jidou-takasa-2026-11-07.xlsx": {
+  "板": [
+   "Sheet1|rId1|xl/worksheets/sheet1.xml"
+  ],
+  "式": {},
+  "数": {
+   "tables": 0,
+   "cells": 0,
+   "fixed": 0,
+   "refused": 0,
+   "skipped": 0
+  }
+ },
+ "jitai-2026-09-11.xlsb": {
+  "式": {},
+  "数": {
+   "tables": 0,
+   "cells": 0,
+   "fixed": 0,
+   "refused": 0,
+   "skipped": 0
+  }
+ },
+ "kata-de-kaku/col-at.xlsx": {
+  "板": [
+   "Sheet1|rId1|xl/worksheets/sheet1.xml"
+  ],
+  "式": {},
+  "数": {
+   "tables": 0,
+   "cells": 0,
+   "fixed": 0,
+   "refused": 0,
+   "skipped": 0
+  }
+ },
+ "kata-de-kaku/d1904.xlsx": {
+  "板": [
+   "Sheet1|rId1|xl/worksheets/sheet1.xml"
+  ],
+  "式": {},
+  "数": {
+   "tables": 0,
+   "cells": 0,
+   "fixed": 0,
+   "refused": 0,
+   "skipped": 0
+  }
+ },
+ "kata-de-kaku/empty-fmt.xlsx": {
+  "板": [
+   "Sheet1|rId1|xl/worksheets/sheet1.xml"
+  ],
+  "式": {},
+  "数": {
+   "tables": 0,
+   "cells": 0,
+   "fixed": 0,
+   "refused": 0,
+   "skipped": 0
+  }
+ },
+ "kata-de-kaku/fmts.xlsx": {
+  "板": [
+   "Sheet1|rId1|xl/worksheets/sheet1.xml"
+  ],
+  "式": {},
+  "数": {
+   "tables": 0,
+   "cells": 0,
+   "fixed": 0,
+   "refused": 0,
+   "skipped": 0
+  }
+ },
+ "kata-de-kaku/general.xlsx": {
+  "板": [
+   "Sheet1|rId1|xl/worksheets/sheet1.xml"
+  ],
+  "式": {},
+  "数": {
+   "tables": 0,
+   "cells": 0,
+   "fixed": 0,
+   "refused": 0,
+   "skipped": 0
+  }
+ },
+ "kazari-graph.xlsx": {
+  "板": [
+   "Sheet1|rId1|xl/worksheets/sheet1.xml"
+  ],
+  "式": {},
+  "数": {
+   "tables": 0,
+   "cells": 0,
+   "fixed": 0,
+   "refused": 0,
+   "skipped": 0
+  }
+ },
+ "kazari-hiraku3.xlsb": {
+  "式": {},
+  "数": {
+   "tables": 0,
+   "cells": 0,
+   "fixed": 0,
+   "refused": 0,
+   "skipped": 0
+  }
+ },
+ "kazari-hiraku3.xlsx": {
+  "板": [
+   "Sheet1|rId1|xl/worksheets/sheet1.xml"
+  ],
+  "式": {},
+  "数": {
+   "tables": 0,
+   "cells": 0,
+   "fixed": 0,
+   "refused": 0,
+   "skipped": 0
+  }
+ },
+ "ketsugou-2026-09-11.xlsx": {
+  "板": [
+   "Sheet1|rId1|xl/worksheets/sheet1.xml"
+  ],
+  "式": {},
+  "数": {
+   "tables": 0,
+   "cells": 0,
+   "fixed": 0,
+   "refused": 0,
+   "skipped": 0
+  }
+ },
+ "kieru-utsusu/utsusu.xlsx": {
+  "板": [
+   "Sheet1|rId1|xl/worksheets/sheet1.xml"
+  ],
+  "式": {},
+  "数": {
+   "tables": 0,
+   "cells": 0,
+   "fixed": 0,
+   "refused": 0,
+   "skipped": 0
+  }
+ },
+ "kitei-gyoudaka-a-nocustom30-2026-11-07.xlsb": {
+  "式": {},
+  "数": {
+   "tables": 0,
+   "cells": 0,
+   "fixed": 0,
+   "refused": 0,
+   "skipped": 0
+  }
+ },
+ "kitei-gyoudaka-a-nocustom30-2026-11-07.xlsx": {
+  "板": [
+   "Sheet1|rId1|xl/worksheets/sheet1.xml"
+  ],
+  "式": {},
+  "数": {
+   "tables": 0,
+   "cells": 0,
+   "fixed": 0,
+   "refused": 0,
+   "skipped": 0
+  }
+ },
+ "kitei-gyoudaka-b-custom30-2026-11-07.xlsb": {
+  "式": {},
+  "数": {
+   "tables": 0,
+   "cells": 0,
+   "fixed": 0,
+   "refused": 0,
+   "skipped": 0
+  }
+ },
+ "kitei-gyoudaka-b-custom30-2026-11-07.xlsx": {
+  "板": [
+   "Sheet1|rId1|xl/worksheets/sheet1.xml"
+  ],
+  "式": {},
+  "数": {
+   "tables": 0,
+   "cells": 0,
+   "fixed": 0,
+   "refused": 0,
+   "skipped": 0
+  }
+ },
+ "kitei-gyoudaka-d-excel30-2026-11-07.xlsb": {
+  "式": {},
+  "数": {
+   "tables": 0,
+   "cells": 0,
+   "fixed": 0,
+   "refused": 0,
+   "skipped": 0
+  }
+ },
+ "kitei-gyoudaka-d-excel30-2026-11-07.xlsx": {
+  "板": [
+   "Sheet1|rId1|xl/worksheets/sheet1.xml"
+  ],
+  "式": {},
+  "数": {
+   "tables": 0,
+   "cells": 0,
+   "fixed": 0,
+   "refused": 0,
+   "skipped": 0
+  }
+ },
+ "kitei-gyoudaka-e-all30-2026-11-07.xlsb": {
+  "式": {},
+  "数": {
+   "tables": 0,
+   "cells": 0,
+   "fixed": 0,
+   "refused": 0,
+   "skipped": 0
+  }
+ },
+ "kitei-gyoudaka-e-all30-2026-11-07.xlsx": {
+  "板": [
+   "Sheet1|rId1|xl/worksheets/sheet1.xml"
+  ],
+  "式": {},
+  "数": {
+   "tables": 0,
+   "cells": 0,
+   "fixed": 0,
+   "refused": 0,
+   "skipped": 0
+  }
+ },
+ "kumikomi-38-2026-09-11.xlsx": {
+  "板": [
+   "Sheet1|rId1|xl/worksheets/sheet1.xml"
+  ],
+  "式": {},
+  "数": {
+   "tables": 0,
+   "cells": 0,
+   "fixed": 0,
+   "refused": 0,
+   "skipped": 0
+  }
+ },
+ "sheetname/t1.xlsx": {
+  "板": [
+   "R&amp;D|rId1|xl/worksheets/sheet1.xml",
+   "O'Brien|rId2|xl/worksheets/sheet2.xml",
+   "a&quot;b|rId3|xl/worksheets/sheet3.xml",
+   "x&lt;y&gt;z|rId4|xl/worksheets/sheet4.xml",
+   "普通|rId5|xl/worksheets/sheet5.xml"
+  ],
+  "式": {},
+  "数": {
+   "tables": 0,
+   "cells": 0,
+   "fixed": 0,
+   "refused": 0,
+   "skipped": 0
+  }
+ },
+ "shiki-no-ue-f1.xlsb": {
+  "式": {},
+  "数": {
+   "tables": 0,
+   "cells": 0,
+   "fixed": 0,
+   "refused": 0,
+   "skipped": 0
+  }
+ },
+ "table-refs-sample.xlsb": {
+  "式": {
+   "元表|0,7": "=SUM(C3:C7)",
+   "元表|1,7": "=INDEX(C3:C7, MATCH(\"う\", B3:B7, 0))",
+   "元表|2,5": "=C3*2",
+   "元表|2,7": "=SUM(C3:D7)",
+   "元表|3,5": "=C4*2",
+   "元表|3,7": "=COUNTA(A2:F2)",
+   "元表|4,5": "=C5*2",
+   "元表|4,7": "=SUM(A8:F8)",
+   "元表|5,5": "=C6*2",
+   "元表|5,7": "=COUNTA(A2:F8)",
+   "元表|6,5": "=C7*2",
+   "元表|6,7": "=SUM(C3:C7)",
+   "元表|7,2": "=SUBTOTAL(109,C3:C7)",
+   "元表|7,3": "=SUBTOTAL(109,D3:D7)",
+   "元表|7,5": "=SUBTOTAL(103,F3:F7)",
+   "元表|7,7": "=SUM(E3:E7)",
+   "元表|8,7": "=COUNTA(A2:F7)",
+   "元表|9,7": "=SUM(C3:C7)-SUM(D3:D7)",
+   "別シート|0,0": "=SUM(元表!C3:C7)",
+   "別シート|1,0": "=INDEX(元表!E3:E7, MATCH(\"え\", 元表!B3:B7, 0))",
+   "別シート|2,0": "=COUNTA(元表!A2:F8)"
+  },
+  "数": {
+   "tables": 1,
+   "cells": 21,
+   "fixed": 21,
+   "refused": 0,
+   "skipped": 0
+  }
+ },
+ "table-refs-sample.xlsx": {
+  "板": [
+   "元表|rId1|xl/worksheets/sheet1.xml",
+   "別シート|rId2|xl/worksheets/sheet2.xml"
+  ],
+  "式": {
+   "元表|0,7": "=SUM(C3:C7)",
+   "元表|1,7": "=INDEX(C3:C7, MATCH(\"う\", B3:B7, 0))",
+   "元表|2,5": "=C3*2",
+   "元表|2,7": "=SUM(C3:D7)",
+   "元表|3,5": "=C4*2",
+   "元表|3,7": "=COUNTA(A2:F2)",
+   "元表|4,5": "=C5*2",
+   "元表|4,7": "=SUM(A8:F8)",
+   "元表|5,5": "=C6*2",
+   "元表|5,7": "=COUNTA(A2:F8)",
+   "元表|6,5": "=C7*2",
+   "元表|6,7": "=SUM(C3:C7)",
+   "元表|7,2": "=SUBTOTAL(109,C3:C7)",
+   "元表|7,3": "=SUBTOTAL(109,D3:D7)",
+   "元表|7,5": "=SUBTOTAL(103,F3:F7)",
+   "元表|7,7": "=SUM(E3:E7)",
+   "元表|8,7": "=COUNTA(A2:F7)",
+   "元表|9,7": "=SUM(C3:C7)-SUM(D3:D7)",
+   "別シート|0,0": "=SUM(元表!C3:C7)",
+   "別シート|1,0": "=INDEX(元表!E3:E7, MATCH(\"え\", 元表!B3:B7, 0))",
+   "別シート|2,0": "=COUNTA(元表!A2:F8)"
+  },
+  "数": {
+   "tables": 1,
+   "cells": 21,
+   "fixed": 21,
+   "refused": 0,
+   "skipped": 0
+  }
+ },
+ "vba-sample.xlsm": {
+  "板": [
+   "明細|rId1|xl/worksheets/sheet1.xml"
+  ],
+  "式": {},
+  "数": {
+   "tables": 0,
+   "cells": 0,
+   "fixed": 0,
+   "refused": 0,
+   "skipped": 0
+  }
+ },
+ "zero-height-c-2026-11-08.xlsx": {
+  "板": [
+   "Sheet1|rId1|xl/worksheets/sheet1.xml"
+  ],
+  "式": {},
+  "数": {
+   "tables": 0,
+   "cells": 0,
+   "fixed": 0,
+   "refused": 0,
+   "skipped": 0
+  }
+ },
+ "zero-height-gap-2026-11-08.xlsb": {
+  "式": {},
+  "数": {
+   "tables": 0,
+   "cells": 0,
+   "fixed": 0,
+   "refused": 0,
+   "skipped": 0
+  }
+ },
+ "zero-height-gap-2026-11-08.xlsx": {
+  "板": [
+   "Sheet1|rId1|xl/worksheets/sheet1.xml"
+  ],
+  "式": {},
+  "数": {
+   "tables": 0,
+   "cells": 0,
+   "fixed": 0,
+   "refused": 0,
+   "skipped": 0
+  }
+ }
+}

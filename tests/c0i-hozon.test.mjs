@@ -365,9 +365,16 @@ async function Nを見る(G, 名, 本, 鍵, 番地, 式, 答え, o = {}) {
     e = await Nを見る(G, '貼った 箱', FIXX, '1,6', 'G2', '=IF(B2,"",1)', '', { 貼る: true }); if (e) return e;
     return Nを見る(G, '小文字', 小, '1,2', 'C2', '=IF(B2,"",1)', '');
   }],
-  ['T4 rels が openpyxl の 並び（Target が 先）の 本に 書けない 式だけ → 元の バイト', async (G) => {
-    const 本 = await 換えた本((t) => t.replace(/ (Id="[^"]*") (Type="[^"]*") (Target="[^"]*")/g, ' $2 $3 $1'), 'xl/_rels/workbook.xml.rels');
-    return Nを見る(G, 'openpyxl', 本, '1,2', 'C2', '=IF(B2,"",1)', '', { 隣なし: true });
+  ['T4 rels の Id が 無い（板を 引けない）本に 書けない 式だけ → 元の バイト', async (G) => {
+    const 本 = await 換えた本((t) => t.replace(/ Id="[^"]*"/g, ''), 'xl/_rels/workbook.xml.rels');
+    return Nを見る(G, 'Id無し', 本, '1,2', 'C2', '=IF(B2,"",1)', '', { 隣なし: true });
+  }],
+  /* ★RELS-ORDER★ 前は この 本も 板を 引けず 式を 書けなかった（T4 と 同じ 帯）。今は Id が 先の 本と 同じ 物が 出る */
+  ['T4b rels が openpyxl の 並び（Target が 先）の 本 → 式も 書け、Id が 先の 本と 同じ 板', async (G) => {
+    const 本 = await 換えた本((t) => t.replace(/ (Id="[^"]*") (Type="[^"]*") (Target="[^"]*")/g, ' $2 $3 $1'), 'xl/_rels/workbook.xml.rels'), 出 = [];
+    for (const b of [FIXX, 本]) { const e = await 開いて(G, async (BO, s, 保存) => { 打つ(BO, s[0], '1,2', '=IF(B2,"",1)', ''); const { out, res } = await 保存(); 出.push([await 板(out), res.式を書いた数, res.式を書けなかった数]); return ''; }, b); if (e) return e; }
+    if (出[1][1] !== 1 || 出[1][2]) return '数 ' + 出[1].slice(1).join('/');
+    return 出[0][0] === 出[1][0] && /<f>IF\(B2,/.test(マス(出[1][0], 'C2')) ? '' : 'C2 ' + マス(出[1][0], 'C2');
   }],
   ['T7 消した マスは 今まで 通り 空に・式で ない 字の Infinity は 字の まま', async (G) => 開いて(G, async (BO, s, 保存) => {
     打つ(BO, s[0], '1,2', '', '');

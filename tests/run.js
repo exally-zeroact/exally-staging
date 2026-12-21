@@ -400,6 +400,8 @@ const FILES = [
   ['c0i-hozon.test.mjs', '--self-test'],
   'table-head.test.mjs',                 // ★TABLE-HEAD-A：表の 見出し・集計に Excel が 開けない 値を 書かず 数える・ずれた 表は 書き出さない（実Excel の 答え 55通り・94a945a5 の 指紋）★
   ['table-head.test.mjs', '--self-test'],
+  'rels-order.test.mjs',                 // ★RELS-ORDER：openpyxl の 本（rels の Target が 先）を 直して 書き出せる・表の 名の 式を 読める（c71fd225 と 実Excel の 本 48本 同じ）★
+  ['rels-order.test.mjs', '--self-test'],
   'sheetname.test.mjs',                  // ★SHEETNAME：名に & ' " < が 在る 板を r:id で 結ぶ（中身で 確かめ＋300 の 乱れ）・足す 板の 名★
   ['sheetname.test.mjs', '--self-test'],
   'xlsb-bangou-zure.test.mjs',            // ★.xlsb で 空いた マスと 在る マスを 1回で 直しても 別の マス・行の 頭を 書き換えない（12-19 c0f・前は 番号が ずれて 黙って 上書き）
@@ -511,6 +513,8 @@ const FILES = [
   ['c0i-webkit.mjs', '--self-test'],  //   ＝★書き手・帯・知らせを 1か所ずつ 壊して 3本 とも 赤★
   ['table-head-webkit.mjs'],  // ★開いた .xlsx の 表の 見出しに 打った 書けない 値を 窓と 帯で 言う・ずれた 表は 断り ↩で 戻すと 書ける（12-22 TABLE-HEAD-A）★
   ['table-head-webkit.mjs', '--self-test'],  //   ＝★1か所ずつ 壊して 4本 とも 赤★
+  ['rels-order-webkit.mjs'],  // ★openpyxl の 本の 飾り・隠れ行・表の 名の 式が 画面に 出て、直して 書き出せる（12-22 RELS-ORDER）★
+  ['rels-order-webkit.mjs', '--self-test'],  //   ＝★直した 2か所を 1か所ずつ 前の 形に 戻して 2本 とも 赤★
   ['kiritori-webkit.mjs'],  // ★切り取り→貼り付けは 同じ シートで 動かす・付いて 動く 物が 在れば 何も 書かずに 断る（12-21 CUT-1・前は 切った 時に 消し 式を 全部 ずらした・本番も）
   ['kiritori-webkit.mjs', '--self-test', '--part=1/4'],  //   ＝★直した 所を 1か所ずつ 壊して 18本 とも 赤★（CI-WARI 12-21＝4組に 割る・1本で 25分）
   ['kiritori-webkit.mjs', '--self-test', '--part=2/4'],
