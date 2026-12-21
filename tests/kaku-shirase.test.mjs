@@ -169,7 +169,7 @@ async function 試す(壊し) {
     const 一覧 = new Set(BookOpen.書式の鍵.concat(BookOpen.書式の外の鍵));
     eq(BookOpen.書式の鍵.length, 14, '14 鍵');
     /* ★値・計算・印の 鍵（書式で ない）★＝手で 書いた 表。増えたら ここに 足すか 書式の 一覧に 足す */
-    const 値の鍵 = new Set(['v', 'f', 'd', 'd字', 't', '_自動書式', '_元の誤り', 'spill', 'spillFrom', 'spillOwner', 'spillParent',
+    const 値の鍵 = new Set(['v', 'f', 'd', 'd字', '頭印', 't', '_自動書式', '_元の誤り', 'spill', 'spillFrom', 'spillOwner', 'spillParent',
       '書式前の数', '開いた式', 'merged', 'mergeEnd', 'link', 'comment', 'note', 'cf', 'validation', 'lock', 'locked', 'hidden', 'arr', 'merge', '入力規則', 'メモ', 'error', 'err', 'r', 'w', 'z']);
     const 字 = ['book.html', 'js/book-open.js'].map((f) => fs.readFileSync(path.join(ROOT, f), 'utf8')).join('\n');
     const 見た = new Set();
