@@ -1,0 +1,532 @@
+{
+ "元": "076c6e79 lib/xlsx-edit.js",
+ "H1": [
+  [
+   "vba-sample.xlsm 明細 0",
+   "2d828a2dd13a82a0c9bd1d1e",
+   ""
+  ],
+  [
+   "vba-sample.xlsm 明細 1",
+   "019b50ccfad7e836feb9aa98",
+   ""
+  ],
+  [
+   "vba-sample.xlsm 明細 2",
+   "6d808d24c9c0124b624011d0",
+   "ERR シート「明細」の ファイルに 無い マス（H25・G31・H7 ほか16個）へ 入った 物の 中に、まだ 書き出せない 物（貼る・並べ替え・挿入・元に戻す・やり直し 等）が あります。Excel で 同じ 操作を して下さい"
+  ],
+  [
+   "vba-sample.xlsm 明細 3",
+   "e9b86a315b9390737b2f9acc",
+   ""
+  ],
+  [
+   "vba-sample.xlsm 明細 4",
+   "36f384aeee10e3fe2fdd07cd",
+   ""
+  ],
+  [
+   "vba-sample.xlsm 明細 5",
+   "03c5858b773d7f953157037f",
+   ""
+  ],
+  [
+   "vba-sample.xlsm 明細 6",
+   "55e3049a3c50c20083ee40ec",
+   "ERR シート「明細」の ファイルに 無い マス（B35・H3・B11 ほか17個）へ 入った 物の 中に、まだ 書き出せない 物（貼る・並べ替え・挿入・元に戻す・やり直し 等）が あります。Excel で 同じ 操作を して下さい"
+  ],
+  [
+   "vba-sample.xlsm 明細 7",
+   "98f508b685ac1545e6c49d89",
+   ""
+  ],
+  [
+   "table-head/b2-2-src.xlsx S3 0",
+   "0623371b6f6c057a00c14895",
+   ""
+  ],
+  [
+   "table-head/b2-2-src.xlsx S3 1",
+   "34e7f03ef3246e29b5f2dd85",
+   ""
+  ],
+  [
+   "table-head/b2-2-src.xlsx S2 2",
+   "4a1ff3459305361c1d39f028",
+   "ERR シート「S2」の ファイルに 無い マス（I12・M13・L38 ほか18個）へ 入った 物の 中に、まだ 書き出せない 物（貼る・並べ替え・挿入・元に戻す・やり直し 等）が あります。Excel で 同じ 操作を して下さい"
+  ],
+  [
+   "table-head/b2-2-src.xlsx S3 3",
+   "bce8292d860c98dc6b989139",
+   ""
+  ],
+  [
+   "table-head/b2-2-src.xlsx S2 4",
+   "1aa5e4ee8664cfef370ed6fb",
+   ""
+  ],
+  [
+   "table-head/b2-2-src.xlsx S1 5",
+   "03adb823b65f21b4e52c41ae",
+   ""
+  ],
+  [
+   "table-head/b2-2-src.xlsx S3 6",
+   "c0e3e16b51199f8c33716c65",
+   "ERR シート「S3」の ファイルに 無い マス（J17・E3・D32 ほか18個）へ 入った 物の 中に、まだ 書き出せない 物（貼る・並べ替え・挿入・元に戻す・やり直し 等）が あります。Excel で 同じ 操作を して下さい"
+  ],
+  [
+   "table-head/b2-2-src.xlsx S1 7",
+   "86fc094aa1b70132940c61e4",
+   ""
+  ],
+  [
+   "table-refs-sample.xlsx 別シート 0",
+   "a9462182c8518d4564d7e91d",
+   ""
+  ],
+  [
+   "table-refs-sample.xlsx 元表 1",
+   "986571c34fab05e702153093",
+   ""
+  ],
+  [
+   "table-refs-sample.xlsx 別シート 2",
+   "bf291816b8e9e714283a149c",
+   "ERR シート「別シート」の ファイルに 無い マス（F25・M23・H34 ほか15個）へ 入った 物の 中に、まだ 書き出せない 物（貼る・並べ替え・挿入・元に戻す・やり直し 等）が あります。Excel で 同じ 操作を して下さい"
+  ],
+  [
+   "table-refs-sample.xlsx 元表 3",
+   "c3e5e850675c04ee712b8a99",
+   ""
+  ],
+  [
+   "table-refs-sample.xlsx 別シート 4",
+   "129450e84cb3ec3bff9f315c",
+   ""
+  ],
+  [
+   "table-refs-sample.xlsx 別シート 5",
+   "d19d90bc8971309cd259e01a",
+   ""
+  ],
+  [
+   "table-refs-sample.xlsx 別シート 6",
+   "a4e7efbe59d1e4cf834933f7",
+   "ERR シート「別シート」の ファイルに 無い マス（G18・A23・C31 ほか19個）へ 入った 物の 中に、まだ 書き出せない 物（貼る・並べ替え・挿入・元に戻す・やり直し 等）が あります。Excel で 同じ 操作を して下さい"
+  ],
+  [
+   "table-refs-sample.xlsx 別シート 7",
+   "4fcad923f1059916c6a70a26",
+   ""
+  ],
+  [
+   "sheetname/t1.xlsx a&quot;b 0",
+   "ae15809fa392fd66293fc4b1",
+   ""
+  ],
+  [
+   "sheetname/t1.xlsx a&quot;b 1",
+   "9142845d86577132f83be714",
+   ""
+  ],
+  [
+   "sheetname/t1.xlsx O'Brien 2",
+   "fe788cb4a9ff7d9769c1f44e",
+   "ERR シート「O'Brien」の ファイルに 無い マス（E12・H36・H34 ほか17個）へ 入った 物の 中に、まだ 書き出せない 物（貼る・並べ替え・挿入・元に戻す・やり直し 等）が あります。Excel で 同じ 操作を して下さい"
+  ],
+  [
+   "sheetname/t1.xlsx x&lt;y&gt;z 3",
+   "b0eccefa29c0ba1679ee73b8",
+   ""
+  ],
+  [
+   "sheetname/t1.xlsx 普通 4",
+   "49878fdfb7addd534b3afff1",
+   ""
+  ],
+  [
+   "sheetname/t1.xlsx 普通 5",
+   "f35d2a384f37ecd1caf84b80",
+   ""
+  ],
+  [
+   "sheetname/t1.xlsx x&lt;y&gt;z 6",
+   "0d86c470c37a0f725a76b309",
+   "ERR シート「x&lt;y&gt;z」の ファイルに 無い マス（N14・F24・A31 ほか19個）へ 入った 物の 中に、まだ 書き出せない 物（貼る・並べ替え・挿入・元に戻す・やり直し 等）が あります。Excel で 同じ 操作を して下さい"
+  ],
+  [
+   "sheetname/t1.xlsx a&quot;b 7",
+   "0a786dd12d86e42c89a8f20b",
+   ""
+  ],
+  [
+   "book-open-sample.xlsx まとめ 0",
+   "5488a6eb7a21f6bdfbddb3f3",
+   ""
+  ],
+  [
+   "book-open-sample.xlsx まとめ 1",
+   "092e9fef1f4e496ecb3a9ade",
+   ""
+  ],
+  [
+   "book-open-sample.xlsx 明細 2",
+   "590d6339c743b389cdc2ad4f",
+   "ERR シート「明細」の ファイルに 無い マス（M14・H18・G27 ほか17個）へ 入った 物の 中に、まだ 書き出せない 物（貼る・並べ替え・挿入・元に戻す・やり直し 等）が あります。Excel で 同じ 操作を して下さい"
+  ],
+  [
+   "book-open-sample.xlsx まとめ 3",
+   "64de4aa5799f143cb6fc4c3b",
+   ""
+  ],
+  [
+   "book-open-sample.xlsx 明細 4",
+   "1f0913a077dd84b44d77610f",
+   ""
+  ],
+  [
+   "book-open-sample.xlsx まとめ 5",
+   "a2368fc7b2bb42245e4c4d96",
+   ""
+  ],
+  [
+   "book-open-sample.xlsx 明細 6",
+   "49f5330b2da3d943ac20dd91",
+   "ERR シート「明細」の ファイルに 無い マス（A19・N27・K34 ほか17個）へ 入った 物の 中に、まだ 書き出せない 物（貼る・並べ替え・挿入・元に戻す・やり直し 等）が あります。Excel で 同じ 操作を して下さい"
+  ],
+  [
+   "book-open-sample.xlsx 明細 7",
+   "ac6957b006d0244d31decb0f",
+   ""
+  ],
+  [
+   "c0i/hyou.xlsx Sheet1 0",
+   "07251fa576604f7bcce5f9e1",
+   ""
+  ],
+  [
+   "c0i/hyou.xlsx Sheet1 1",
+   "40269baaa27451373a10b2a0",
+   ""
+  ],
+  [
+   "c0i/hyou.xlsx Sheet1 2",
+   "3c5386b7ca44c7e8c7f263bb",
+   "ERR シート「Sheet1」の ファイルに 無い マス（B37・A25・J15 ほか17個）へ 入った 物の 中に、まだ 書き出せない 物（貼る・並べ替え・挿入・元に戻す・やり直し 等）が あります。Excel で 同じ 操作を して下さい"
+  ],
+  [
+   "c0i/hyou.xlsx Sheet1 3",
+   "cafc00baa3611f5baef10aec",
+   ""
+  ],
+  [
+   "c0i/hyou.xlsx Sheet1 4",
+   "357da3bbee3c3cf9238f8c8f",
+   ""
+  ],
+  [
+   "c0i/hyou.xlsx Sheet1 5",
+   "7d93ebce1878825df4597fe8",
+   ""
+  ],
+  [
+   "c0i/hyou.xlsx Sheet1 6",
+   "ecfe2bf8d4a27f6b004f1945",
+   "ERR シート「Sheet1」の ファイルに 無い マス（G40・N14・F24 ほか19個）へ 入った 物の 中に、まだ 書き出せない 物（貼る・並べ替え・挿入・元に戻す・やり直し 等）が あります。Excel で 同じ 操作を して下さい"
+  ],
+  [
+   "c0i/hyou.xlsx Sheet1 7",
+   "4728cc61519dc4f4ad262824",
+   ""
+  ],
+  [
+   "c0i/t3.xlsx Sheet1 0",
+   "ed0abf62b5c4e60ee3bf9707",
+   ""
+  ],
+  [
+   "c0i/t3.xlsx Sheet1 1",
+   "3777eb071879d96093d2c65e",
+   ""
+  ],
+  [
+   "c0i/t3.xlsx Sheet1 2",
+   "e875dd468276659e31c677a8",
+   "ERR シート「Sheet1」の ファイルに 無い マス（D34・G2・J39 ほか16個）へ 入った 物の 中に、まだ 書き出せない 物（貼る・並べ替え・挿入・元に戻す・やり直し 等）が あります。Excel で 同じ 操作を して下さい"
+  ],
+  [
+   "c0i/t3.xlsx Sheet1 3",
+   "e27b1dda831169d6aff55c62",
+   ""
+  ],
+  [
+   "c0i/t3.xlsx S2 4",
+   "6840ddaa90706cb39e532fee",
+   ""
+  ],
+  [
+   "c0i/t3.xlsx Sheet1 5",
+   "0cc5bf623d4b97afeb18e9b2",
+   ""
+  ],
+  [
+   "c0i/t3.xlsx Sheet1 6",
+   "e747ef8946825d0b0eb051ae",
+   "ERR シート「Sheet1」の ファイルに 無い マス（A12・L14・J8 ほか17個）へ 入った 物の 中に、まだ 書き出せない 物（貼る・並べ替え・挿入・元に戻す・やり直し 等）が あります。Excel で 同じ 操作を して下さい"
+  ],
+  [
+   "c0i/t3.xlsx Sheet1 7",
+   "0a32917c8905028f9fd46dca",
+   ""
+  ],
+  [
+   "ketsugou-2026-09-11.xlsx Sheet1 0",
+   "e1b6191eff3c4b66d40f6272",
+   ""
+  ],
+  [
+   "ketsugou-2026-09-11.xlsx Sheet1 1",
+   "baab75167609fa92022271a4",
+   ""
+  ],
+  [
+   "ketsugou-2026-09-11.xlsx Sheet1 2",
+   "e01c2e7f4075a972cee7e4d4",
+   "ERR シート「Sheet1」の ファイルに 無い マス（I35・C2・E36 ほか20個）へ 入った 物の 中に、まだ 書き出せない 物（貼る・並べ替え・挿入・元に戻す・やり直し 等）が あります。Excel で 同じ 操作を して下さい"
+  ],
+  [
+   "ketsugou-2026-09-11.xlsx Sheet1 3",
+   "95709fc5052707fe34425c13",
+   ""
+  ],
+  [
+   "ketsugou-2026-09-11.xlsx Sheet1 4",
+   "77891c16fcb9a1e27a788868",
+   ""
+  ],
+  [
+   "ketsugou-2026-09-11.xlsx Sheet1 5",
+   "d6f3f98bbb1be902a3522943",
+   ""
+  ],
+  [
+   "ketsugou-2026-09-11.xlsx Sheet1 6",
+   "160141b5ad0e78654bca8951",
+   "ERR シート「Sheet1」の ファイルに 無い マス（B33・A18・G26 ほか17個）へ 入った 物の 中に、まだ 書き出せない 物（貼る・並べ替え・挿入・元に戻す・やり直し 等）が あります。Excel で 同じ 操作を して下さい"
+  ],
+  [
+   "ketsugou-2026-09-11.xlsx Sheet1 7",
+   "555610f0c049bc6627e4259c",
+   ""
+  ],
+  [
+   "kata-de-kaku/fmts.xlsx Sheet1 0",
+   "6f0650aebfcfd934afa41d4b",
+   ""
+  ],
+  [
+   "kata-de-kaku/fmts.xlsx Sheet1 1",
+   "b639be9180b7d7cc33bb3721",
+   ""
+  ],
+  [
+   "kata-de-kaku/fmts.xlsx Sheet1 2",
+   "bace29cd4d71dc1d9db0f067",
+   "ERR シート「Sheet1」の ファイルに 無い マス（I14・J40・D8 ほか19個）へ 入った 物の 中に、まだ 書き出せない 物（貼る・並べ替え・挿入・元に戻す・やり直し 等）が あります。Excel で 同じ 操作を して下さい"
+  ],
+  [
+   "kata-de-kaku/fmts.xlsx Sheet1 3",
+   "ffb0099152b11f5c29df8a7c",
+   ""
+  ],
+  [
+   "kata-de-kaku/fmts.xlsx Sheet1 4",
+   "aaf8ae73101cbb6b324733d2",
+   ""
+  ],
+  [
+   "kata-de-kaku/fmts.xlsx Sheet1 5",
+   "0ae0c9696e5c9536e50d9b75",
+   ""
+  ],
+  [
+   "kata-de-kaku/fmts.xlsx Sheet1 6",
+   "b20d82cd88258d15ce4893e5",
+   "ERR シート「Sheet1」の ファイルに 無い マス（M13・L20・L16 ほか14個）へ 入った 物の 中に、まだ 書き出せない 物（貼る・並べ替え・挿入・元に戻す・やり直し 等）が あります。Excel で 同じ 操作を して下さい"
+  ],
+  [
+   "kata-de-kaku/fmts.xlsx Sheet1 7",
+   "fac4f1a2b678d243ac65af4f",
+   ""
+  ],
+  [
+   "kata-de-kaku/d1904.xlsx Sheet1 0",
+   "f9a99456fdde11c8523d8557",
+   ""
+  ],
+  [
+   "kata-de-kaku/d1904.xlsx Sheet1 1",
+   "a6512eb88adf039f69e436c5",
+   ""
+  ],
+  [
+   "kata-de-kaku/d1904.xlsx Sheet1 2",
+   "e7c5f6ca36c1547424d70a2f",
+   "ERR シート「Sheet1」の ファイルに 無い マス（N30・G24・N37 ほか15個）へ 入った 物の 中に、まだ 書き出せない 物（貼る・並べ替え・挿入・元に戻す・やり直し 等）が あります。Excel で 同じ 操作を して下さい"
+  ],
+  [
+   "kata-de-kaku/d1904.xlsx Sheet1 3",
+   "59e7f7a9fcd1aa0f13003059",
+   ""
+  ],
+  [
+   "kata-de-kaku/d1904.xlsx Sheet1 4",
+   "b842fdfadbab7c72e583c78b",
+   ""
+  ],
+  [
+   "kata-de-kaku/d1904.xlsx Sheet1 5",
+   "747ca871f93d0d1156985089",
+   ""
+  ],
+  [
+   "kata-de-kaku/d1904.xlsx Sheet1 6",
+   "99860392a617afb0a8e0b341",
+   "ERR シート「Sheet1」の ファイルに 無い マス（G35・M31・H6 ほか15個）へ 入った 物の 中に、まだ 書き出せない 物（貼る・並べ替え・挿入・元に戻す・やり直し 等）が あります。Excel で 同じ 操作を して下さい"
+  ],
+  [
+   "kata-de-kaku/d1904.xlsx Sheet1 7",
+   "38efeef0a9a87fc49ab9b90d",
+   ""
+  ],
+  [
+   "apos-hozon/apos-hiraku2.xlsx Sheet1 0",
+   "178e2f1ab72b303d991f7868",
+   ""
+  ],
+  [
+   "apos-hozon/apos-hiraku2.xlsx Sheet1 1",
+   "4668cc49fc5f0573cf0070b9",
+   ""
+  ],
+  [
+   "apos-hozon/apos-hiraku2.xlsx Sheet1 2",
+   "f60a9aa8674af72ed7583ac0",
+   "ERR シート「Sheet1」の ファイルに 無い マス（L38・F5・B13 ほか19個）へ 入った 物の 中に、まだ 書き出せない 物（貼る・並べ替え・挿入・元に戻す・やり直し 等）が あります。Excel で 同じ 操作を して下さい"
+  ],
+  [
+   "apos-hozon/apos-hiraku2.xlsx Sheet1 3",
+   "cffc5769710a079fa672977c",
+   ""
+  ],
+  [
+   "apos-hozon/apos-hiraku2.xlsx Sheet1 4",
+   "e3a0c6ed40d83268d6c74292",
+   ""
+  ],
+  [
+   "apos-hozon/apos-hiraku2.xlsx Sheet1 5",
+   "3b3ee898666642b53fc69a31",
+   ""
+  ],
+  [
+   "apos-hozon/apos-hiraku2.xlsx Sheet1 6",
+   "ccb510e90edc56960a733904",
+   "ERR シート「Sheet1」の ファイルに 無い マス（F14・F33・L32 ほか16個）へ 入った 物の 中に、まだ 書き出せない 物（貼る・並べ替え・挿入・元に戻す・やり直し 等）が あります。Excel で 同じ 操作を して下さい"
+  ],
+  [
+   "apos-hozon/apos-hiraku2.xlsx Sheet1 7",
+   "c6fb388575fd021007c5b986",
+   ""
+  ],
+  [
+   "rels-order/op3-hyou.xlsx A 0",
+   "91c146c368ee876104409a28",
+   ""
+  ],
+  [
+   "rels-order/op3-hyou.xlsx A 1",
+   "ef24ee8bb43a3ec643a96a0c",
+   ""
+  ],
+  [
+   "rels-order/op3-hyou.xlsx A 2",
+   "2a31548ea59e7eb41c9d8cf5",
+   "ERR シート「A」の ファイルに 無い マス（D23・F28・D38 ほか14個）へ 入った 物の 中に、まだ 書き出せない 物（貼る・並べ替え・挿入・元に戻す・やり直し 等）が あります。Excel で 同じ 操作を して下さい"
+  ],
+  [
+   "rels-order/op3-hyou.xlsx A 3",
+   "5a1ea4896d096edcdc415dda",
+   ""
+  ],
+  [
+   "rels-order/op3-hyou.xlsx A 4",
+   "b936bbf2318917cde1794c4d",
+   ""
+  ],
+  [
+   "rels-order/op3-hyou.xlsx A 5",
+   "103f35e44c8286522474e003",
+   ""
+  ],
+  [
+   "rels-order/op3-hyou.xlsx A 6",
+   "cb1b48a35b7391c0f7e5002a",
+   "ERR シート「A」の ファイルに 無い マス（M35・J34・A33 ほか18個）へ 入った 物の 中に、まだ 書き出せない 物（貼る・並べ替え・挿入・元に戻す・やり直し 等）が あります。Excel で 同じ 操作を して下さい"
+  ],
+  [
+   "rels-order/op3-hyou.xlsx A 7",
+   "ba2eb0d4e3e831a1f0ab4d40",
+   ""
+  ],
+  [
+   "rels-order/op3-shukei.xlsx A 0",
+   "f0ea1e12af155a04c0a7e7c7",
+   ""
+  ],
+  [
+   "rels-order/op3-shukei.xlsx A 1",
+   "59b97484ae380a3ae164ab28",
+   ""
+  ],
+  [
+   "rels-order/op3-shukei.xlsx A 2",
+   "48c72a8e132c51c8c541cef6",
+   "ERR シート「A」の ファイルに 無い マス（I35・J14・A39 ほか20個）へ 入った 物の 中に、まだ 書き出せない 物（貼る・並べ替え・挿入・元に戻す・やり直し 等）が あります。Excel で 同じ 操作を して下さい"
+  ],
+  [
+   "rels-order/op3-shukei.xlsx A 3",
+   "20f71ffd5596417973a8d22a",
+   ""
+  ],
+  [
+   "rels-order/op3-shukei.xlsx A 4",
+   "74753e4a93a6ba66e5855c30",
+   ""
+  ],
+  [
+   "rels-order/op3-shukei.xlsx A 5",
+   "54c424b8a06ab48b8430607d",
+   ""
+  ],
+  [
+   "rels-order/op3-shukei.xlsx A 6",
+   "82253fd57ca9c640eedeb9e9",
+   "ERR シート「A」の ファイルに 無い マス（J16・E12・N1 ほか17個）へ 入った 物の 中に、まだ 書き出せない 物（貼る・並べ替え・挿入・元に戻す・やり直し 等）が あります。Excel で 同じ 操作を して下さい"
+  ],
+  [
+   "rels-order/op3-shukei.xlsx A 7",
+   "62e8d3d3ab9508957b6e4f3e",
+   ""
+  ]
+ ],
+ "手": {
+  "H2": "a31287adfe77e7135e397754",
+  "重複": "5f65175468e75b5f2d8c0e9c",
+  "重複と小文字": "e685814b08fad15a866863b9",
+  "入れ子": "b2f1c049029d0336208ffa81",
+  "H5": "d427b03b3c6b068258a8bda9"
+ }
+}

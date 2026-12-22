@@ -394,6 +394,8 @@ const FILES = [
   ['xlsb-jissuu-no-masu.test.mjs', '--self-test'],
   'xlsx-masu-tasu.test.mjs',              // ★開いた .xlsx で ファイルに 無い マスに 打っても 本が 出る（12-20 c0g・前は 投げて 1冊も 出なかった）・打った 箱 以外は 声を 出して 止める
   ['xlsx-masu-tasu.test.mjs', '--self-test'],
+  'xlsx-hayasa.test.mjs',                // ★開いた .xlsx に 2万マス 書いても 5秒 以内・出る 字は 直す 前（076c6e79）と 1字も 違わない★（12-22 c0g-2 速さ・前は 3万マスで 25秒 固まった）
+  ['xlsx-hayasa.test.mjs', '--self-test'],
   'c0i-mon.test.mjs',                    // ★c0i 門の 正しさ＝実Excel（COM の 記し tests/fixtures/c0i/com.jsonl・取り直し run-com.ps1）と 275行 突き合わせ★
   ['c0i-mon.test.mjs', '--self-test'],
   'c0i-hozon.test.mjs',                  // ★c0i 書き手の 道（足すだけ・ファイルの 式は 同じ バイト・守り）★
