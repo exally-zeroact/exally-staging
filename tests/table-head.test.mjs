@@ -41,7 +41,7 @@ const 見る = (ok, 言) => { if (!ok) throw new Error(言); };
 const 手 = { 数5: (G, s, a) => 打つ(G, s, a, 5), 消す: (G, s, a) => 消す(s, a), 字: (v) => (G, s, a) => 打つ(G, s, a, v), 誤り: (G, s, a) => { s.data[鍵(a)] = { v: '#N/A', f: '#N/A', d: '#N/A' }; },
   式: (v, d) => (G, s, a) => 打つ(G, s, a, v, d) };
 const T1表 = [
-  ['見出し 別の 字', [], 'C1', 手.字('m2'), true], ['見出し 大文字だけ 違う', [], 'C1', 手.字('MEMO'), false],
+  ['見出し 別の 字（TABLE-HEAD-B2-2 から 書ける）', [], 'C1', 手.字('m2'), false], ['見出し 前に 空きの 在る 字', [], 'C1', 手.字(' m2'), true], ['見出し 大文字だけ 違う', [], 'C1', 手.字('MEMO'), false], ['見出し 改名できない 本でも 大文字だけは 書ける', 見出し名('€', '€'), 'A1', 手.字('NAME'), false], ['見出し 改名できない 本の 別の 字', 見出し名('€', '€'), 'A1', 手.字('m2'), true],
   ['見出し 数', [], 'C1', 手.数5, true], ['見出し 名が 5 で 数の 5', 見出し名('5', 'x'), 'C1', 手.数5, true], ['見出し 消す', [], 'C1', 手.消す, true], ['見出し 誤り', [], 'C1', 手.誤り, true],
   ['見出し 日付', [], 'C1', 手.字('2026/8/1'), true], ['見出し 1,234', 見出し名('1,234', 'x'), 'C1', 手.字('1,234'), true],
   ['見出し 式の 答えが 別の 字', [], 'C1', 手.式('="m"&"2"', 'm2'), true], ['見出し 式の 答えが 数', [], 'C1', 手.式('=1+4', '5'), true],
@@ -158,11 +158,11 @@ const 試験 = {
     const z = ZipSurgeon.read(元本); let t = await z.text(T);
     t = t.replace(/<(\/?)(table|autoFilter|tableColumns|tableColumn|tableStyleInfo)\b/g, '<$1x:$2').replace('xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"', 'xmlns:x="http://schemas.openxmlformats.org/spreadsheetml/2006/main"');
     z.replaceText(T, t); const o = await z.build();
-    const s = (await 開く(G, new Uint8Array(o.bytes || o)))[0]; 打つ(G, s, 'C1', 'zz'); 見る(数(G, s) === 1, '頭の 付いた 名前空間');
+    const s = (await 開く(G, new Uint8Array(o.bytes || o)))[0]; 打つ(G, s, 'C1', 'NAME'); 見る(数(G, s) === 1, '頭の 付いた 名前空間');
     /* 窓の 数と どこ・0か所の 保存＝元の バイト */
     const h = G.H.入らない物を数える([s.name], [s], {}, 'xlsx', G.BO.changedCells).中身.find((x) => /^表の 見出し/.test(x.何));
     見る(h && h.数 === 1 && h.どこ === s.name + '!C1', '窓の 行 ' + JSON.stringify(h));
-    const b = await 本(), s2 = await 開く(G, b); 打つ(G, s2[0], 'C1', 'zz');
+    const b = await 本(), s2 = await 開く(G, b); 打つ(G, s2[0], 'C1', 'NAME');
     const r = await G.BO.saveOpened(s2);
     見る(Buffer.compare(Buffer.from(r.bytes), Buffer.from(b)) === 0, '書けない 物だけ＝元の バイト');
     const 言 = G.BO.変えない時の言葉(r); 見る(言.表 === 1 && 言.種 === 'warn' && /1か所は 表の 見出し/.test(言.文), '変えない 時の 言葉 ' + 言.文);

@@ -1,10 +1,11 @@
 /* table-head-webkit.mjs ･･･ ★開いた .xlsx の 表の 見出し・集計に 打った 書けない 値を 窓と 帯で 言い、ずれた 表は 書き出さない★（2026-12-22 TABLE-HEAD-A T6・紙 sadame_exally_tablehead_a_v4）
  *  ★材料★ tests/fixtures/c0i/hyou.xlsx（実Excel が 作った・表 A1:C5・見出し name/kin/memo・集計 A5=札 B5=sum C5=無し・E1=1）
  *  ★見る 物★ 本物の book.html を WebKit で・本物の 鍵で 打つ：
- *    ①C1 に zz・E1 に 77 ⇒ 窓に「表の 見出し・集計の 行（訳） 1個（Sheet1!C1）」⇒ 書き出す ⇒ 帯「1か所は 表の 見出し」⇒ 出た 本の C1 は 元の バイト・E1 は 77
+ *    ①C1 に name（他の 列の 名）・E1 に 77 ⇒ 窓に「表の 見出し・集計の 行（訳） 1個（Sheet1!C1）」⇒ 書き出す ⇒ 帯「1か所は 表の 見出し」⇒ 出た 本の C1 は 元の バイト・E1 は 77
  *    ②（集計の 式を 外した 写しで。式が 在ると INS-REF-1a が 挿入を 先に 断り、表は ずれない）行を 表の 上に 入れて 書き出す ⇒ 窓は 出ず 帯「行か 列が ずれて います」・ファイルは 出ない ⇒ ↩で 戻す ⇒ 書き出せる
  *    ③表の 部品を 読めない 本で E1 を 直す ⇒ 窓に「表を 読めません」
  *    ⑤見出しの 名に 使える 字の 数（TABLE-HEAD-B2-1）が node と 同じ 7483
+ *    ⑥（TABLE-HEAD-B2-2）B1 に kin2 ⇒ 窓に 表の 行は 出ず、出た 本の 列の 名と 集計の 式が kin2
  *  ★向き先★ 倉庫に 触らない
  *  ★--self-test★ 1か所ずつ 壊して どれも 赤か
  */
@@ -25,6 +26,7 @@ const 壊す = [
   ['窓で 書けない 数を 言わない', 'lib/hairanai.js', 'if (表数) 中身.push(', 'if (false) 中身.push('],
   ['ずれを 窓の 前にも 保存でも 断らない', 'js/book-open.js', "if (!出.length) return '';\n    return '表（'", "return '';\n    return '表（'"],
   ['集計の 札を 直さない', 'lib/xlsx-edit.js', "if (札 !== null) 属 +=", "if (false) 属 +="],
+  ['見出しの 名を 替えない', 'lib/xlsx-edit.js', '&& 改名できる(表)', '&& false'],
   ['読めない 表を 窓で 言わない', 'book.html', "if (表行) 書式行 = 表行 + (書式行 ? '\\n' + 書式行 : '');", ''],
 ];
 
@@ -105,7 +107,7 @@ async function 走らせる(browser, 換え, 名) {
     const 元 = fs.readFileSync(材料);
     let page = await 開く(材料);
     try {
-      await 打つ(page, 0, 2, 'zz'); await 打つ(page, 0, 4, '77');
+      await 打つ(page, 0, 2, 'name'); await 打つ(page, 0, 4, '77');
       const r = await 書き出す(page);
       T('① 窓に 表の 見出しの 行 1個（Sheet1!C1）', /表の 見出し・集計の 行（書けません[^）]*） 1個（Sheet1!C1）/.test(r.窓), r.何 + ' ' + r.窓.slice(0, 300));
       T('① 帯に 1か所は 表の 見出し', r.帯.includes('1か所は 表の 見出し・集計の 行なので 書けません'), r.帯);
@@ -144,6 +146,15 @@ async function 走らせる(browser, 換え, 名) {
       const 字数 = await page.evaluate(() => { let n = 0; for (let i = 0; i < 65536; i++) { const c = String.fromCharCode(i); if ([c, 'あ' + c, 'ｱ' + c].some((s) => XlsxEdit.列名の鍵(s) !== null)) n++; } return n; });
       T('⑤ 見出しの 名に 使える 字は 7483', 字数 === 7483, 字数);
     } finally { await page.close().catch(() => {}); }
+    /* ⑥ TABLE-HEAD-B2-2：見出しに 打った 字は 書けて、列の 名と 式も 替わる */
+    page = await 開く(材料);
+    try {
+      await 打つ(page, 0, 1, 'kin2');
+      const r = await 書き出す(page);
+      T('⑥ 見出しに 打った 字は 窓でも 帯でも 書けないと 言わない', !!r.本 && !/表の 見出し・集計の 行/.test(r.窓 + r.帯), r.何 + ' ' + r.窓.slice(0, 200) + r.帯);
+      const 表 = r.本 ? await ZipSurgeon.read(new Uint8Array(r.本)).text('xl/tables/table1.xml') : '';
+      T('⑥ 出た 本の 列の 名と 集計の 式が kin2', /name="kin2" totalsRowFunction="sum"/.test(表) && /<f>SUBTOTAL\(109,T1_\[kin2\]\)<\/f>/.test(await マス(r.本 || 元, 'B5')), await マス(r.本 || 元, 'B5'));
+    } finally { await page.close().catch(() => {}); }
   } finally { 配信.閉じる(); }
   return { pass, fail };
 }
@@ -156,7 +167,7 @@ try {
     console.log('[table-head-webkit] ★表の 見出し・集計に 書けない 値を 言い、ずれた 表は 書き出さない★');
     const { pass, fail } = await 走らせる(browser, {}, '');
     console.log('\ntable-head-webkit: ' + pass + ' ok / ' + fail + ' NG');
-    終 = fail || pass !== 11 ? 1 : 0;
+    終 = fail || pass !== 13 ? 1 : 0;
   } else {
     console.log('[table-head-webkit --self-test] ★1か所ずつ 壊して どれも 赤か★（' + 壊す.length + '本）');
     let 素通し = 0;

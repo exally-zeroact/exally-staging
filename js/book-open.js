@@ -1208,10 +1208,19 @@
       if (!op || (op.kind !== 'xlsx' && op.kind !== 'xlsm')) return;
       var XE = root.XlsxEdit;
       if (!XE || XE.c0i !== 2 || typeof XE.c0iの守り !== 'function') return;
-      op.c0i守りの約束 = XE.open(op.bytes).then(function (book) { 名を合わせる(book, op.sheetNames, op.sheetIds); return XE.c0iの守り(book); })
-        .then(function (表) { if (opened === op && 表) op.c0i守り = 表; })
+      var 開いた本 = null;
+      op.c0i守りの約束 = XE.open(op.bytes).then(function (book) { 開いた本 = book; 名を合わせる(book, op.sheetNames, op.sheetIds); return XE.c0iの守り(book); })
+        .then(function (表) { if (opened === op && 表) op.c0i守り = 表; return 改名を調べる(XE, 開いた本, 表); })
         .catch(function () { /* 作れない＝null の まま＝式を 書かない */ });
     } catch (e) { /* 同じく null */ }
+  }
+  /* ★TABLE-HEAD-B2-2 R4★ 守り表を 置いた 後に、見出しの 名を 替えられる 本かを 調べて 同じ 物に 足す（足すまで・調べられない 時は 見出しは 書けない まま）。
+       ★外へ 投げない★＝守り表（式・集計の 札）は 生きた まま */
+  function 改名を調べる(XE, book, 表) {
+    try {
+      if (!表 || typeof XE.改名の調べ !== 'function') return;
+      return XE.改名の調べ(book).then(function (調) { Object.keys(表).forEach(function (名) { 表[名].改名 = 調; }); }).catch(function () { /* 見出しは 書けない まま */ });
+    } catch (e) { /* 同じ */ }
   }
   /* ★うちだけの 誤りの 字★（#CYCLE! #ERROR! 等＝Excel の 7つの 外）＝書くと 開けない／嘘の 答え ⇒ 式も 書かない */
   function うちだけの誤りか(val) {
@@ -1311,9 +1320,12 @@
     if (!守 || !守.表たち.length) return false;
     var p = k.split(','), r = parseInt(p[0], 10), c = parseInt(p[1], 10);
     if (!守.表たち.some(function (t) { return (r === t.見出し行 || r === t.集計行) && c >= t.c1 && c <= t.c2; })) return false;
+    /* ★TABLE-HEAD-B2-2★ 同じ 見出しの 行の 今の 字（書けない 物も 入れる＝同じ 名が 2つに ならない） */
+    var 見出したち = null, 頭 = 守.表たち.filter(function (t) { return r === t.見出し行 && c >= t.c1 && c <= t.c2; })[0];
+    if (頭) for (見出したち = []; 見出したち.length <= 頭.c2 - 頭.c1;) { var 隣 = sh.data && sh.data[r + ',' + (頭.c1 + 見出したち.length)]; 見出したち.push(隣 ? String(valueOf(隣)) : ''); }
     var sp = 箱の中身(sh, k, val, true), cell = sh.data && sh.data[k];
     return 守.表で書けないか(root.XLSX.utils.encode_cell({ r: r, c: c }), {
-      種: sp.消す ? '消す' : (sp.t === 's' && !sp.数なら ? '字' : '他'), 字: String(sp.v),
+      種: sp.消す ? '消す' : (sp.t === 's' && !sp.数なら ? '字' : '他'), 字: String(sp.v), 見出したち: 見出したち,
       定数: !!sp.消す || !(cell && ((typeof cell.f === 'string' && cell.f.charAt(0) === '=') || 溢れのマスか(cell))),   /* ★TABLE-HEAD-B1 R1b★ 式の 答え・溢れは 札に ならない */
       式のまま: !!(opened.ファイルの式 && opened.ファイルの式[sh.name + '|' + k]) && !!cell && typeof cell.f === 'string' && cell.f.charAt(0) === '='
     });

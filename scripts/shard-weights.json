@@ -396,6 +396,8 @@
   "table-head-b1.test.mjs --self-test": 25,
   "table-head-b2-1.test.mjs": 2,
   "table-head-b2-1.test.mjs --self-test": 8,
+  "table-head-b2-2.test.mjs": 8,
+  "table-head-b2-2.test.mjs --self-test": 30,
   "c0i-hozon.test.mjs": 4,
   "c0i-hozon.test.mjs --self-test": 30,
   "sheetname.test.mjs": 3,
