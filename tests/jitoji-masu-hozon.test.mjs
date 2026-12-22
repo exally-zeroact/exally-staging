@@ -23,10 +23,10 @@ const ZipSurgeon = require(path.join(ROOT, 'lib/zip-surgeon.js'));
 
 function 組む(壊す) {
   let s = fs.readFileSync(path.join(ROOT, 'lib/xlsx-edit.js'), 'utf8');
-  if (壊す) {
-    const n = s.split(壊す[0]).length - 1;
+  for (const [前, 後] of 壊す || []) {
+    const n = s.split(前).length - 1;
     if (n !== 1) throw new Error('壊す所が ' + n + '個');
-    s = s.replace(壊す[0], 壊す[1]);
+    s = s.replace(前, () => 後);
   }
   const m = { exports: {} };
   new Function('module', 'require', 'self', s)(m, (p) => p.includes('zip-surgeon') ? ZipSurgeon : require(p), {});
@@ -124,12 +124,18 @@ if (process.argv.includes('--self-test')) {
   /* わざと 壊して 赤に なるか */
   const 今 = fs.readFileSync(path.join(ROOT, 'lib/xlsx-edit.js'), 'utf8');
   const 今の形 = 今.match(/var re = new RegExp\('<c\\\\b[^\n]*/)[0];
+  /* ★速い 道（片に分ける）は 1マスの 片だけを setCell に 渡す＝次の マスまで 食う 壊れが 見えない★
+       前の 道（板 全部を 渡す）は 片に 分けられない 時に 今も 通る＝その 道で 壊して 見る */
+  const 前の道だけ = ['var 片たち = 片に分ける(', 'var 片たち = (function () { return null; })('];
   const 壊し = [
-    ['正規表現を本番の形に戻す', [今の形, 本番の形], 'T1 '],
-    ['R3 を外す', ['/*R3*/if (/<c[\\s\\/>]/.test(inner))', '/*R3*/if (false)'], 'T6 '],
-    ['R3 を <c だけにする', ['/*R3*/if (/<c[\\s\\/>]/.test(inner))', '/*R3*/if (/<c/.test(inner))'], 'T6b '],
+    ['正規表現を本番の形に戻す（前の道）', [前の道だけ, [今の形, 本番の形]], 'T1 '],
+    ['R3 を外す', [['/*R3*/if (/<c[\\s\\/>]/.test(inner))', '/*R3*/if (false)']], 'T6 '],
+    ['R3 を <c だけにする', [['/*R3*/if (/<c[\\s\\/>]/.test(inner))', '/*R3*/if (/<c/.test(inner))']], 'T6b '],
   ];
   let 悪 = 0;
+  const 素 = await 回す(組む([前の道だけ]));
+  console.log((素.length ? 'NG   ' : 'ok   ') + '前の道だけ（壊さない）は 全部 緑 ' + 素.join(' / '));
+  if (素.length) 悪++;
   for (const [名, 壊す, 頭] of 壊し) {
     const 落ち = await 回す(組む(壊す));
     const 赤 = 落ち.some((l) => l.startsWith(頭));
