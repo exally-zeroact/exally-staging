@@ -251,10 +251,16 @@ function COMを読む() {
   for (const l of fs.readFileSync(w, 'utf8').split(/\r?\n/)) if (l) { const [id, f, v] = l.split('\t'); want[id] = { f: JSON.parse(f), v: JSON.parse(v) }; }
   return { com, want };
 }
+/* ★記した 日から 経った 日数★＝TODAY/NOW の Excel の 答えは 記した 日の 物（12-24 CI：記した 2日後に 3行 赤＝何も 変えて いなくても 毎日 赤）
+   com-day.txt は run-com.ps1 が com.jsonl と 一緒に 書く（Excel の 日の 番号）。許す 幅は 1日の まま */
+const 記した日 = Number(fs.readFileSync(path.join(FIX, 'com-day.txt'), 'utf8').trim());
+if (!(記した日 > 46000)) throw new Error('com-day.txt が 読めない');
+const 今 = new Date();
+const 経った = Math.round((Date.UTC(今.getFullYear(), 今.getMonth(), 今.getDate()) - Date.UTC(1899, 11, 30)) / 864e5) - 記した日;
 const 日の式 = (t) => /TODAY\(|NOW\(/i.test(t);
 function 値が合うか(x, a, text) {
   const e = a.v;
-  if (日の式(text)) return typeof x === 'number' && typeof e === 'number' && Math.abs(x - e) <= 1 ? '' : '日 ' + x + '≠' + e;
+  if (日の式(text)) return typeof x === 'number' && typeof e === 'number' && Math.abs(x + 経った - e) <= 1 ? '' : '日 ' + x + '＋' + 経った + '日≠' + e;
   if (typeof e === 'number') return typeof x === 'number' && Math.abs(x - e) <= 1e-9 * Math.max(1, Math.abs(e)) ? '' : '数 ' + x + '≠' + e;
   if (typeof e === 'boolean') return x === e ? '' : '真偽 ' + x + '≠' + e;
   return x === e ? '' : '字 ' + JSON.stringify(x) + '≠' + JSON.stringify(e);

@@ -28,4 +28,6 @@ try {
   }
 } finally { $x.Quit(); [void][Runtime.InteropServices.Marshal]::ReleaseComObject($x) }
 [IO.File]::WriteAllLines($out, $res, (New-Object Text.UTF8Encoding $false))
+# the day of this record (Excel serial); c0i-mon.test.mjs shifts TODAY/NOW answers by the days passed since
+[IO.File]::WriteAllText((Join-Path (Split-Path -Parent ([IO.Path]::GetFullPath($out))) 'com-day.txt'), ([string][int][DateTime]::Today.ToOADate()) + "`n")
 Write-Output ("wrote " + $res.Count + " -> " + $out)
