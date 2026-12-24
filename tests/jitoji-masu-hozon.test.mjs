@@ -127,7 +127,7 @@ if (process.argv.includes('--self-test')) {
   /* ★速い 道（片に分ける）は 1マスの 片だけを setCell に 渡す＝次の マスまで 食う 壊れが 見えない★
        前の 道（板 全部を 渡す）は 片に 分けられない 時に 今も 通る＝その 道で 壊して 見る */
   const 前の道だけ = ['var 片たち = 片に分ける(', 'var 片たち = (function () { return null; })('];
-  const 壊し = [
+  const 壊し方 = [
     ['正規表現を本番の形に戻す（前の道）', [前の道だけ, [今の形, 本番の形]], 'T1 '],
     ['R3 を外す', [['/*R3*/if (/<c[\\s\\/>]/.test(inner))', '/*R3*/if (false)']], 'T6 '],
     ['R3 を <c だけにする', [['/*R3*/if (/<c[\\s\\/>]/.test(inner))', '/*R3*/if (/<c/.test(inner))']], 'T6b '],
@@ -136,7 +136,7 @@ if (process.argv.includes('--self-test')) {
   const 素 = await 回す(組む([前の道だけ]));
   console.log((素.length ? 'NG   ' : 'ok   ') + '前の道だけ（壊さない）は 全部 緑 ' + 素.join(' / '));
   if (素.length) 悪++;
-  for (const [名, 壊す, 頭] of 壊し) {
+  for (const [名, 壊す, 頭] of 壊し方) {
     const 落ち = await 回す(組む(壊す));
     const 赤 = 落ち.some((l) => l.startsWith(頭));
     console.log((赤 ? 'ok   ' : 'NG   ') + 名 + ' → ' + 頭.trim() + (赤 ? ' 赤' : ' 緑のまま'));
