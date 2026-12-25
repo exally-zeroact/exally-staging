@@ -82,7 +82,7 @@ function 倉庫を作る(w) {
     from: () => 何でも, storage: 何でも, functions: 何でも, rpc: 断る,
   };
   w.supabase = { createClient: () => sb };
-  /* ★合図を流す★＝別のタブ・再設定のリンクで セッションが 替わる 時は auth-js が この形で 全タブへ 流す */
+  /* ★合図を流す★＝別のタブで セッションが 替わる 時は auth-js が この形で 全タブへ 流す */
   w.__合図 = (名, email) => { 今のセッション = email ? { user: 人(email) } : null; 見張り.forEach((cb) => cb(名, 今のセッション)); };
   w.__切れる = () => w.__合図('SIGNED_OUT', null);
 }
@@ -105,7 +105,7 @@ const inject = (code) => { const el = doc.createElement('script'); el.textConten
 for (const src of [...html.matchAll(/<script src="([^"]+)"><\/script>/g)].map((m) => m[1].split('?')[0]).filter((s) => !/^https?:/.test(s))) {
   const p = path.join(ROOT, src);
   if (fs.existsSync(p)) { try { inject(字を変える(src, fs.readFileSync(p, 'utf8'))); } catch (e) { /* 続ける */ } }
-  /* ★ログインの 窓の onLogin を 掴む★（再設定の 窓は ok(null) で 呼ぶ＝exally-login.js:285） */
+  /* ★ログインの 窓の onLogin を 掴む★（人が 分からない onLogin(null) を 試す） */
   if (/exally-login\.js$/.test(src) && win.ExallyLogin) {
     const 元 = win.ExallyLogin.mount;
     win.ExallyLogin.mount = function (o) { win.__onLogin = o && o.onLogin; return 元.apply(this, arguments); };
@@ -173,13 +173,14 @@ await T('★別のタブで B が 入る（SIGNED_IN(B)・切れずに 替わる
   ok(鍵(), 'A の タブが B の 鍵で 開いたまま');
 });
 
-await T('★再設定の リンク（PASSWORD_RECOVERY(B)）→鍵を 掛けて 読み直す★', async () => {
+await T('★再設定の 合図（PASSWORD_RECOVERY(B)・前の 版の 画面の タブから 流れる）→鍵を 掛けて 読み直す・札は 出さない★', async () => {
   win.__合図('SIGNED_IN', 'a@example.com'); await 入る('a@example.com');
   await 読み直しを数える('PASSWORD_RECOVERY(B)', () => win.__合図('PASSWORD_RECOVERY', 'b@example.com'), 1);
   ok(鍵(), '再設定で 替わったのに 鍵が 掛からない');
+  ok(!doc.getElementById('loginReset') && doc.getElementById('btnLogin'), '★合図だけで 札が 出た（後から 入った 人の パスワードが 変わる）★');
 });
 
-/* ★A に 戻す★＝ログインの 窓に 頼らない（再設定の 合図で 窓の 中身が「決める画面」に 替わる＝exally-login.js:313） */
+/* ★A に 戻す★＝ログインの 窓に 頼らない */
 const Aに戻す = async () => {
   win.__引き直し = 'normal';
   win.__合図('SIGNED_IN', 'a@example.com'); await 待つ();

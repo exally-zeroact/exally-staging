@@ -71,14 +71,13 @@ T('★倉庫が resetPasswordForEmail を持つ時だけ 出す（押しても�
   ok(/sb && sb\.auth && sb\.auth\.resetPasswordForEmail[\s\S]{0,200}btnForgot/.test(loginJs),
     '★持っていない時も 出している★');
 });
-T('★戻ってきた人の見分けが 3通り在る（1通りだと 版が変わった日に袋小路）★', () => {
-  for (const [名, 印] of [['自分で付けた目印', 'pwreset=1'], ['Supabaseが付ける', 'type=recovery'], ['Supabaseの合図', 'PASSWORD_RECOVERY']]) {
-    ok(loginJs.indexOf(印) >= 0, '★' + 名 + '（' + 印 + '）を 見ていない★');
-  }
-});
-T('★決め終わったら 目印を消す（読み込み直しで また出るのを防ぐ）★', () => {
-  ok(/function\s+cleanUrl/.test(loginJs), 'cleanUrl が無い');
-  ok(/recoveryOn = false;[\s\S]{0,80}cleanUrl\(\)/.test(loginJs), '★決めた後に 消していない★');
+T('★再設定は リンクの 券だけで 送る（今 入っている 人の updateUser・全タブへ 流れる 合図を 使わない）★', () => {
+  /* 2026-12-25：updateUser＝今 入っている 人の 券。合図 PASSWORD_RECOVERY＝別の タブにも 札が 出る ⇒ 別の 人の パスワードが 変わった */
+  const 動く所 = 注記を外す(loginJs);
+  ok(!/updateUser\s*\(/.test(動く所), '★updateUser で 送っている＝今 入っている 人の パスワードが 変わる★');
+  ok(!/PASSWORD_RECOVERY|onAuthStateChange/.test(動く所), '★合図で 札を 出している＝別の タブに 札が 残る★');
+  const a = 注記を外す(authJs);
+  ok(a.indexOf('券を置く(h.access_token)') > 0 && a.indexOf('券を置く(h.access_token)') < a.indexOf('.createClient('), '★券を createClient より 後で 控えている＝supabase-js が 先に その人で 入る★');
 });
 T('★送った時は「送った」だけ言う（その住所が登録されているかを 教えない）★', () => {
   const i = loginJs.indexOf('loginResetSent');
@@ -127,37 +126,43 @@ await AT('★実際に載せる：忘れたボタンを押すと 送った画面
   ok(w.document.getElementById('loginResetSent'), '★送った画面になっていない★');
   ok(!w.document.getElementById('btnLogin'), '★ログイン画面に戻している★');
 });
-await AT('★目印つきで戻ってきたら いきなり「決める画面」（決めるまで戻さない）★', async () => {
-  const w = 画面を作る('https://exally.vercel.app/book.html?pwreset=1');
-  let 決めた = null, 入れた = null;
-  const sb = { auth: {
-    resetPasswordForEmail: async () => ({}),
-    updateUser: async (o) => { 決めた = o; return { data: { user: { email: 'a@example.com' } } }; },
-  } };
-  w.ExallyLogin.mount({ app: '表', sb, onLogin(u) { 入れた = u; } });
-  ok(w.document.getElementById('loginReset'), '★決める画面が出ていない（袋小路）★');
-  ok(!w.document.getElementById('btnLogin'), 'ログイン画面のままになっている');
-  w.document.getElementById('loginNew').value = 'abcdef';
-  w.document.getElementById('btnSetPass').click();
+/* 再設定の リンクから 来た 人の 札（券は js/auth.js が 渡す） */
+const 札を作る = (url, link = {}) => {
+  const w = 画面を作る(url), 送った = [], 起きた = [];
+  w.fetch = async (u, o) => { 送った.push({ u, o }); return { ok: true, status: 200 }; };
+  w.ExallyLogin.mount({ app: '表', onLogin() { 起きた.push('login'); },
+    sb: { auth: { resetPasswordForEmail: async () => ({}), updateUser: async () => { 起きた.push('updateUser'); return { data: {} }; } } },
+    link: Object.assign({ token: 'KEN-A', email: 'a@example.com', url: 'https://x.supabase.co', key: 'k', dead: '切れた', end() { 起きた.push('end'); }, quit() { 起きた.push('quit'); } }, link) });
+  return { w, 送った, 起きた, $: (id) => w.document.getElementById(id) };
+};
+await AT('★券つきで戻ってきたら いきなり「決める画面」→リンクの 券で 1回 送り ログインの 欄へ★', async () => {
+  const { w, 送った, 起きた, $ } = 札を作る('https://exally.vercel.app/book.html');
+  ok($('loginReset'), '★決める画面が出ていない（袋小路）★');
+  ok(!$('btnLogin'), 'ログイン画面のままになっている');
+  ok($('loginReset').textContent.includes('a@example.com'), '誰の パスワードかが 出ていない');
+  $('loginNew').value = 'abcdef';
+  $('btnSetPass').click();
   await new Promise((r) => setTimeout(r, 20));
-  eq(決めた && 決めた.password, 'abcdef', '★新しいパスワードを 決めていない★');
-  ok(入れた, '★決めたのに 入れていない（ログイン画面に戻している）★');
+  eq(送った.length, 1, '送った 回数');
+  eq(送った[0].u, 'https://x.supabase.co/auth/v1/user'); eq(送った[0].o.method, 'PUT');
+  eq(送った[0].o.headers.Authorization, 'Bearer KEN-A', '★リンクの 券で 送っていない★');
+  eq(送った[0].o.headers.apikey, 'k');
+  eq(JSON.parse(送った[0].o.body).password, 'abcdef', '★新しいパスワードを 決めていない★');
+  eq(起きた.join(), 'end', '★今 入っている 人に 触った／券を 捨てていない★');
+  ok($('btnLogin') && $('loginEmail').value === 'a@example.com' && /パスワードを決めました/.test($('loginErr').textContent), '★決まったと 言って ログインの 欄を 出していない★');
 });
-await AT('★Supabase の目印(type=recovery)でも 決める画面になる★', async () => {
-  const w = 画面を作る('https://exally.vercel.app/book.html#access_token=x&type=recovery');
-  w.ExallyLogin.mount({ app: '表', sb: { auth: { resetPasswordForEmail: async () => ({}), updateUser: async () => ({ data: {} }) } }, onLogin() {} });
-  ok(w.document.getElementById('loginReset'), '★2通り目の見分けが 効いていない★');
+await AT('★［やめる］で 抜けられる（送らない）★', async () => {
+  const { 送った, 起きた, $ } = 札を作る('https://exally.vercel.app/book.html');
+  ok($('btnQuitReset'), '★抜ける 釦が 無い＝札から 出られない★');
+  $('btnQuitReset').click();
+  eq(起きた.join(), 'quit'); eq(送った.length, 0);
 });
-await AT('★合図(PASSWORD_RECOVERY)だけでも 決める画面になる★', async () => {
-  const w = 画面を作る('https://exally.vercel.app/book.html');
-  let 合図 = null;
-  w.ExallyLogin.mount({ app: '表', sb: { auth: {
-    resetPasswordForEmail: async () => ({}), updateUser: async () => ({ data: {} }),
-    onAuthStateChange: (fn) => { 合図 = fn; },
-  } }, onLogin() {} });
-  ok(合図, '★合図を 受け取る口が 無い★');
-  合図('PASSWORD_RECOVERY');
-  ok(w.document.getElementById('loginReset'), '★3通り目の見分けが 効いていない★');
+await AT('★券が 無ければ 印（pwreset=1・type=recovery）だけでは 決める画面に しない★', async () => {
+  for (const 印 of ['?pwreset=1', '#type=recovery']) {
+    const w = 画面を作る('https://exally.vercel.app/book.html' + 印);
+    w.ExallyLogin.mount({ app: '表', sb: { auth: {} }, onLogin() {} });
+    ok(!w.document.getElementById('loginReset') && w.document.getElementById('btnLogin'), '★' + 印 + ' だけで 札が 出た★');
+  }
 });
 await AT('★倉庫が古くて resetPasswordForEmail が無い時は ボタンを出さない★', async () => {
   const w = 画面を作る('https://exally.vercel.app/book.html');
@@ -167,13 +172,11 @@ await AT('★倉庫が古くて resetPasswordForEmail が無い時は ボタン�
 });
 await AT('★6文字未満は 断る（境界：6文字は通る）★', async () => {
   for (const [pw, 通る] of [['abcde', false], ['abcdef', true]]) {
-    const w = 画面を作る('https://exally.vercel.app/book.html?pwreset=1');
-    let 決めた = null;
-    w.ExallyLogin.mount({ app: '表', sb: { auth: { resetPasswordForEmail: async () => ({}), updateUser: async (o) => { 決めた = o; return { data: {} }; } } }, onLogin() {} });
-    w.document.getElementById('loginNew').value = pw;
-    w.document.getElementById('btnSetPass').click();
+    const { 送った, $ } = 札を作る('https://exally.vercel.app/book.html');
+    $('loginNew').value = pw;
+    $('btnSetPass').click();
     await new Promise((r) => setTimeout(r, 20));
-    eq(!!決めた, 通る, pw + ' の扱いが違う');
+    eq(!!送った.length, 通る, pw + ' の扱いが違う');
   }
 });
 
@@ -192,10 +195,13 @@ if (SELF) {
     ['js/auth.js', '★body に印を付けない（book.html では隠れない）★', (s) => s.replace("document.body.classList[on ? 'add' : 'remove']('exally-locked');", '')],
     ['js/exally-login.js', '★忘れたボタンを 消す★', (s) => s.replace('id="btnForgot">パスワードを忘れた', 'id="btnForgotX">忘れない')],
     ['js/exally-login.js', '★倉庫が持っていなくても ボタンを出す★', (s) => s.replace('(sb && sb.auth && sb.auth.resetPasswordForEmail', '(true')],
-    ['js/exally-login.js', '★見分けを1通りに減らす（type=recovery を見ない）★', (s) => s.replace('return /(^|[#&?])type=recovery(&|$)/.test(h);', 'return false;')],
-    ['js/exally-login.js', '★合図(PASSWORD_RECOVERY)を 受けない★', (s) => s.replace('if (ev === "PASSWORD_RECOVERY") { recoveryOn = true; showResetForm(); }', '')],
-    ['js/exally-login.js', '★決めた後に ログイン画面へ戻す（入れたのに戻す）★', (s) => s.replace('      ok((r && r.data && r.data.user) || null);', '      showLoginForm();')],
-    ['js/exally-login.js', '★目印を消さない（読み込み直しで また出る）★', (s) => s.replace('      cleanUrl();', '')],
+    ['js/exally-login.js', '★今 入っている 人の updateUser で 送る★', (s) => s.replace('var r = await sendNewPass(pw);', 'var r = (await sb.auth.updateUser({ password: pw })).error ? "x" : "ok";')],
+    ['js/exally-login.js', '★リンクの 券で 送らない★', (s) => s.replace('"Bearer " + o.link.token', '"Bearer " + o.link.key')],
+    ['js/exally-login.js', '★合図(PASSWORD_RECOVERY)で 札を 出す★', (s) => s.replace('    if (o.link) showResetForm();', '    if (sb && sb.auth && sb.auth.onAuthStateChange) sb.auth.onAuthStateChange(function (ev) { if (ev === "PASSWORD_RECOVERY") showResetForm(); });\n    if (o.link) showResetForm();')],
+    ['js/exally-login.js', '★決めた後に 券を 捨てない（読み直すと また 札）★', (s) => s.replace('      o.link.end();\n', '')],
+    ['js/exally-login.js', '★決めた後に 札の まま（ログインの 欄へ 戻さない）★', (s) => s.replace('      o.link.end();\n      showLoginForm();', '      o.link.end(); return;')],
+    ['js/exally-login.js', '★抜ける 釦を 消す★', (s) => s.replace('id="btnQuitReset">やめる', 'id="btnQuitResetX">やめる')],
+    ['js/auth.js', '★券を 控えない（supabase-js に リンクを 読ませる）★', (s) => s.replace('券を置く(h.access_token); 印を消す(); return;', 'return;')],
     ['js/exally-login.js', '★戻り先に 目印を付けない★', (s) => s.replace('var back = location.origin + location.pathname + "?" + RESET_MARK;', 'var back = location.origin + location.pathname;')],
     ['js/exally-login.js', '★送った画面で 登録の有無を 教える★', (s) => s.replace('<div class="login-title">パスワードの再設定メールを送りました</div>', '<div class="login-title">登録されています</div>')],
     ['js/exally-login.js', '★5文字でも 通す（境界を外す）★', (s) => s.replace('if (!pw || pw.length < 6)', 'if (!pw)')],

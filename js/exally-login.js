@@ -12,6 +12,7 @@
  *   });
  *   LOGIN.show();  // ログイン画面を出す
  *   LOGIN.hide();  // 閉じる
+ *   link: {token,email,url,key,dead,end,quit} を渡すと「新しいパスワードを決める」札で始まる（再設定メールのリンクから来た人）
  *
  * 出す要素のid（テストや他アプリからも触れるよう固定）:
  *   #loginOv / #loginEmail / #loginPass / #loginErr / #btnLogin / #btnSignup
@@ -33,7 +34,7 @@
     ".login-logo span{font-family:'Noto Sans JP',sans-serif;font-size:11px;letter-spacing:1px;",
     "color:#7aa08c;margin-left:6px;}",
     ".login-title{font-size:15px;font-weight:700;color:#2f5d45;margin:10px 0 2px;}",
-    ".login-sub{font-size:12px;color:#7aa08c;margin-bottom:16px;}",
+    ".login-sub{font-size:12px;color:#7aa08c;margin-bottom:16px;overflow-wrap:anywhere;}",
     ".login-inp{width:100%;box-sizing:border-box;font-size:16px;padding:13px 14px;",
     "border:1px solid #d4eae0;border-radius:12px;background:#ffffff;color:#24422f;",
     "margin-bottom:10px;font-family:inherit;outline:none;-webkit-appearance:none;}",
@@ -66,30 +67,8 @@
     document.head.appendChild(st);
   }
 
-  /* ★「メールから戻ってきた人」の見分け方を 3通り持つ（2026-08-23）★
-       ①自分で付けた目印 pwreset=1（? でも # でも拾う）
-       ②Supabase が付ける type=recovery
-       ③Supabase からの合図 PASSWORD_RECOVERY（mount の中で拾う）
-     ★1つの拾い方だけにすると、版が変わった日に 静かに袋小路になる★ */
+  /* 再設定メールの 戻り先に 付ける 目印（# が 落ちた・期限切れの 時に「再設定で 来た」と 分かる＝読むのは js/auth.js） */
   var RESET_MARK = "pwreset=1";
-  var recoveryOn = false;
-  function isRecovery() {
-    if (recoveryOn) return true;
-    try {
-      var h = String(location.hash || "") + "&" + String(location.search || "");
-      if (h.indexOf(RESET_MARK) >= 0) return true;
-      return /(^|[#&?])type=recovery(&|$)/.test(h);
-    } catch (e) { return false; }
-  }
-  /* 決め終わったら 目印を消す（読み込み直しで また再設定画面が出るのを防ぐ） */
-  function cleanUrl() {
-    try {
-      if (!history || !history.replaceState) return;
-      var q = String(location.search || "").replace(RESET_MARK, "").replace(/[?&]+$/, "");
-      if (q === "?") q = "";
-      history.replaceState(null, "", location.pathname + q);
-    } catch (e) { /* 消せなくても 画面は先へ進める */ }
-  }
 
   function esc(s) {
     return String(s == null ? "" : s)
@@ -173,11 +152,12 @@
       return '<div class="login-card" id="loginReset">' +
         '<div class="login-logo">Exally <span>エクサリー</span></div>' +
         '<div class="login-title">新しいパスワードを決める</div>' +
-        '<div class="login-sub">6文字以上</div>' +
+        '<div class="login-sub">' + (o.link.email ? esc(o.link.email) + "<br>" : "") + '6文字以上</div>' +
         '<input class="login-inp" id="loginNew" type="password" ' +
         'autocomplete="new-password" placeholder="新しいパスワード">' +
         '<div class="login-err" id="loginResetErr"></div>' +
         '<button class="login-btn login-btn-main" type="button" id="btnSetPass">これにする</button>' +
+        '<button class="login-btn login-btn-sub" style="margin-top:10px" type="button" id="btnQuitReset">やめる</button>' +
         '</div>';
     }
 
@@ -186,9 +166,11 @@
     };
     /* ★画面は3枚 在る（ログイン／送った／決める）★＝どの箱も 無い事が有る。
        ★無い箱に書こうとして 落ちると そこで行き止まり★（実際 決めた直後に落ちた・2026-08-23 検査で発見） */
-    function err(msg) {
+    function err(msg, good) {
       var e = $("loginErr");
-      if (e) e.textContent = msg || "";
+      if (!e) return;
+      e.textContent = msg || "";
+      e.style.color = good ? "#2f8f5b" : "";
     }
     function busy(on) {
       var a = $("btnLogin"), b = $("btnSignup"), c = $("btnForgot");
@@ -275,18 +257,43 @@
       showResetSent(email);
     }
 
+    /* ★リンクの 券で 直に 1回だけ 送る★（2026-12-25）＝sb.auth.updateUser は「今 入っている 人」の 券で 送る
+       ＝別の タブで 入った 別の 人の パスワードが 変わる。ここでは 誰も ログインさせない・今 入っている 人に 触らない。
+       返り: "ok"＝決まった ／ "dead"＝リンクが 切れた ／ ほか＝札に 出す 字 */
+    function sendNewPass(pw) {
+      var stop = new AbortController();
+      var timer = setTimeout(function () { stop.abort(); }, 30000);
+      return fetch(o.link.url + "/auth/v1/user", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json", apikey: o.link.key, Authorization: "Bearer " + o.link.token },
+        body: JSON.stringify({ password: pw }),
+        signal: stop.signal,
+      }).then(function (r) {
+        if (r.ok) return "ok";
+        if (r.status === 401 || r.status === 403) return "dead";
+        if (r.status === 429 || r.status >= 500) return friendly("Failed to fetch");
+        return r.json().then(function (j) {
+          /* 前と 同じ 字＝もう その パスワードに なっている（返事だけ 失われて 押し直した 時） */
+          if (r.status === 422 && j.error_code === "same_password") return "ok";
+          return friendly({ message: j.msg || j.message }) || "決められませんでした。別のパスワードにしてください";
+        });
+      }).catch(function () { return friendly("Failed to fetch"); })
+        .then(function (x) { clearTimeout(timer); return x; });
+    }
     async function setNewPass() {
+      if ($("btnSetPass").disabled) return;   /* ★送る 間の Enter も 止める★（釦は 押せないが 欄の Enter は 届く） */
       var pw = $("loginNew").value;
       if (!pw || pw.length < 6) { $("loginResetErr").textContent = "6文字以上で決めてください"; return; }
       $("loginResetErr").textContent = "";
-      $("btnSetPass").disabled = true;
-      var r = await sb.auth.updateUser({ password: pw });
-      $("btnSetPass").disabled = false;
-      if (r && r.error) { $("loginResetErr").textContent = friendly(r.error); return; }
-      recoveryOn = false;
-      cleanUrl();
-      /* ★決め終わった時点で もう入れている＝ログイン画面に戻さない★ */
-      ok((r && r.data && r.data.user) || null);
+      $("btnSetPass").disabled = $("btnQuitReset").disabled = true;
+      var r = await sendNewPass(pw);
+      $("btnSetPass").disabled = $("btnQuitReset").disabled = false;
+      if (r !== "ok" && r !== "dead") { $("loginResetErr").textContent = r; return; }
+      o.link.end();
+      showLoginForm();
+      $("loginEmail").value = o.link.email;
+      if (r === "ok") err("パスワードを決めました。\n新しいパスワードで入ってください", true);
+      else err(o.link.dead);
     }
 
     function showLoginForm() { ov.innerHTML = cardHTML(); bindCard(); }
@@ -304,22 +311,16 @@
     }
     function bindReset() {
       $("btnSetPass").onclick = setNewPass;
+      $("btnQuitReset").onclick = o.link.quit;
       $("loginNew").onkeydown = function (ev) { if (ev.key === "Enter") setNewPass(); };
     }
 
-    /* ★戻ってきた人には いきなり「決める画面」を出す★（決めるまで ログイン画面に戻さない） */
-    if (isRecovery()) showResetForm();
+    /* ★再設定の リンクの 券が 在る 時だけ「決める画面」★＝印や Supabase の 合図だけでは 出さない
+       （合図は 全タブへ 流れる＝別の タブに 札が 残り、後から 入った 人の パスワードが 変わった・2026-12-25） */
+    if (o.link) showResetForm();
     else showLoginForm();
-    /* ★Supabase 側からの合図でも受ける★＝目印が消えても 袋小路にしない */
-    try {
-      if (sb && sb.auth && sb.auth.onAuthStateChange) {
-        sb.auth.onAuthStateChange(function (ev) {
-          if (ev === "PASSWORD_RECOVERY") { recoveryOn = true; showResetForm(); }
-        });
-      }
-    } catch (e) { /* 合図が無い版でも 目印で拾えるので 止めない */ }
 
-    return { show: show, hide: hide, error: err, el: ov, isRecovery: isRecovery };
+    return { show: show, hide: hide, error: err, el: ov };
   }
 
   root.ExallyLogin = { mount: mount, friendly: friendly };

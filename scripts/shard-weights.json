@@ -439,7 +439,7 @@
   "login-gate.test.mjs": 1.1,
   "login-gate.test.mjs --self-test": 16.6,
   "pwreset-ikidomari.test.mjs": 3.2,
-  "pwreset-ikidomari.test.mjs --self-test": 21.5,
+  "pwreset-ikidomari.test.mjs --self-test": 55,
   "ai-reason.test.mjs": 2.1,
   "ai-reason.test.mjs --self-test": 54,
   "no-dark-green.test.mjs": 0.2,
